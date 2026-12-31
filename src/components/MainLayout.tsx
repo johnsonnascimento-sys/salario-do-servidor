@@ -38,7 +38,6 @@ function getInitialTheme(): boolean {
 const NAV_ITEMS = [
   { label: 'Início', to: '/', matchPath: '/', matchHash: '' },
   { label: 'Simuladores', to: '/#simulators', matchPath: '/', matchHash: '#simulators' },
-  { label: 'Simulação rápida', to: '/simulacao-rapida', matchPath: '/simulacao-rapida', matchHash: '' },
   { label: 'Comparar', to: '/comparar', matchPath: '/comparar', matchHash: '' },
   { label: 'Guias', to: '/guias', matchPath: '/guias', matchHash: '' },
   { label: 'Tabelas', to: '/tabelas', matchPath: '/tabelas', matchHash: '' },
@@ -152,7 +151,7 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100 ${isQuickSimulation ? 'h-dvh lg:h-auto lg:min-h-screen' : 'min-h-screen'}`}>
+    <div className="flex min-h-screen flex-col bg-neutral-50 font-sans text-neutral-900 transition-colors duration-300 dark:bg-neutral-950 dark:text-neutral-100">
       {!isSimulation && (
         <header className={`sticky top-0 z-50 shrink-0 transition-colors ${headerTheme.header}`}>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -302,7 +301,7 @@ const MainLayout: React.FC = () => {
         </header>
       )}
 
-      <main className={isQuickSimulation ? 'min-h-0 flex-1' : 'flex-grow'}>
+      <main className="flex-grow">
         <Outlet context={{
           isDark, toggleTheme,
           rememberAdvanced: visit => { advancedVisit.current = { session, visit }; },
@@ -314,7 +313,7 @@ const MainLayout: React.FC = () => {
         } satisfies SiteLayoutContext} />
       </main>
 
-      <footer className={`bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950 ${isQuickSimulation ? 'hidden lg:block' : ''}`}>
+      <footer className="bg-brand-ink text-neutral-300 transition-colors duration-300 dark:bg-neutral-950">
         <div
           aria-hidden="true"
           className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green"

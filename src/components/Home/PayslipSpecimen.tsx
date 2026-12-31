@@ -3,7 +3,7 @@ import { FileSpreadsheet, FileText, History } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import logo from '../../assets/logo.png';
 
-type SpecimenScenarioId = 'monthly' | 'vacation' | 'thirteenth' | 'function_overtime';
+type SpecimenScenarioId = 'quick' | 'advanced';
 
 interface SpecimenRow {
   code: string;
@@ -30,65 +30,38 @@ const SPECIMEN_SEALS: SpecimenSeal[] = [
   { label: 'Histórico mensal', icon: History },
 ];
 
+const QUICK_CREDITS: SpecimenRow[] = [
+  { code: '001', label: 'Vencimento básico', amount: 8000.0 },
+  { code: '014', label: 'Gratificação de atividade', amount: 4800.0 },
+  { code: '028', label: 'Adicional de qualificação', amount: 1200.0 },
+  { code: '102', label: 'Auxílio-alimentação', amount: 1100.0 },
+];
+
 const SCENARIOS: Record<SpecimenScenarioId, SpecimenScenario> = {
-  monthly: {
-    id: 'monthly',
-    label: 'Mensal',
-    caption: 'Folha ordinária · Exemplo ilustrativo',
-    credits: [
-      { code: '001', label: 'Vencimento básico', amount: 8000.0 },
-      { code: '014', label: 'Gratificação de atividade', amount: 4800.0 },
-      { code: '028', label: 'Adicional de qualificação', amount: 1200.0 },
-      { code: '102', label: 'Auxílio-alimentação', amount: 1100.0 },
-    ],
+  quick: {
+    id: 'quick',
+    label: 'Simulação Rápida',
+    caption: 'O salário do mês em uma tela',
+    credits: QUICK_CREDITS,
     debits: [
       { code: '201', label: 'Contribuição previdenciária (PSS)', amount: 1450.0 },
       { code: '205', label: 'Imposto de renda retido', amount: 2150.0 },
     ],
   },
-  vacation: {
-    id: 'vacation',
-    label: 'Férias',
-    caption: 'Férias (1/3) · Exemplo ilustrativo',
+  advanced: {
+    id: 'advanced',
+    label: 'Simulação Avançada',
+    caption: 'Com os itens que só a avançada inclui',
     credits: [
-      { code: '001', label: 'Vencimento básico', amount: 8000.0 },
-      { code: '014', label: 'Gratificação de atividade', amount: 4800.0 },
-      { code: '042', label: 'Terço constitucional de férias', amount: 4266.67 },
-      { code: '102', label: 'Auxílio-alimentação', amount: 1100.0 },
+      ...QUICK_CREDITS,
+      { code: '061', label: 'Substituição de função', amount: 900.0 },
+      { code: '074', label: 'Horas extras', amount: 1650.0 },
+      { code: '076', label: 'Adicional noturno', amount: 320.0 },
     ],
     debits: [
       { code: '201', label: 'Contribuição previdenciária (PSS)', amount: 1450.0 },
-      { code: '205', label: 'Imposto de renda retido', amount: 3120.0 },
-    ],
-  },
-  thirteenth: {
-    id: 'thirteenth',
-    label: '13º',
-    caption: 'Fechamento de 13º · Exemplo ilustrativo',
-    credits: [
-      { code: '001', label: 'Vencimento básico', amount: 8000.0 },
-      { code: '014', label: 'Gratificação de atividade', amount: 4800.0 },
-      { code: '055', label: 'Parcela final do 13º salário', amount: 6400.0 },
-      { code: '102', label: 'Auxílio-alimentação', amount: 1100.0 },
-    ],
-    debits: [
-      { code: '201', label: 'Contribuição previdenciária (PSS)', amount: 2680.0 },
-      { code: '205', label: 'Imposto de renda (folha + 13º)', amount: 3890.0 },
-    ],
-  },
-  function_overtime: {
-    id: 'function_overtime',
-    label: 'Função + HE',
-    caption: 'Substituição e horas extras · Exemplo ilustrativo',
-    credits: [
-      { code: '001', label: 'Vencimento básico', amount: 8000.0 },
-      { code: '014', label: 'Gratificação de atividade', amount: 4800.0 },
-      { code: '061', label: 'Função comissionada / Substituição', amount: 2400.0 },
-      { code: '074', label: 'Horas extras (serviço extraordinário)', amount: 1650.0 },
-    ],
-    debits: [
-      { code: '201', label: 'Contribuição previdenciária (PSS)', amount: 1580.0 },
-      { code: '205', label: 'Imposto de renda retido', amount: 2940.0 },
+      { code: '205', label: 'Imposto de renda retido', amount: 2950.0 },
+      { code: '230', label: 'Plano de saúde', amount: 600.0 },
     ],
   },
 };
@@ -103,12 +76,7 @@ type SpecimenCareerId = keyof typeof CAREERS;
 
 const GRATIFICATION_CODE = '014';
 
-const SCENARIO_ORDER: SpecimenScenarioId[] = [
-  'monthly',
-  'vacation',
-  'thirteenth',
-  'function_overtime',
-];
+const SCENARIO_ORDER: SpecimenScenarioId[] = ['quick', 'advanced'];
 
 const brlFormatter = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
@@ -123,7 +91,7 @@ const pctFormatter = new Intl.NumberFormat('pt-BR', {
 const formatAmount = (value: number) => brlFormatter.format(value);
 
 export const PayslipSpecimen: React.FC = () => {
-  const [scenarioId, setScenarioId] = useState<SpecimenScenarioId>('monthly');
+  const [scenarioId, setScenarioId] = useState<SpecimenScenarioId>('quick');
   const [careerId, setCareerId] = useState<SpecimenCareerId>('pju');
   const career = CAREERS[careerId];
   const scenario = SCENARIOS[scenarioId];
@@ -168,8 +136,8 @@ export const PayslipSpecimen: React.FC = () => {
 
           <div
             role="group"
-            aria-label="Cenário ilustrativo da simulação salarial"
-            className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/5 p-1 dark:border-white/10 dark:bg-neutral-900/70 sm:grid-cols-4"
+            aria-label="Modo de simulação do exemplo"
+            className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/5 p-1 dark:border-white/10 dark:bg-neutral-900/70"
           >
             {SCENARIO_ORDER.map((id) => {
               const active = scenarioId === id;
@@ -179,7 +147,7 @@ export const PayslipSpecimen: React.FC = () => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setScenarioId(id)}
-                  className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-center text-label transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky ${
+                  className={`rounded-lg px-2.5 py-1.5 text-center text-label transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky ${
                     active
                       ? 'bg-white text-brand-ink shadow-xs dark:bg-neutral-100 dark:text-brand-ink'
                       : 'text-neutral-200 hover:bg-white/10 hover:text-white dark:hover:bg-neutral-800'
@@ -362,7 +330,13 @@ export const PayslipSpecimen: React.FC = () => {
           </div>
         </div>
 
-        <p className="mt-3 text-caption text-neutral-600 dark:text-neutral-400">
+        <p className="mt-3 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">
+          {scenarioId === 'quick'
+            ? 'Na Avançada você ainda inclui hora extra, substituição, adicional noturno, férias, 13º, diárias e descontos.'
+            : 'Tudo da Rápida, mais os itens que você adicionar.'}
+        </p>
+
+        <p className="mt-2 text-caption text-neutral-600 dark:text-neutral-400">
           Valores meramente ilustrativos. No simulador real, cada item aplica as tabelas e normas vigentes do órgão e do período (competência) escolhidos.
         </p>
       </div>

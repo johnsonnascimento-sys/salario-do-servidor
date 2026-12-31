@@ -15,7 +15,7 @@ const net = (page: Page) => page.locator('[data-quick-net]').filter({ visible: t
 const netValue = (page: Page) => net(page).locator('[data-quick-net-value]');
 const orgField = (page: Page) => page.getByRole('combobox', { name: 'Órgão', exact: true });
 const answerField = (page: Page, regime: keyof typeof regimes) => page.getByRole('radio', { name: regimes[regime], exact: true });
-const addItems = (page: Page) => page.getByRole('link', { name: 'Adicionar mais itens' });
+const addItems = (page: Page) => page.getByRole('link', { name: 'Abrir simulação avançada' });
 
 async function openQuick(page: Page, slug: string) {
   if (useFixture) await mockDatabase(page, slug);
@@ -121,7 +121,7 @@ for (const baseline of NET_BASELINE) {
 }
 
 for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
-  test(`Adicionar mais itens mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
+  test(`Abrir simulação avançada mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
     await openQuick(page, 'tst');
     await page.getByLabel('Mês da folha').selectOption('02');
     await chooseQuickCareer(page, 'analista', 'C13');
@@ -185,7 +185,7 @@ test('a GAE é opcional e dá os mesmos totais da calculadora completa', async (
   for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
 });
 
-test('a GAS segue o padrão de previdência do TST e preserva a escolha ao adicionar mais itens', async ({ page }) => {
+test('a GAS segue o padrão de previdência do TST e preserva a escolha ao abrir a avançada', async ({ page }) => {
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await activityField(page).selectOption('gas');
@@ -253,22 +253,56 @@ test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
   await expect(addItems(page)).toHaveCount(0);
 });
 
-test('a Home e o menu levam à simulação rápida e mantêm os outros acessos', async ({ page }) => {
+test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só link para os simuladores', async ({ page }) => {
   if (useFixture) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
+  await page.clock.setFixedTime(dataFixa);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('link', { name: 'Comparar cargos', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ver todos os órgãos', exact: true })).toBeVisible();
-  await page.locator('main').getByRole('link', { name: 'Simulação rápida', exact: true }).click();
-  await expect(page).toHaveURL(/\/simulacao-rapida$/);
+  await expect(page.getByRole('heading', { name: 'Duas formas de simular' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Simulação rápida', exact: true })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Onde você trabalha?' }).fill('TST');
+  await page.getByRole('button', { name: 'Simular', exact: true }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida\?orgao=tst$/);
+  await expect(orgField(page)).toHaveValue('tst');
+
+  const balao = page.getByRole('note', { name: 'Duas formas de abrir a calculadora' });
+  await expect(balao).toContainText('Simulação Avançada');
+  await balao.getByRole('button', { name: 'Entendi' }).click();
+  await expect(balao).toHaveCount(0);
+  await page.getByRole('button', { name: /Qual a diferença/ }).click();
+  await expect(balao).toBeVisible();
+
   await page.getByLabel('Menu do site').click();
   const navigation = page.getByRole('navigation', { name: 'Navegação do site', exact: true });
-  await expect(navigation.getByRole('link', { name: 'Simulação rápida' })).toHaveAttribute('aria-current', 'page');
-  await expect(navigation.getByRole('link', { name: 'Comparar' })).toHaveAttribute('href', '/comparar');
+  await expect(navigation.getByRole('link', { name: 'Simulação rápida' })).toHaveCount(0);
   await expect(navigation.getByRole('link', { name: 'Simuladores' })).toHaveAttribute('href', '/#simulators');
-  await expect(orgField(page).locator('option[value="tst"]')).toHaveCount(1);
   if (useFixture) {
     for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
     for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
+  }
+});
+
+test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ page }, info) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  const valor = reais(NET_BASELINE[3].liquido.antigo);
+  if (info.project.name === 'celular') {
+    const barra = page.locator('[data-calculator-results-bar]').filter({ visible: true });
+    await expect(barra).toContainText(valor);
+    await barra.getByRole('button', { name: 'Exportar' }).click();
+    for (const nome of ['Limpar', 'Holerites', 'Salvar', 'PDF', 'Excel']) {
+      await expect(barra.getByRole('button', { name: nome, exact: true })).toBeVisible();
+    }
+  } else {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const lateral = page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
+    await expect(lateral).toContainText(valor);
+    for (const nome of ['Salvar', 'PDF', 'Excel', 'Holerites', 'Limpar']) {
+      await expect(lateral.getByRole('button', { name: nome })).toBeVisible();
+    }
+    const download = page.waitForEvent('download');
+    await lateral.getByRole('button', { name: 'PDF' }).click();
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
   }
 });
 
@@ -357,7 +391,10 @@ for (const viewport of widths) {
     await chooseQuickCareer(page, 'analista', 'C13');
     await answerField(page, 'nao_sei').check();
     await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
-    await expect(net(page)).toBeInViewport();
+    const resumo = viewport.width < 1280
+      ? page.locator('[data-calculator-results-bar]').filter({ visible: true })
+      : page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
+    await expect(resumo).toBeInViewport();
     await semRolagemLateral(page);
     const header = page.locator('[data-calculator-header]');
     await expect(header).toHaveCSS('position', 'static');
@@ -376,7 +413,7 @@ for (const viewport of widths) {
       });
     });
     expect(covered).toEqual([]);
-    if (viewport.width < 1024) await expect(net(page)).toBeInViewport();
+    if (viewport.width < 1024) await expect(resumo).toBeInViewport();
     await expect(form).toMatchAriaSnapshot(`
       - form "Dados da simulação":
         - combobox "Órgão"
@@ -413,8 +450,7 @@ for (const viewport of widths) {
     await page.keyboard.press('Tab');
     await expect(addItems(page)).toBeFocused();
     if (viewport.width < 1024) {
-      await expect(header).not.toBeInViewport();
-      await expect(net(page)).toBeInViewport();
+      await expect(resumo).toBeInViewport();
     }
 
     if (process.env.QUICK_SCREENSHOTS && viewport.width === (info.project.name === 'celular' ? 390 : 1280)) {
@@ -453,6 +489,8 @@ async function openAdvanced(page: Page, slug = 'tst', opcoes: { catalogoCompleto
 
 async function esperarLiquidoAvancado(page: Page, valor: number) {
   const esperado = reais(valor).replace(/\u00a0/g, ' ');
+  // A rápida usa o mesmo rótulo: espera a avançada assumir a tela.
+  await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
   await expect(async () => {
     const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
       .locator('xpath=following-sibling::*[1]').innerText();
@@ -661,9 +699,9 @@ test('falha 3a: recarregar, voltar e avançar mantêm a rápida; link do site co
   await page.getByLabel('Menu do site').click();
   await page.getByRole('navigation', { name: 'Navegação do site' }).getByRole('link', { name: 'Início' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.locator('main').getByRole('link', { name: 'Simulação rápida', exact: true }).click();
-  await expect(page).toHaveURL(/\/simulacao-rapida$/);
-  await expect(orgField(page)).toHaveValue('');
+  await page.locator('main').getByRole('link', { name: /^Escolher: Justiça do Trabalho/ }).click();
+  await expect(page).toHaveURL(/\/simulacao-rapida\?orgao=tst$/);
+  await expect(orgField(page)).toHaveValue('tst');
   await expect(netValue(page)).toHaveCount(0);
 });
 

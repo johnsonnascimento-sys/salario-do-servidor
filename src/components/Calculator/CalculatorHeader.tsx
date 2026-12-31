@@ -2,7 +2,7 @@ import { getPowerHubByBranch } from '../../services/config/catalogCalculatorGrou
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import { useRef, useState } from 'react';
 import type { MouseEventHandler } from 'react';
-import { Link, useMatch, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowLeftRight, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { SiteTheme } from '../MainLayout';
 import type { CourtConfig } from '../../types';
@@ -14,7 +14,6 @@ import logo from '../../assets/logo.png';
 const SITE_LINKS = [
     { to: '/', label: 'Início' },
     { to: '/#simulators', label: 'Simuladores' },
-    { to: '/simulacao-rapida', label: 'Simulação rápida' },
     { to: '/comparar', label: 'Comparar' },
     { to: '/guias', label: 'Guias' },
     { to: '/quem-somos', label: 'Quem Somos' },
@@ -44,7 +43,6 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
     simulationMode?: SimulationModeLink;
 }) {
     const theme = useOutletContext<SiteTheme | undefined>();
-    const isQuick = Boolean(useMatch('/simulacao-rapida'));
     const menuRef = useRef<HTMLDetailsElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const mobileSearchToggleRef = useRef<HTMLButtonElement>(null);
@@ -142,13 +140,10 @@ export function CalculatorHeader({ agencyName, courtConfig, onSelectSearchResult
                                     <Link
                                         key={link.to}
                                         to={link.to}
-                                        state={link.to === simulationMode?.to ? simulationMode.state : undefined}
-                                        onClick={event => {
+                                        onClick={() => {
                                             if (link.to === '/acesso') onOpenAccount?.();
-                                            if (link.to === simulationMode?.to) simulationMode.onClick?.(event);
-                                            if (!event.defaultPrevented && menuRef.current) menuRef.current.open = false;
+                                            if (menuRef.current) menuRef.current.open = false;
                                         }}
-                                        aria-current={link.to === '/simulacao-rapida' && isQuick ? 'page' : undefined}
                                         className="flex min-h-11 items-center rounded-lg px-3 text-body-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800"
                                     >
                                         {link.label}

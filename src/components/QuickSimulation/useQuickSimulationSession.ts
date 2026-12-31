@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import type { SiteLayoutContext } from '../MainLayout';
 import { brazilianDate } from '../Content/formatters';
+import { CAREER_PARAM, resolveCareerSelection } from '../../services/config/catalogCareerSelection';
 import { useAuth } from '../../contexts/AuthContext';
 import type { CalculatorState, CourtConfig } from '../../types';
 import {
@@ -57,6 +58,9 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
   const [draftBlocked, setDraftBlocked] = useState(false);
   const [resetCount, setResetCount] = useState(0);
 
+  // Órgão e cargo escolhidos na página inicial; o cargo é aplicado quando a configuração chega.
+  const [pendingCareer, setPendingCareer] = useState<{ slug: string; career: string }>();
+
   const knownAuthSessionRef = useRef<string | null>(accountKnown ? authSession : null);
   const resolvedEntryRef = useRef<string | null>(null);
   const touchedRef = useRef(false);
@@ -72,6 +76,7 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     setLinkedAdvancedDraft(null);
     setPendingAdvancedSync(null);
     setDraftBlocked(false);
+    setPendingCareer(undefined);
     setResetCount(count => count + 1);
     touchedRef.current = false;
   };
@@ -133,10 +138,23 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
       return;
     }
 
+    const params = new URLSearchParams(location.search);
+    const presetSlug = params.get('orgao')?.trim().toLowerCase();
+    const openPreset = () => {
+      if (!presetSlug) return;
+      touchedRef.current = true;
+      setSlug(presetSlug);
+      const career = params.get(CAREER_PARAM);
+      if (career) setPendingCareer({ slug: presetSlug, career });
+    };
+
     if (navigationType === 'PUSH' && !fromAdvancedKey) {
       layout.forgetAdvanced();
       clearQuickSimulationDraft();
-      if (!touchedRef.current) resetFields();
+      if (!touchedRef.current) {
+        resetFields();
+        openPreset();
+      }
       return;
     }
 
@@ -178,6 +196,7 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     if (navigationType === 'POP' && !touchedRef.current) {
       resetFields();
     }
+    if (!touchedRef.current) openPreset();
   }, [accountKnown, account, location.key, navigationType, fromAdvancedKey, inMemoryAdvanced, preferInMemory]);
 
   // Quando o avançado foi alterado depois da rápida (ex.: voltar do navegador), sincroniza após carregar a config.
@@ -207,6 +226,15 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     });
     setDraftBlocked(!saved);
   }, [pendingAdvancedSync, loaded, account]);
+
+  useEffect(() => {
+    if (!pendingCareer || loaded?.slug !== pendingCareer.slug || !loaded.config) return;
+    const selection = resolveCareerSelection(pendingCareer.career, loaded.config);
+    if (selection && 'cargo' in selection && selection.cargo) {
+      setWanted(value => (value.cargo ? value : { ...value, cargo: selection.cargo }));
+    }
+    setPendingCareer(undefined);
+  }, [pendingCareer, loaded]);
 
   // Autosave apenas após edição feita pela pessoa.
   useEffect(() => {
@@ -295,6 +323,7 @@ export function useQuickSimulationSession(loaded?: { slug: string; config?: Cour
     waitingAccount,
     draftBlocked,
     resetCount,
+    reset: resetFields,
     handleOrg,
     handleMonth,
     handleYear,

@@ -147,6 +147,10 @@ export async function calculateQuickSimulation(orgSlug: string, config: CourtCon
     ...getPayrollPresentation(calculated, resultRows, dailiesResultRows),
     tables: calculated.tablesUsed?.map(table => table.label === 'PSS' ? { ...table, label: 'Previdência' } : table),
     food: calculated.auxAlimentacaoValor,
+    // Base do salvamento e da exportação, como no simulador completo.
+    calculated,
+    resultRows,
+    dailiesResultRows,
   };
 }
 

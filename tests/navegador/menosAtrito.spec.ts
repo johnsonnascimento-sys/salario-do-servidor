@@ -45,14 +45,12 @@ for (const [query, target, result] of [
         expect(await botoesCobertos(page, 'form[role="search"]')).toEqual([]);
         if (query === 'São Paulo') await capturar(page, 'busca');
         await list.getByRole('option').filter({ hasText: query === 'agente de segurança' ? 'Justiça do Trabalho' : result }).click();
-        await expect(page).toHaveURL(new RegExp(`/simulador/${target}(?:\\?|$)`));
-        await expect(page.getByLabel('Mês da folha')).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/simulacao-rapida\\?orgao=${target}(?:&|$)`));
+        await expect(page.getByRole('combobox', { name: 'Órgão', exact: true })).toHaveValue(target);
         if (query === 'agente de segurança') {
-            await irPara(page, 'Dados básicos');
             await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('tecnico');
             await expect(page.getByText(/Recebe Gratificação de Atividade de Segurança \(GAS\)/)).toBeVisible();
-            await page.getByRole('button', { name: 'Conferir gratificação' }).click();
-            await expect(page.getByRole('radio', { name: /Gratificação de Atividade de Segurança \(GAS\)/ })).not.toBeChecked();
+            await expect(page.getByLabel('Gratificação de atividade', { exact: true })).toHaveValue('0');
         }
     });
 }

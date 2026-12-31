@@ -1,12 +1,23 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ActionFooter } from '../components/Calculator/ActionFooter';
+import { CalculatorFeedback } from '../components/Calculator/CalculatorFeedback';
+import { useLastChangeEffect } from '../components/Calculator/hooks/useLastChangeEffect';
+import { LivePayslipSidebar } from '../components/Calculator/LivePayslipSidebar';
+import { LoginNoticeDialog } from '../components/Calculator/LoginNoticeDialog';
+import { MobileResultsBar } from '../components/Calculator/MobileResultsBar';
+import DonationModal from '../components/DonationModal';
+import { SimulationModesCallout } from '../components/QuickSimulation/SimulationModesCallout';
+import { useQuickPayslipActions } from '../components/QuickSimulation/useQuickPayslipActions';
 import { CalculatorHeader } from '../components/Calculator/CalculatorHeader';
 import { QuickSimulationFields } from '../components/QuickSimulation/QuickSimulationFields';
-import { QuickNet, QuickSimulationResult } from '../components/QuickSimulation/QuickSimulationResult';
+import { QuickSimulationResult } from '../components/QuickSimulation/QuickSimulationResult';
 import { useQuickSimulationSession } from '../components/QuickSimulation/useQuickSimulationSession';
 import pagesSeo from '../content/page-seo.json';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
-import type { CalculatorState, CourtConfig } from '../types';
+import { CAREER_PARAM, suggestedCareerGratification } from '../services/config/catalogCareerSelection';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
+import { describePensionRegime, pensionRegimeGroup } from '../utils/pensionRegimeStatus';
 import {
   buildQuickSimulationState, calculateQuickSimulation, listQuickSimulationOrgs, loadQuickSimulationConfig,
   resolveQuickMonth, resolveQuickSimulationSelection, type QuickSimulationOrg,
@@ -22,6 +33,9 @@ interface Calculation {
   otherUnavailable?: boolean;
 }
 
+const monthName = (month: string) =>
+  new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, Number(month) - 1, 1))).toUpperCase();
+
 const defaultError = 'Não foi possível calcular o salário para este mês. Confira os dados informados.';
 
 export default function QuickSimulation() {
@@ -30,6 +44,7 @@ export default function QuickSimulation() {
   const location = useLocation();
   const orgRef = useRef<HTMLSelectElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [barHeight, setBarHeight] = useState(120);
   const [orgs, setOrgs] = useState<QuickSimulationOrg[]>();
   const [loaded, setLoaded] = useState<{ slug: string; config?: CourtConfig }>();
   const [completed, setCompleted] = useState<Calculation>();
@@ -83,6 +98,11 @@ export default function QuickSimulation() {
     [config, transferableState, returnVisit]);
   const selectedOrg = orgs?.find(org => org.slug === slug);
   const advancedTo = selectedOrg || returnVisit ? `/simulador/${slug}` : '/#simulators';
+  // O cargo achado na busca da Home sugere a gratificação dele, sem marcar nada sozinho.
+  const suggested = config && fields && suggestedCareerGratification(
+    new URLSearchParams(location.search).get(CAREER_PARAM), fields.selection.cargo, config);
+  const suggestion = fields?.selection.gratEspecificaTipo === '0'
+    ? fields.activityGratification.options.find(option => option.value === suggested)?.label : undefined;
   const fromNonEffective = Boolean(returnVisit?.state.commissionProfile);
 
   useEffect(() => {
@@ -116,16 +136,84 @@ export default function QuickSimulation() {
             : !validDependents ? 'Confira o número de dependentes.'
               : 'Calculando…');
   const net = { regime, status, result: current?.result, other: current?.other, otherUnavailable: current?.otherUnavailable };
+  const result = current?.result;
+  const ready = Boolean(result);
+
+  const lastChange = useLastChangeEffect({
+    enabled: Boolean(config),
+    resetKey: `${slug}|${location.key}|${resetCount}`,
+    calculationValid: ready,
+    netValue: result?.payrollNet ?? 0,
+    dailiesNetValue: 0,
+    inputToken: input,
+  });
+  const quickActions = useQuickPayslipActions({
+    slug, orgName: selectedOrg?.name, config, input, result, returnVisit, advanceState, reset: session.reset,
+  });
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-calculator-results-bar]'));
+    const measure = () => setBarHeight(Math.max(0, ...bars.map(bar => bar.getBoundingClientRect().height)));
+    const observer = new ResizeObserver(measure);
+    bars.forEach(bar => observer.observe(bar));
+    measure();
+    return () => observer.disconnect();
+  }, []);
+
+  const shownState: CalculatorState = result?.calculated ?? {
+    ...INITIAL_STATE,
+    anoRef: Number(reference.year) || INITIAL_STATE.anoRef,
+    mesRef: monthName(reference.month),
+  };
+  const focusRegime = () => {
+    const question = document.querySelector<HTMLInputElement>('[data-quick-scroll] input[type="radio"]');
+    question?.focus();
+    question?.scrollIntoView({ block: 'center' });
+  };
+  const pension = describePensionRegime(regime);
+  const group = pensionRegimeGroup(regimePrev);
+  const regimeNotice = result && pension ? {
+    status: pension,
+    nets: pension.unknown && current?.other ? [
+      { group, net: result.payrollNet, inUse: true, funprespExcluded: false },
+      { group: group === 'antigo' ? 'rpc' as const : 'antigo' as const, net: current.other.payrollNet, inUse: false, funprespExcluded: false },
+    ] : null,
+    onConfirm: focusRegime,
+  } : null;
+  const viewStatement = () => {
+    const title = document.getElementById('quick-result');
+    title?.scrollIntoView({ behavior: 'smooth' });
+    title?.focus({ preventScroll: true });
+  };
+  const resultProps = {
+    ...quickActions.actions, regimeNotice,
+    resultLabel: 'Líquido do holerite', resultMessage: status, calculationReady: ready,
+  };
+  const openAdvanced = (event: MouseEvent<HTMLAnchorElement>) => {
+    // Sem órgão não há calculadora para abrir: leva ao campo que falta.
+    if (!selectedOrg && !returnVisit) {
+      event.preventDefault();
+      orgRef.current?.focus();
+      return;
+    }
+    session.handleOpenAdvanced(event);
+  };
 
   return (
-    <div className="calculator-shell flex h-full flex-col bg-neutral-50 max-lg:!my-0 max-lg:!min-h-0 dark:bg-neutral-950 lg:block lg:h-auto">
-      <section className="min-h-0 flex-1 overflow-y-auto rounded-t-[inherit] lg:overflow-visible" aria-labelledby="quick-heading"
-        tabIndex={0} data-quick-scroll>
+    <>
+      <MobileResultsBar {...resultProps} liquido={shownState.liquido}
+        totalBruto={result?.payrollCredits} totalDescontos={result?.payrollDebits} lastChange={lastChange.effect} />
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{lastChange.announcement}</p>
+
+      <div className="calculator-workspace calculator-shell flex flex-col" data-quick-scroll
+        style={{ '--calculator-bar-height': `${barHeight}px` } as CSSProperties}>
         <CalculatorHeader agencyName={selectedOrg?.name} courtConfig={config}
           onOpenOrgSwitcher={() => orgRef.current?.focus()} orgSwitcherLabel={slug ? 'Trocar órgão' : 'Selecionar órgão'}
-          simulationMode={{ current: 'quick', to: advancedTo, state: advanceState, onClick: session.handleOpenAdvanced }} />
-        <div className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-7 lg:px-8">
+          simulationMode={{ current: 'quick', to: advancedTo, state: advanceState, onClick: openAdvanced }} />
+        <div className="calculator-layout">
+          <section data-calculator-content className="calculator-content" aria-labelledby="quick-heading">
+            <SimulationModesCallout to={advancedTo} state={advanceState} onOpenAdvanced={openAdvanced} />
             <h1 id="quick-heading" ref={headingRef} tabIndex={-1}
               className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">Simulação rápida</h1>
             <p className="mt-1.5 max-w-2xl text-body-sm text-neutral-700 sm:text-body dark:text-neutral-300">
@@ -144,25 +232,36 @@ export default function QuickSimulation() {
                 Este navegador não deixa guardar o rascunho. A simulação funciona, mas recarregar a página apaga o preenchimento.
               </p>
             )}
-          </div>
+            <div className="mt-4">
+              <CalculatorFeedback failedExport={quickActions.failedExport} saveFeedback={quickActions.feedback}
+                onRetryExport={ready && quickActions.failedExport ? () => quickActions.exportPayslip(quickActions.failedExport!) : undefined}
+                onDismiss={quickActions.dismissFeedback} />
+            </div>
+            <div className="grid items-start gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
+              <QuickSimulationFields
+                orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
+                hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
+                activityGratification={fields?.activityGratification} suggestion={suggestion} orgRef={orgRef}
+                onOrg={session.handleOrg}
+                onMonth={session.handleMonth} onYear={session.handleYear}
+                onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
+                onDependents={session.handleDependents} onRegime={session.handleRegime}
+              />
+              <QuickSimulationResult {...net} config={config} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
+                onOpenAdvanced={openAdvanced} />
+            </div>
+          </section>
+          <LivePayslipSidebar {...resultProps} state={shownState} courtConfig={config} agencyName={selectedOrg?.name}
+            resultRows={result?.resultRows ?? []} dailiesResultRows={result?.dailiesResultRows ?? []}
+            onViewFullResult={viewStatement} lastChange={lastChange.effect} />
         </div>
-        <div className="mx-auto grid max-w-6xl items-start gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:px-8">
-          <QuickSimulationFields
-            orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
-            hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
-            activityGratification={fields?.activityGratification} orgRef={orgRef}
-            onOrg={session.handleOrg}
-            onMonth={session.handleMonth} onYear={session.handleYear}
-            onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
-            onDependents={session.handleDependents} onRegime={session.handleRegime}
-          />
-          <QuickSimulationResult {...net} config={config} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
-            onOpenAdvanced={session.handleOpenAdvanced} />
-        </div>
-      </section>
-      <div className="shrink-0 border-t border-white/15 bg-brand-ink px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden" data-quick-bar>
-        <QuickNet {...net} />
+        <ActionFooter {...resultProps} state={shownState}
+          totalBruto={result?.payrollCredits} totalDescontos={result?.payrollDebits} />
       </div>
-    </div>
+
+      <DonationModal isOpen={quickActions.donationModalOpen} onClose={() => quickActions.setDonationModalOpen(false)} />
+      <LoginNoticeDialog open={Boolean(quickActions.loginTarget)} draftKept={Boolean(quickActions.loginTarget?.draftKept)}
+        onClose={quickActions.closeLogin} onLogin={quickActions.login} />
+    </>
   );
 }

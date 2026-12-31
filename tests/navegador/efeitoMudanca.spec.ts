@@ -232,7 +232,8 @@ test('não mostra efeito ao abrir, recarregar rascunho, chegar da rápida, de at
     await page.getByLabel('Órgão', { exact: true }).selectOption('tst');
     await page.getByLabel('Cargo', { exact: true }).selectOption(analistaC13.cargo);
     await page.getByLabel('Classe e padrão').selectOption(analistaC13.padrao);
-    await page.getByRole('link', { name: 'Adicionar mais itens' }).click();
+    await page.getByRole('link', { name: 'Abrir simulação avançada' }).click();
+    await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await esperarLiquido(page, analistaC13.liquido.antigo);
     await expect(efeitoVisivel(page)).toHaveCount(0);
 

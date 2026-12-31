@@ -121,6 +121,12 @@ const WORKPLACES: WorkplaceDefinition[] = [
   },
 ];
 
+/** A página inicial abre a simulação rápida no órgão escolhido, com o cargo achado na busca. */
+export function quickSimulationPath(slug: string, careers: string[] = []) {
+  const career = careerSearchSuffix(careers).replace('?', '&');
+  return `/simulacao-rapida?orgao=${slug}${career}`;
+}
+
 const isReady = (item?: PublicOrgCatalogItem) => item?.status === 'active' || item?.status === 'beta';
 
 const ownLevel = (item: PublicOrgCatalogItem): WorkplaceLevel => (item.status === 'beta' ? 'own_beta' : 'own');
@@ -221,7 +227,7 @@ function matchWorkplaces(workplaces: Workplace[], query: string): WorkplaceMatch
     return [{
       workplace,
       careers,
-      path: workplace.target ? `/simulador/${workplace.target}${careerSearchSuffix(careers)}` : null,
+      path: workplace.target ? quickSimulationPath(workplace.target, careers) : null,
     }];
   });
 }

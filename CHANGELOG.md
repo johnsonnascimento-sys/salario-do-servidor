@@ -1,3 +1,13 @@
+## Simulação Rápida e Avançada na página inicial e na calculadora — 31/12/2026
+
+- O menu tem um só link para os simuladores; saiu o link “Simulação rápida”.
+- “Simular” e “Escolher” na página inicial abrem a Simulação Rápida já no órgão escolhido (e no cargo buscado).
+- A página inicial ganhou o quadro **Duas formas de simular**; o exemplo ilustrativo compara a Rápida com a Avançada (substituição, horas extras, adicional noturno e plano de saúde).
+- Na Rápida, um balão explica os dois modos, e “Adicionar mais itens” virou **Abrir simulação avançada**, com explicação.
+- A Rápida passa a ter o mesmo quadro lateral, rodapé e barra do celular da Avançada, com Salvar, PDF, Excel, Holerites e Limpar.
+- No celular, o botão “Simular” não perde mais o toque quando a lista de órgãos está aberta.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Nomes visíveis e diferença mensal no comparador — 31/12/2026
 
 - Em `/comparar`, os nomes das opções ficam presos abaixo do cabeçalho do site enquanto a tabela rola; no celular, abreviados (cargo, padrão, função e órgão).

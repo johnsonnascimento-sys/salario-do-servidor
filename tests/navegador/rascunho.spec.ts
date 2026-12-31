@@ -160,7 +160,9 @@ test('abrir o simulador por um link começa uma simulação nova; voltar no nave
     await page.goto('/');
     await page.getByRole('combobox', { name: 'Onde você trabalha?' }).fill('TST');
     await page.getByRole('option').first().click();
-    await expect(page).toHaveURL(/simulador\/tst/);
+    await expect(page).toHaveURL(/\/simulacao-rapida\?orgao=tst$/);
+    await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
+    await expect(page).toHaveURL(/\/simulador\/tst$/);
     await etapaAberta(page, 'Competência');
     await expect(avisoDoRascunho(page)).toHaveCount(0);
 });
@@ -198,6 +200,8 @@ test('navegador que bloqueia o rascunho: a simulação segue e avisa', async ({ 
 const modeMenu = (page: Page) => page.getByRole('navigation', { name: 'Modo de simulação' });
 
 async function conferirSimulacaoNovaDez2026(page: Page) {
+    // A rápida usa o mesmo rótulo de líquido: espera a avançada assumir a tela.
+    await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await irPara(page, 'Resultado');
     await esperarLiquido(page, 9004.21);
     const detalhamento = page.locator('#detalhamento');
@@ -210,6 +214,7 @@ test('Limpar após troca de modo restaura competência, vencimento e líquido de
     await expect(page).toHaveURL(/\/simulacao-rapida$/);
     await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await esperarLiquido(page, 9004.21);
 
     page.once('dialog', dialogo => dialogo.accept());
@@ -223,6 +228,7 @@ test('Apagar rascunho após troca de modo e recarregar restaura vencimento e lí
     await expect(page).toHaveURL(/\/simulacao-rapida$/);
     await modeMenu(page).getByRole('link', { name: 'Avançado' }).click();
     await expect(page).toHaveURL(/\/simulador\/tst$/);
+    await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
     await esperarLiquido(page, 9004.21);
     await expect.poll(() => guardado(page)).not.toBeNull();
     await page.reload();
