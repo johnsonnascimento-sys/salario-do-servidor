@@ -109,7 +109,7 @@ export const FALLBACK_PUBLIC_ORG_CATALOG: PublicOrgCatalogItem[] = [
   },
   {
     org_slug: 'mpu',
-    org_name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
+    org_name: 'Ministério Público da União (MPM, MPF, MPT, MPDFT e CNMP)',
     short_name: 'MPU',
     power_name: 'MPU',
     sphere: 'federal',

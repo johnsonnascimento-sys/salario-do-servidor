@@ -376,7 +376,7 @@ const groupedCatalog = await listPublicOrgCatalog();
 const mpuCard = groupedCatalog.find(item => item.org_slug === 'mpu');
 assert.ok(mpuCard, 'MPU card must appear in grouped public catalog');
 assert.equal(mpuCard.status, 'beta');
-assert.equal(mpuCard.org_name, 'MPU (MPM, MPF, MPT, MPDFT e CNMP)');
+assert.equal(mpuCard.org_name, 'Ministério Público da União (MPM, MPF, MPT, MPDFT e CNMP)');
 for (const alias of ['mpf', 'mpt', 'mpm', 'mpdft', 'cnmp']) {
   assert.ok(
     mpuCard.search_aliases?.some(entry => entry.toLowerCase().includes(alias)),

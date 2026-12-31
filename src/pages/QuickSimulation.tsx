@@ -10,19 +10,22 @@ import DonationModal from '../components/DonationModal';
 import { SimulationModesCallout } from '../components/QuickSimulation/SimulationModesCallout';
 import { useQuickPayslipActions } from '../components/QuickSimulation/useQuickPayslipActions';
 import { CalculatorHeader } from '../components/Calculator/CalculatorHeader';
+import { HubOrgSwitcherModal } from '../components/Calculator/HubOrgSwitcherModal';
 import { QuickSimulationFields } from '../components/QuickSimulation/QuickSimulationFields';
 import { QuickSimulationShortcuts } from '../components/QuickSimulation/QuickSimulationShortcuts';
 import { useQuickSimulationSession } from '../components/QuickSimulation/useQuickSimulationSession';
 import pagesSeo from '../content/page-seo.json';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import { CAREER_PARAM, suggestedCareerGratification } from '../services/config/catalogCareerSelection';
-import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
+import { isGeneralRuleOrgSlug } from '../services/config/catalogCalculatorGroups';
+import { listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig, type PublicOrgCatalogItem } from '../types';
 import { describePensionRegime, pensionRegimeGroup } from '../utils/pensionRegimeStatus';
 import {
   clampReferencePoint, getAllowedReferenceMonths, getAllowedReferenceYears, getCompetenceBounds,
 } from '../utils/referenceDateUtils';
 import {
-  buildQuickSimulationState, calculateQuickSimulation, listQuickSimulationOrgs, loadQuickSimulationConfig,
+  buildQuickSimulationState, calculateQuickSimulation, isQuickSimulationOrg, loadQuickSimulationConfig,
   resolveQuickSimulationMonth, resolveQuickSimulationSelection, type QuickSimulationOrg,
   type QuickSimulationResult as Result,
 } from '../services/compare/quickComparison';
@@ -50,6 +53,8 @@ export default function QuickSimulation() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [barHeight, setBarHeight] = useState(120);
   const [orgs, setOrgs] = useState<QuickSimulationOrg[]>();
+  const [switcherMembers, setSwitcherMembers] = useState<PublicOrgCatalogItem[]>([]);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const [loaded, setLoaded] = useState<{ slug: string; config?: CourtConfig }>();
   const [completed, setCompleted] = useState<Calculation>();
   const session = useQuickSimulationSession(loaded);
@@ -69,8 +74,22 @@ export default function QuickSimulation() {
 
   useEffect(() => {
     let active = true;
-    listQuickSimulationOrgs().then(items => { if (active) setOrgs(items); })
-      .catch(() => { if (active) setOrgs([]); });
+    listRawPublicOrgCatalog().then(items => {
+      if (!active) return;
+      const members = items.filter(
+        item => (item.branch === 'pju' || item.branch === 'mpu') && !item.is_hub && !isGeneralRuleOrgSlug(item.org_slug, item.branch),
+      );
+      setSwitcherMembers(members);
+      setOrgs(
+        members
+          .filter(item => isQuickSimulationOrg(item.branch, item.status))
+          .map(item => ({ slug: item.org_slug, name: item.org_name, status: item.status, generalRule: false })),
+      );
+    }).catch(() => {
+      if (!active) return;
+      setSwitcherMembers([]);
+      setOrgs([]);
+    });
     return () => { active = false; };
   }, []);
 
@@ -246,7 +265,7 @@ export default function QuickSimulation() {
       <div className="calculator-workspace calculator-shell flex flex-col" data-quick-scroll
         style={{ '--calculator-bar-height': `${barHeight}px` } as CSSProperties}>
         <CalculatorHeader agencyName={selectedOrg?.name} courtConfig={config}
-          onOpenOrgSwitcher={() => orgRef.current?.focus()} orgSwitcherLabel={slug ? 'Trocar órgão' : 'Selecionar órgão'}
+          onOpenOrgSwitcher={() => setSwitcherOpen(true)} orgSwitcherLabel={slug ? 'Trocar órgão' : 'Selecionar órgão'}
           simulationMode={{ current: 'quick', to: advancedTo, state: advanceState, onClick: openAdvanced }} />
         <div className="calculator-layout">
           <section data-calculator-content className="calculator-content" aria-labelledby="quick-heading">
@@ -298,6 +317,16 @@ export default function QuickSimulation() {
       <DonationModal isOpen={quickActions.donationModalOpen} onClose={() => quickActions.setDonationModalOpen(false)} />
       <LoginNoticeDialog open={Boolean(quickActions.loginTarget)} draftKept={Boolean(quickActions.loginTarget?.draftKept)}
         onClose={quickActions.closeLogin} onLogin={quickActions.login} />
+      <HubOrgSwitcherModal
+        open={switcherOpen}
+        onClose={() => setSwitcherOpen(false)}
+        members={switcherMembers}
+        currentOrgSlug={slug}
+        onSelectOrg={(nextSlug) => {
+          setSwitcherOpen(false);
+          if (nextSlug !== slug) session.handleOrg(nextSlug);
+        }}
+      />
     </>
   );
 }

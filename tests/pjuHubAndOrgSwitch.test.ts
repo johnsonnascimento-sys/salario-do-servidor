@@ -134,7 +134,7 @@ test('HubOrgSwitcherModal exibe PJU e MPU sem Regra geral e sem botão Ver outro
     },
     {
       org_slug: 'mpu',
-      org_name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
+      org_name: 'Ministério Público da União (MPM, MPF, MPT, MPDFT e CNMP)',
       short_name: 'MPU',
       power_name: 'MPU',
       sphere: 'federal',
