@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router-dom';
 import { CareerChangePanel } from '../components/Compare/CareerChangePanel';
 import { CompareColumnPicker } from '../components/Compare/CompareColumnPicker';
 import { ComparePremises } from '../components/Compare/ComparePremises';
-import { CompareResultTable } from '../components/Compare/CompareResultTable';
+import { CompareHighlight, CompareResultBar, useSiteHeaderHeight } from '../components/Compare/CompareHighlight';
+import { CompareResultTable, type CompareResultColumn } from '../components/Compare/CompareResultTable';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import pagesSeo from '../content/page-seo.json';
 import { configService } from '../services/config/ConfigService';
@@ -23,6 +24,7 @@ import {
 } from '../services/compare/careerComparison';
 import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
 import { listComparableOrgs, resolveComparableSlug, type ComparableOrg } from '../services/compare/comparisonOrgs';
+import { shortColumnLines } from '../services/compare/comparisonLabels';
 import { isQuickSimulationOrg } from '../services/compare/quickComparison';
 import { FIELD, LABEL } from '../components/Compare/compareFields';
 import type { CourtConfig } from '../types';
@@ -57,6 +59,8 @@ export default function Compare() {
   const initialParams = useRef(searchParams);
   const nextId = useRef(MAX_COLUMNS + 1);
   const requested = useRef(new Set<string>());
+  const highlight = useRef<HTMLElement>(null);
+  const headerHeight = useSiteHeaderHeight();
 
   useEffect(() => {
     let active = true;
@@ -147,6 +151,23 @@ export default function Compare() {
     return undefined;
   };
 
+  const resultColumns: CompareResultColumn[] = resolved.map(({ column, config, options, selection }, index) => {
+    const org = orgs.find((item) => item.slug === column.orgSlug);
+    const cargo = options?.cargos.find((item) => item.value === selection?.cargo)?.label;
+    const padrao = options?.padroes.find((item) => item.value === selection?.padrao)?.label;
+    const funcao = options?.funcoes.find((item) => item.value === selection?.funcao)?.label;
+    return {
+      id: column.id,
+      title: `Opção ${index + 1}`,
+      orgName: orgName(column.orgSlug),
+      subtitle: [cargo, padrao, funcao].filter(Boolean).join(' · '),
+      shortLines: shortColumnLines(cargo, padrao, funcao, org?.shortName),
+      figures: results[column.id]?.figures ?? null,
+      regime: config?.militaryPayroll || config?.stateCivilPayroll ? undefined : pensionRegimeAssumption(premises),
+      message: columnMessage(column.id, config),
+    };
+  });
+
   const updateColumn = (id: number, patch: (column: Column) => Column) =>
     setColumns((prev) => prev.map((column) => (column.id === id ? patch(column) : column)));
 
@@ -232,23 +253,9 @@ export default function Compare() {
               onChange={(patch) => setPremises((prev) => ({ ...prev, ...patch }))}
             />
 
-            <CompareResultTable
-              columns={resolved.map(({ column, config, options, selection }, index) => ({
-                id: column.id,
-                title: `Opção ${index + 1}`,
-                orgName: orgName(column.orgSlug),
-                subtitle: options && selection
-                  ? [
-                      options.cargos.find((cargo) => cargo.value === selection.cargo)?.label,
-                      options.padroes.find((padrao) => padrao.value === selection.padrao)?.label,
-                      options.funcoes.find((funcao) => funcao.value === selection.funcao)?.label,
-                    ].filter(Boolean).join(' · ')
-                  : '',
-                figures: results[column.id]?.figures ?? null,
-                regime: config?.militaryPayroll || config?.stateCivilPayroll ? undefined : pensionRegimeAssumption(premises),
-                message: columnMessage(column.id, config),
-              }))}
-            />
+            <CompareHighlight ref={highlight} columns={resultColumns} top={headerHeight} />
+
+            <CompareResultTable columns={resultColumns} top={headerHeight} />
 
             <div className="space-y-2 text-body-sm text-neutral-600 dark:text-neutral-400">
               <p>
@@ -286,6 +293,7 @@ export default function Compare() {
               )}
               <p>Confira sempre o contracheque.</p>
             </div>
+            <CompareResultBar columns={resultColumns} target={highlight} top={headerHeight} />
           </>
         )}
       </div>

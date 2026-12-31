@@ -1,3 +1,11 @@
+## Nomes visíveis e diferença mensal no comparador — 31/12/2026
+
+- Em `/comparar`, os nomes das opções ficam presos abaixo do cabeçalho do site enquanto a tabela rola; no celular, abreviados (cargo, padrão, função e órgão).
+- Novo quadro **Diferença mensal no líquido**, antes da tabela, com o líquido de cada opção e a diferença para a primeira.
+- Uma barra no pé da tela leva ao quadro com **Ver resultado**; com duas opções, já mostra a diferença.
+- No celular, o quadro substitui a lista de nomes que ficava acima da tabela.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Progressão e reajustes cadastrados no comparador — 30/12/2026
 
 - Em `/comparar`, o novo modo **Simular progressão ou reajuste** mostra o líquido antes, depois e a diferença mensal para cargos efetivos do PJU e do MPU.

@@ -6,6 +6,8 @@ export interface ComparableOrg {
   slug: string;
   /** Nome por extenso, sem a lista de siglas entre parênteses. */
   name: string;
+  /** Nome curto do catálogo, para colunas estreitas. */
+  shortName: string;
   beta: boolean;
   /** Representa todo o grupo, sem as normas próprias de cada órgão. */
   generalRule: boolean;
@@ -27,6 +29,7 @@ export function listComparableOrgs(items: PublicOrgCatalogItem[]): ComparableOrg
     return [{
       slug: item.org_slug,
       name: spellOut(item.org_name.replace(/\s*\([^)]*\)$/, '')),
+      shortName: item.short_name || item.org_slug.toUpperCase(),
       beta: item.status === 'beta',
       generalRule: general === item.org_slug,
     }];

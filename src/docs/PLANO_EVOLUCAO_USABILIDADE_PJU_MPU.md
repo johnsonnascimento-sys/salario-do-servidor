@@ -1,7 +1,7 @@
 # Plano de evolução da usabilidade: PJU e MPU
 
 **Data:** 29/12/2026  
-**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 concluída no [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026. Entrega 7 ainda não começou. Entrega 8 em andamento (item 1 concluído no [PR 249](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/249); item 2 entregue em 30/12/2026).
+**Status:** entregas 0 a 3 concluídas nos PRs 235 a 238; entrega 4 concluída nos [PRs 239](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/239), [240](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/240) e [241](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/241). Entrega 5 encerrada com dispensa do teste com colegas. Entrega 6 concluída no [PR 245](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/245), com merge em 30/12/2026. Entrega 7 ainda não começou. Entrega 8 em andamento (item 1 concluído no [PR 249](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/249); item 2 entregue em 30/12/2026; item 4 entregue em 30/12/2026 e item 3 em 31/12/2026).
 
 **Base da análise:** avaliações independentes realizadas pelo Codex e pelo Claude.  
 **Referências:** [regras do projeto](../../PROJECT_RULES.md), [plano de segurança](PLANO_SEGURANCA.md) (item 09) e [plano de foco PJU/MPU](PLANO_FOCO_PJU_MPU_2026-12-28.md).
@@ -243,7 +243,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 
 - [x] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
 - [x] Mostrar o efeito de cada mudança: líquido antes, depois e diferença (inclusive explicitação de `"Líquido do holerite"` quando há diárias e linha própria para diferença das diárias quando ambas mudam na mesma ação).
-- [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
+- [x] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
 - [x] Simular progressão e reajustes já cadastrados.
 
 **Registro do item 1:** 30/12/2026, branch `feat/atalhos-diretos-verbas`.
@@ -268,6 +268,13 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - No reajuste, o padrão é o mesmo e o motor usa as tabelas imediatamente anterior e posterior à parcela escolhida. A mesma competência define o Imposto de Renda, a previdência e os benefícios dos dois cálculos. As duas datas salariais aparecem no resultado. Se a competência não tem tabela aplicável ou um dos cálculos não fecha, a tela omite os valores e mostra o motivo.
 - Entram apenas reajustes promulgados no cadastro. Parcelas posteriores a uma parcela pendente ou vetada ficam indisponíveis se o motor as aplicaria de forma acumulada. A estimativa inclui auxílio-alimentação e fica restrita ao cargo efetivo, sem função, AQ, Funpresp ou lançamentos pessoais.
 - Os testes em `tests/careerChange.test.ts` conferem os dois líquidos e a diferença diretamente com o motor nos dois regimes. Os testes em `tests/navegador/progressaoReajuste.spec.ts` cobrem PJU e MPU no computador e no celular.
+
+**Registro do item 3:** 31/12/2026, [PR 253](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/253).
+
+- **Nomes:** o cabeçalho da tabela fica preso abaixo do cabeçalho do site. Em telas com menos de 500 pixels de altura, rola junto, para não tomar a tela.
+- **Diferença:** quadro antes da tabela, sempre em relação à primeira opção. Sem um dos líquidos, mostra o motivo em vez da diferença.
+- **Acesso:** barra no fim do comparador com **Ver resultado**; some quando o quadro aparece e não cobre o rodapé.
+- **Testes:** `tests/navegador/comparador.spec.ts`, no computador, no celular e em 320 pixels.
 
 ## Para depois
 
