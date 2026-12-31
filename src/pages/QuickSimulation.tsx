@@ -27,6 +27,7 @@ import {
   type QuickSimulationResult as Result,
 } from '../services/compare/quickComparison';
 import { buildAdvancedModeNavigation } from '../services/compare/simulationMode';
+import { buildCompareUrlFromCalculatorState } from '../services/compare/comparisonUrl';
 
 interface Calculation {
   input: CalculatorState;
@@ -221,8 +222,9 @@ export default function QuickSimulation() {
     session.keepDraft();
     navigate({ pathname: advancedTo, hash: '#resultado' }, { state: advanceState });
   };
+  const compareTo = ready && input ? buildCompareUrlFromCalculatorState(slug, input, config) : undefined;
   const resultProps = {
-    ...quickActions.actions, regimeNotice,
+    ...quickActions.actions, regimeNotice, compareTo,
     resultLabel: 'Líquido do holerite', resultMessage: status, calculationReady: ready,
   };
   const openAdvanced = (event: MouseEvent<HTMLAnchorElement>) => {

@@ -6,7 +6,7 @@ import {
   buildComparisonState, calculateComparison, hasPendingAdjustment, lacksFutureAdjustment, listComparisonVigencias, resolveComparisonSelection,
   type ComparisonFigures, type ComparisonSelection,
 } from '../src/services/compare/careerComparison';
-import { buildComparisonUrl, parseComparisonUrl } from '../src/services/compare/comparisonUrl';
+import { buildCompareUrlFromCalculatorState, buildComparisonUrl, parseComparisonUrl } from '../src/services/compare/comparisonUrl';
 import { functionLabel, spellOut } from '../src/services/compare/comparisonLabels';
 import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
 import { calculateComparisonReference } from '../src/services/compare/comparisonReference';
@@ -20,11 +20,11 @@ const cents = (value: number) => Math.round(value * 100);
 /** As linhas da tabela precisam somar os totais, sem sobra em “outros”. */
 function assertCloses(figures: ComparisonFigures | null, context: string): asserts figures is ComparisonFigures {
   assert.ok(figures, context);
-  const { vencimento, gratificacao, quinquenios, sextaParte, insalubridade, aqTitulo, aqTreino, funcao, alimentacao, diariaAlimentacao } = figures;
+  const { vencimento, gratificacao, gratificacaoAtividade, quinquenios, sextaParte, insalubridade, aqTitulo, aqTreino, funcao, alimentacao, diariaAlimentacao } = figures;
   const { previdencia, funpresp, assistenciaMedica, irrf, abateTeto } = figures;
   assert.equal(figures.outrosCreditos, 0, `${context}: crédito sem linha própria`);
   assert.equal(figures.outrosDescontos, 0, `${context}: desconto sem linha própria`);
-  assert.equal(cents(vencimento + gratificacao + quinquenios + sextaParte + insalubridade + aqTitulo + aqTreino + funcao + (alimentacao ?? 0) + diariaAlimentacao), cents(figures.bruto), context);
+  assert.equal(cents(vencimento + gratificacao + (gratificacaoAtividade ?? 0) + quinquenios + sextaParte + insalubridade + aqTitulo + aqTreino + funcao + (alimentacao ?? 0) + diariaAlimentacao), cents(figures.bruto), context);
   assert.equal(cents(previdencia + funpresp + assistenciaMedica + irrf + abateTeto), cents(figures.descontos), context);
   assert.equal(cents(figures.bruto - figures.descontos), cents(figures.liquido), context);
 }
@@ -205,13 +205,28 @@ assert.equal(fedState?.foodAllowancePriorMonthGross ?? null, null);
 
 // O endereço guarda e devolve a comparação; valor inválido é descartado.
 const urlColumns = [
-  { orgSlug: 'exemplo', wanted: { cargo: 'analista', padrao: 'C13', funcao: 'fc1', aqTitle: 3.5, aqTraining: 0.025 } },
+  { orgSlug: 'exemplo', wanted: { cargo: 'analista', padrao: 'C13', funcao: 'fc1', aqTitle: 3.5, aqTraining: 0.025, gratEspecificaTipo: 'gae' as const, incidirPSSGrat: true } },
   { orgSlug: 'pmesp', wanted: { ...cabo, servicePeriods: 3, foodDays: 15, mealShifts: { '8-12': 10, '18-24': 2 } } },
 ];
 const urlPremises = { regimePrev: 'rpc' as const, dependentes: 2, vigencia: '2027-07-01' };
 const parsed = parseComparisonUrl(new URLSearchParams(buildComparisonUrl(urlColumns, urlPremises).toString()), (slug) => slug, 3);
 assert.deepEqual(parsed.premises, urlPremises);
 assert.deepEqual(JSON.parse(JSON.stringify(parsed.columns)), urlColumns);
+
+// Gratificação de atividade (GAE/GAS) entra no Comparar cargos com linha própria e fecha os totais.
+const gaeConfig = { ...config, payrollRules: { ...config.payrollRules!, specificGratificationRate: 0.35 } };
+const gaeSel = resolveComparisonSelection(gaeConfig, { cargo: 'analista', padrao: 'A1', gratEspecificaTipo: 'gae', incidirPSSGrat: true }, today).selection;
+const gaeFigures = await calculateComparison('exemplo', gaeConfig, gaeSel, premises, today);
+assertCloses(gaeFigures, 'analista com GAE');
+assert.equal(gaeFigures.gratificacaoAtividade, 3500);
+assert.ok(gaeFigures.bruto > analista.bruto);
+// Atalho das calculadoras rápida/avançada para /comparar.
+const simState = buildComparisonState(gaeConfig, gaeSel, premises, today);
+const compareLink = buildCompareUrlFromCalculatorState('exemplo', simState, gaeConfig);
+assert.ok(compareLink?.startsWith('/comparar?'));
+assert.match(compareLink!, /orgao1=exemplo/);
+assert.match(compareLink!, /grat1=gae/);
+assert.match(compareLink!, /gratPss1=1/);
 const invalid = parseComparisonUrl(new URLSearchParams('orgao1=outro&orgao2=pmesp&quinquenios2=-1&insalubridade2=x&dependentes=abc&vigencia=hoje&titulo2=abc&alimentacao2=-3&turnos2=1-2'), (slug) => (slug === 'pmesp' ? slug : undefined), 3);
 assert.deepEqual(JSON.parse(JSON.stringify(invalid)), { columns: [{ orgSlug: 'pmesp', wanted: {} }], premises: { regimePrev: 'antigo', dependentes: 0 } });
 

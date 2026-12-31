@@ -30,6 +30,7 @@ const SECTIONS: Array<{ title: string; discount?: boolean; rows: Row[] }> = [
     rows: [
       { key: 'vencimento', label: 'Vencimento básico' },
       { key: 'gratificacao', label: 'Gratificação da carreira' },
+      { key: 'gratificacaoAtividade', label: 'Gratificação de atividade' },
       { key: 'parcelaFixa', label: 'Parcela fixa da tabela' },
       { key: 'diferencaGabinete', label: 'Diferença de gabinete' },
       { key: 'retej', label: 'Regime Especial de Trabalho Externo Judicial (RETEJ)' },

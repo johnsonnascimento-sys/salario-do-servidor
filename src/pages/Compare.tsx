@@ -71,7 +71,7 @@ export default function Compare() {
       if (!active) return;
       const available = listComparableOrgs(items);
       setOrgs(available);
-      setCareerOrgs(listComparableOrgs(items.filter(item => isQuickSimulationOrg(item.branch, item.status)), { collapseGeneralRule: true }));
+      setCareerOrgs(listComparableOrgs(items.filter(item => isQuickSimulationOrg(item.branch, item.status))));
       setCatalogLoaded(true);
       const first = available[0]?.slug;
       if (!first) return;
@@ -207,7 +207,7 @@ export default function Compare() {
           </span>
           <h1 className="mt-4 text-h1 font-extrabold tracking-tight sm:text-display-lg">Comparar cargos</h1>
           <p className="mt-3 max-w-2xl text-body-lg text-neutral-300">
-            {careerMode ? 'Veja o efeito de uma progressão ou de um reajuste cadastrado no líquido mensal.'
+            {careerMode ? 'Acompanhe a evolução da carreira ano a ano, com progressões, promoções e reajustes promulgados.'
               : 'Coloque lado a lado cargos do PJU e do MPU e veja a diferença no bruto e no líquido.'}
           </p>
         </div>
@@ -226,7 +226,7 @@ export default function Compare() {
                 setSearchParams(next);
               }}>
                 <option value="cargos">Comparar cargos</option>
-                <option value="carreira">Simular progressão ou reajuste</option>
+                <option value="carreira">Progressão/Promoção</option>
               </select>
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -242,10 +242,10 @@ export default function Compare() {
               <div className={`rounded-xl border p-3.5 text-body-sm ${careerMode
                 ? 'border-brand-blue/40 bg-primary-50/60 dark:border-brand-sky/40 dark:bg-neutral-800'
                 : 'border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-950/50'}`}>
-                <p className="font-bold text-brand-ink dark:text-white">Simular progressão ou reajuste</p>
+                <p className="font-bold text-brand-ink dark:text-white">Progressão/Promoção</p>
                 <p className="mt-1 text-neutral-600 dark:text-neutral-300">
-                  Calcula a diferença no líquido mensal ao avançar para um padrão superior do mesmo cargo ou ao aplicar
-                  uma parcela de reajuste já promulgada em lei.
+                  Escolha o mês anual de progressão ou promoção e veja a evolução do salário ano a ano até o topo da
+                  carreira, já incluindo os reajustes promulgados em lei.
                 </p>
               </div>
             </div>

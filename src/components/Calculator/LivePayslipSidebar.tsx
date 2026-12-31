@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
     AlertCircle,
     ArrowRight,
@@ -8,6 +9,7 @@ import {
     FileText,
     RotateCcw,
     Save,
+    Scale,
     User,
 } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../types';
@@ -40,6 +42,7 @@ interface LivePayslipSidebarProps {
     onExportExcel: () => void;
     onOpenPayslips: () => void;
     onClearCalculator: () => void;
+    compareTo?: string;
     regimeNotice?: RegimeNoticeData | null;
     lastChange?: LastChangeEffect | null;
 }
@@ -77,6 +80,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
     onExportExcel,
     onOpenPayslips,
     onClearCalculator,
+    compareTo,
     regimeNotice,
     lastChange,
 }) => {
@@ -326,6 +330,12 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                             <span>Limpar</span>
                         </button>
                     </div>
+                    {calculationReady && compareTo && (
+                        <Link to={compareTo} className={`${secondaryActionClass} w-full`}>
+                            <Scale className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                            <span>Comparar cargos / progressão</span>
+                        </Link>
+                    )}
                 </div>
             </div>
         </aside>
