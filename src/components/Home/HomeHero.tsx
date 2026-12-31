@@ -29,10 +29,9 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ workplaces, onShowAll }) => 
         </p>
 
         <OrgFinder workplaces={workplaces} onShowAll={onShowAll} />
-        <p className="mt-2 max-w-xl text-body text-neutral-300">
-          “Simular” abre a <strong className="text-white">Simulação Rápida</strong>. Para hora extra, substituição ou adicional noturno, passe para a{' '}
-          <a href="#modos-de-simulacao" onClick={event => { event.preventDefault(); document.getElementById('modos-de-simulacao')?.scrollIntoView({ behavior: 'smooth' }); }}
-            className="font-semibold text-brand-sky underline underline-offset-4">Simulação Avançada</a>.
+        <p className="mt-2.5 max-w-xl text-body text-neutral-300">
+          Você começa na <strong className="font-semibold text-white">Simulação Rápida</strong> e pode trocar para a{' '}
+          <strong className="font-semibold text-white">Simulação Avançada</strong> na calculadora para incluir hora extra, substituição, adicional noturno e outros itens.
         </p>
 
         <div className="mt-3 flex flex-wrap gap-x-7">
