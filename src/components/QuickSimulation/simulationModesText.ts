@@ -10,6 +10,6 @@ export const SIMULATION_MODES = [
     id: 'advanced',
     title: 'Simulação Avançada',
     summary: 'A calculadora completa, em etapas.',
-    details: 'Tudo da Rápida e mais: hora extra, substituição, adicional noturno, férias, 13º, diárias, Funpresp, vantagens pessoais e descontos como consignado e plano de saúde, conforme o órgão.',
+    details: 'Tudo da Rápida e mais: hora extra, substituição, adicional noturno, férias, 13º, diárias, Funpresp, vantagens pessoais, descontos (como consignado e plano de saúde) e muito mais, conforme o órgão.',
   },
 ] as const;

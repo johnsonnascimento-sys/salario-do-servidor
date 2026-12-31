@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 31/12/2026 10:25
+Atualizado em: 31/12/2026 11:08
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -119,7 +119,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 6. A troca entre os modos leva os campos em comum e reaproveita o rascunho da calculadora (`sds_calculator_tab_draft_v1`) para retomar lançamentos exclusivos do avançado mesmo após recarregar ou usar voltar/avançar no navegador; sem recarregar, a cópia em memória do `MainLayout` acompanha o último estado do avançado para preservar observações da sessão. A rápida guarda apenas seus próprios campos em `sessionStorage` (`sds_quick_simulation_tab_draft_v1`), com limpeza ao abrir por link fora da troca de modo. Trocar de órgão na rápida não leva lançamentos de outro órgão; voltar ao órgão original antes de abrir o avançado do outro órgão retoma o vínculo e o aviso de parcelas extras. Dados pessoais e lançamentos exclusivos ficam fora do endereço e do estado de navegação.
 7. Ao vir de um vínculo não efetivo (`exclusive_cj` ou `external`, no PJU ou no MPU), a simulação rápida avisa em linguagem simples que calcula como servidor efetivo. Se a pessoa escolher um cargo na rápida, o avançado passa a vínculo efetivo com todos os campos representados pela rápida e preserva lançamentos exclusivos; se não escolher, o vínculo e os dados do avançado permanecem como estavam.
 8. Ao chegar ao avançado pela rápida, o rascunho do avançado é gravado assim que a restauração termina e a configuração do órgão carrega, para que recarregar mantenha as verbas e a etapa. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
-9. O menu tem um só link para os simuladores (“Simuladores”). “Simular” e “Escolher” na página inicial abrem `/simulacao-rapida?orgao=<slug>` (com `cargo` quando a busca reconhece o cargo). A página inicial e a simulação rápida explicam a diferença entre os dois modos com o mesmo texto (`simulationModesText.ts`).
+9. O menu tem um só link para os simuladores (“Simuladores”). “Simular” e “Escolher” na página inicial abrem `/simulacao-rapida?orgao=<slug>` (com `cargo` quando a busca reconhece o cargo). A página inicial e as duas formas da calculadora (rápida e avançada) explicam a diferença entre os dois modos com o mesmo texto (`simulationModesText.ts`).
 10. O resultado da simulação rápida aparece uma vez só, sem quadro próprio: ela usa o mesmo quadro lateral, rodapé e barra do celular do simulador avançado (`LivePayslipSidebar`, `ActionFooter`, `MobileResultsBar`), com Salvar, PDF, Excel, Holerites e Limpar. “Limpar” apaga os dois rascunhos. O visitante que entra para salvar volta no simulador avançado do órgão com o preenchimento.
 
 ### 4.2 Descontos e entradas

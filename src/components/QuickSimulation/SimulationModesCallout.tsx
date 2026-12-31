@@ -1,17 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEventHandler } from 'react';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { CalculatorNavigationState } from '../../types/calculatorRestore';
 import { SIMULATION_MODES } from './simulationModesText';
 
 // Fechado vale enquanto a página estiver aberta; nada é gravado no navegador.
 let dismissed = false;
 
 /** Balão ligado ao seletor “Rápida / Avançada”, com a diferença entre os dois modos. */
-export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
+export function SimulationModesCallout({ current, to, state, onSwitchMode }: {
+  current: 'quick' | 'advanced';
   to: string;
-  state?: CalculatorNavigationState;
-  onOpenAdvanced?: MouseEventHandler<HTMLAnchorElement>;
+  state?: unknown;
+  onSwitchMode?: MouseEventHandler<HTMLAnchorElement>;
 }) {
   const [open, setOpen] = useState(!dismissed);
   const balloonRef = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
         {SIMULATION_MODES.map(mode => (
           <div key={mode.id} className="rounded-xl bg-neutral-100 p-3 dark:bg-neutral-900">
             <dt className="text-body font-bold text-brand-ink dark:text-white">
-              {mode.title}{mode.id === 'quick' && ' (você está aqui)'}
+              {mode.title}{mode.id === current && ' (você está aqui)'}
             </dt>
             <dd className="mt-1 text-body-sm text-neutral-700 dark:text-neutral-300">
               <strong>{mode.summary}</strong> {mode.details}
@@ -71,9 +71,9 @@ export function SimulationModesCallout({ to, state, onOpenAdvanced }: {
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-blue px-5 text-body-sm font-bold text-white hover:bg-brand-blue-dark">
           Entendi
         </button>
-        <Link to={to} state={state} onClick={onOpenAdvanced}
+        <Link to={to} state={state} onClick={onSwitchMode}
           className="inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-brand-blue underline underline-offset-4 dark:text-brand-sky">
-          Ir para a Avançada <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {current === 'quick' ? 'Ir para a Avançada' : 'Ir para a Rápida'} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>
       </div>
     </div>

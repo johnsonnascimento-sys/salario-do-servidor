@@ -215,7 +215,7 @@ export default function QuickSimulation() {
           simulationMode={{ current: 'quick', to: advancedTo, state: advanceState, onClick: openAdvanced }} />
         <div className="calculator-layout">
           <section data-calculator-content className="calculator-content" aria-labelledby="quick-heading">
-            <SimulationModesCallout to={advancedTo} state={advanceState} onOpenAdvanced={openAdvanced} />
+            <SimulationModesCallout current="quick" to={advancedTo} state={advanceState} onSwitchMode={openAdvanced} />
             <h1 id="quick-heading" ref={headingRef} tabIndex={-1}
               className="text-h2 font-extrabold tracking-tight text-brand-ink dark:text-white">Simulação rápida</h1>
             <p className="mt-1.5 max-w-2xl text-body-sm text-neutral-700 sm:text-body dark:text-neutral-300">
