@@ -244,7 +244,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - [x] Criar links diretos para horas extras, férias, 13º, função, qualificação, substituição, diárias e Funpresp.
 - [x] Mostrar o efeito de cada mudança: líquido antes, depois e diferença (inclusive explicitação de `"Líquido do holerite"` quando há diárias e linha própria para diferença das diárias quando ambas mudam na mesma ação).
 - [ ] Comparador: manter nomes visíveis, dar acesso direto ao resultado e destacar a diferença mensal.
-- [ ] Simular progressão e reajustes já cadastrados.
+- [x] Simular progressão e reajustes já cadastrados.
 
 **Registro do item 1:** 30/12/2026, branch `feat/atalhos-diretos-verbas`.
 
@@ -261,6 +261,13 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - **Lógica:** `useLastChangeEffect` e `LastChangeNotice` (apenas em memória, em centavos, usando o mesmo líquido exibido na tela e anunciando uma vez no leitor de tela ao fim de cada mudança).
 - **Testes:** `tests/lastChangeEffect.test.ts` e `tests/navegador/efeitoMudanca.spec.ts` (computador `1280x900` e celular `390x844`; capturas só com `CHANGE_EFFECT_SCREENSHOTS`).
 - **Capturas:** [VPNI no computador](capturas/efeito-mudanca/efeito-vpni-1280px.png), [barra recolhida no celular](capturas/efeito-mudanca/efeito-vpni-recolhida-390px.png) e [barra expandida no celular](capturas/efeito-mudanca/efeito-vpni-expandida-390px.png).
+
+**Registro do item 4** em 30/12/2026. [PR 252](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/252)
+
+- Em `/comparar`, o modo **Simular progressão ou reajuste** mostra o líquido antes, depois e a diferença mensal para cargos efetivos do PJU e do MPU. Na progressão, a pessoa escolhe um padrão superior do mesmo cargo, inclusive de outra classe.
+- No reajuste, o padrão é o mesmo e o motor usa as tabelas imediatamente anterior e posterior à parcela escolhida. A mesma competência define o Imposto de Renda, a previdência e os benefícios dos dois cálculos. As duas datas salariais aparecem no resultado. Se a competência não tem tabela aplicável ou um dos cálculos não fecha, a tela omite os valores e mostra o motivo.
+- Entram apenas reajustes promulgados no cadastro. Parcelas posteriores a uma parcela pendente ou vetada ficam indisponíveis se o motor as aplicaria de forma acumulada. A estimativa inclui auxílio-alimentação e fica restrita ao cargo efetivo, sem função, AQ, Funpresp ou lançamentos pessoais.
+- Os testes em `tests/careerChange.test.ts` conferem os dois líquidos e a diferença diretamente com o motor nos dois regimes. Os testes em `tests/navegador/progressaoReajuste.spec.ts` cobrem PJU e MPU no computador e no celular.
 
 ## Para depois
 
