@@ -33,7 +33,7 @@ const SUMMARY_CARDS: SummaryCard[] = [
   {
     title: 'Salvamento opcional na Minha Área',
     description:
-      'Caso opte por entrar na Minha Área para guardar histórico de holerites, seus registros ficam isolados por usuário autenticado.',
+      'Caso opte por entrar na Minha Área para guardar histórico de contracheques, seus registros ficam isolados por usuário autenticado.',
     icon: UserCheck,
     badgeClass: 'border border-brand-teal/20 bg-brand-teal/10 text-brand-teal',
   },
@@ -171,7 +171,7 @@ export default function Privacy() {
                   Minha Área (opcional)
                 </h3>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-body leading-relaxed text-neutral-600 dark:text-neutral-300">
-                  <li>Quando você acessa a Minha Área e salva um holerite, os dados ficam vinculados apenas ao seu usuário autenticado.</li>
+                  <li>Quando você acessa a Minha Área e salva um contracheque, os dados ficam vinculados apenas ao seu usuário autenticado.</li>
                   <li>O acesso aos registros salvos é isolado por políticas de segurança por usuário.</li>
                   <li>Nenhum dado pessoal ou simulação salva é vendido ou compartilhado com terceiros.</li>
                 </ul>

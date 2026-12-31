@@ -130,7 +130,7 @@ export const MilitaryLeaveCashEditor: React.FC<EditorProps & { rules: MilitaryPa
     return (
         <div className="space-y-3">
             <div className="grid gap-2 sm:grid-cols-2">
-                <NumberField label="Valor do holerite (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
+                <NumberField label="Valor do contracheque (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
                 <ChoiceField label="Esta é a folha do mês do seu aniversário?" value={item.birthdayMonth}
                     onChange={birthdayMonth => patch({ birthdayMonth })} options={['Não informado', 'Sim', 'Não']} />
             </div>

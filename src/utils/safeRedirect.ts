@@ -1,6 +1,7 @@
 const ALLOWED_EXACT_ROUTES = new Set([
   '/',
   '/minha-area',
+  '/minha-area/contracheques',
   '/minha-area/holerites',
   '/beta-access',
   '/apoiar',
@@ -9,6 +10,7 @@ const ALLOWED_EXACT_ROUTES = new Set([
 ]);
 
 const ALLOWED_ROUTE_PATTERNS = [
+  /^\/minha-area\/contracheques\/[a-zA-Z0-9_-]+$/,
   /^\/minha-area\/holerites\/[a-zA-Z0-9_-]+$/,
   /^\/simulador\/[a-z0-9-]+$/i,
 ];

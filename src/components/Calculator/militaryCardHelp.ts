@@ -35,18 +35,18 @@ export function militaryCardHelp(rules: MilitaryPayrollRules, competence: string
         ),
         situacao: lines(
             'A situação define quais verbas entram, a base da previdência e a isenção do Imposto de Renda. Na reserva, reforma ou pensão, as verbas próprias da ativa saem do cálculo.',
-            'Você pode montar os proventos pela tabela do posto ou informar o valor bruto do holerite. A pensão é sempre a quota informada. O simulador não decide se há direito à reserva, à reforma ou à pensão.',
+            'Você pode montar os proventos pela tabela do posto ou informar o valor bruto do contracheque. A pensão é sempre a quota informada. O simulador não decide se há direito à reserva, à reforma ou à pensão.',
             'Normas: Decreto-Lei nº 260/1970; Lei Complementar nº 1.013/2007; Lei nº 452/1974.',
         ),
         acumulacao: lines(
-            'Quem recebe mais de uma aposentadoria ou pensão tem um só limite sem previdência para a soma dos benefícios. Você escolhe em qual holerite ele é usado primeiro.',
+            'Quem recebe mais de uma aposentadoria ou pensão tem um só limite sem previdência para a soma dos benefícios. Você escolhe em qual contracheque ele é usado primeiro.',
             'Na pensão, o benefício menor também pode ser reduzido por faixas, quando você marca essa opção. O simulador atende dois benefícios.',
             'Normas: Lei Complementar nº 1.013/2007, art. 8º, parágrafo único; Decreto nº 52.860/2008; Emenda Constitucional nº 103/2019, art. 24.',
         ),
         tempoServico: lines(
             `Cada quinquênio vale 5 anos de efetivo exercício${when(service?.period_rate, rate => ` e soma ${formatPercent(rate)}`)}, sem limite de quantidade e sem um incidir sobre o outro. A base reúne padrão, RETP e pro labore.`,
             `A sexta-parte entra automaticamente${sixthYears}${when(service?.sixth_divisor, divisor => ` e vale 1/${divisor}`)} sobre padrão, RETP, quinquênios e pro labore.`,
-            'Por padrão, a insalubridade não entra no quinquênio (Tema 47 do IRDR do TJSP). Marque a opção só se o seu holerite a inclui, por exemplo na rubrica de ATS por ação judicial ("A.JUD"). Na sexta-parte, ela já vem marcada, porque a folha a paga em linha própria; desmarque se o seu holerite não a traz.',
+            'Por padrão, a insalubridade não entra no quinquênio (Tema 47 do IRDR do TJSP). Marque a opção só se o seu contracheque a inclui, por exemplo na rubrica de ATS por ação judicial ("A.JUD"). Na sexta-parte, ela já vem marcada, porque a folha a paga em linha própria; desmarque se o seu contracheque não a traz.',
             'Normas: Constituição do Estado, arts. 115, XVI, e 129; Lei Complementar nº 731/1993, art. 3º, II e III.',
         ),
         insalubridade: lines(
@@ -73,7 +73,7 @@ export function militaryCardHelp(rules: MilitaryPayrollRules, competence: string
             ),
         assistenciaMedica: lines(
             `Contribuição da assistência médico-hospitalar (CBPM)${when(medical?.rate, rate => `: ${formatPercent(rate)} da retribuição-base de quem é contribuinte`)}, menor para pensionistas. Representações, diárias, ajuda de custo e salário-família ficam fora da base.`,
-            'Ela não reduz a base mensal do Imposto de Renda. A obrigatoriedade tem sido afastada judicialmente (STF, Tema 55): marque só se o desconto aparece no seu holerite.',
+            'Ela não reduz a base mensal do Imposto de Renda. A obrigatoriedade tem sido afastada judicialmente (STF, Tema 55): marque só se o desconto aparece no seu contracheque.',
             'Normas: Lei nº 452/1974, arts. 31 e 32 (redação da Lei Complementar nº 1.013/2007); Lei Complementar nº 1.353/2020.',
         ),
         dependentes: 'No militar, a contribuição à CBPM não reduz a base mensal do imposto. O sistema compara as deduções legais com o desconto simplificado e usa o mais vantajoso.',
@@ -93,7 +93,7 @@ export function militaryCardHelp(rules: MilitaryPayrollRules, competence: string
             'Normas: Lei nº 7.524/1991; Lei Complementar nº 1.425/2025, arts. 7º e 9º, II.',
         ),
         beneficiosAParte: lines(
-            'Estimativas que não entram no holerite nem no líquido. O direito depende de pedido e de apuração.',
+            'Estimativas que não entram no contracheque nem no líquido. O direito depende de pedido e de apuração.',
             `Auxílio-funeral${when(funeral, rule => `: ${rule.months} mês de remuneração ou proventos, ou ${rule.in_service_months} se a morte veio de lesão em serviço`)}. Indenização por morte ou invalidez em serviço${when(indemnity?.amount, amount => `: até ${formatCurrency(amount)}, descontado o seguro recebido`)}. O salário-família tem limite de renda.`,
             'O auxílio-reclusão não é calculado, porque o critério de renda não está confirmado.',
             'Normas: Lei Complementar nº 1.013/2007, arts. 4º e 6º; Lei nº 14.984/2013; Decreto nº 59.532/2013.',

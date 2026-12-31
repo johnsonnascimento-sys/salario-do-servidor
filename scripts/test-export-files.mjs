@@ -145,7 +145,7 @@ try {
         assert(regressionPdf.includes(amount), `JMU PDF missing ${amount}`);
     }
     const regressionXlsx = readXlsxWorkbook(new Uint8Array(await downloads[regressionStart + 1].blob.arrayBuffer()));
-    const regressionRows = regressionXlsx.Sheets.Holerite;
+    const regressionRows = regressionXlsx.Sheets.Contracheque;
     assert(regressionRows.some(row => row[1] === 'TOTAL' && row[2] === totalGross && row[3] === payrollDebits));
     assert(regressionRows.some(row => row[1] === 'LÍQUIDO' && row[3] === totalNet));
     assert(regressionRows.some(row => row[3] === 2145.61));
@@ -195,9 +195,9 @@ try {
         for (const amount of [totals.payrollCredits, totals.payrollDebits, totals.totalNet]) {
             assert(pdfText.includes(brl(amount)), `${label}: PDF sem ${amount}`);
         }
-        assert(workbook.Sheets.Holerite.some(row => row[1] === (totals.hasDailies ? 'TOTAL HOLERITE' : 'TOTAL') &&
+        assert(workbook.Sheets.Contracheque.some(row => row[1] === (totals.hasDailies ? 'TOTAL CONTRACHEQUE' : 'TOTAL') &&
             row[2] === totals.payrollCredits && row[3] === totals.payrollDebits), label);
-        assert(workbook.Sheets.Holerite.some(row => row[1] === 'LÍQUIDO' && row[3] === totals.totalNet), label);
+        assert(workbook.Sheets.Contracheque.some(row => row[1] === 'LÍQUIDO' && row[3] === totals.totalNet), label);
         downloads.splice(0);
     }
     const state = { ...INITIAL_STATE, nome: 'VALIDACAO DE EXPORTACAO', mesRef: 'NOVEMBRO', anoRef: 2026,
@@ -258,7 +258,7 @@ try {
     const memoryCells = workbook.Sheets['Memória IR-EA'];
     assert(memoryCells.some(row => row[0] === 'Número de meses (NM)' && row[1] === '2'));
     assert(memoryCells.some(row => row[1]?.includes?.('Documento EA 123')));
-    const cells = workbook.Sheets.Holerite;
+    const cells = workbook.Sheets.Contracheque;
     assert(cells.some(row => row[0] === 'Servidor' && row[1] === 'VALIDACAO DE EXPORTACAO'));
     assert(cells.some(row => row[0] === 'Função / CJ' && row[1] === 'Sem função'));
     assert(cells.some(row => row[0] === 'Dependentes (IR)' && row[1] === '0'));
@@ -286,7 +286,7 @@ try {
     assert(!auditWorkbook.SheetNames.includes('Memória Insalubridade'));
     const auditCells = auditWorkbook.Sheets['Memória do 13º'];
     assert(auditCells.some(row => row[0] === 'Identificador / vínculo' && row[1] === 'demo-first / grupo:cargo'));
-    const unifiedCells = auditWorkbook.Sheets.Holerite;
+    const unifiedCells = auditWorkbook.Sheets.Contracheque;
     for (const row of unifiedRows) assert.equal(unifiedCells.filter(cell => cell[1] === row.label).length, 1);
     assert(unifiedCells.some(row => row[1] === 'TOTAL' && row[2] === 2000 && row[3] === 1000));
     const commission = { ...INITIAL_STATE, totalBruto: 1776.07, totalDescontos: 0, liquido: 1776.07,
@@ -304,7 +304,7 @@ try {
     const commissionAudit = commissionWorkbook.Sheets['Memória de CJ-FC'];
     assert(commissionAudit.some(row => row[0] === 'Pagador da remuneração de origem' && row[1] === 'Órgão de origem'));
     assert(commissionAudit.some(row => row[1] === 'Tabela oficial de IRRF 2026'));
-    const commissionPayroll = commissionWorkbook.Sheets.Holerite;
+    const commissionPayroll = commissionWorkbook.Sheets.Contracheque;
     assert(commissionPayroll.some(row => row[1] === 'LÍQUIDO' && row[3] === 1776.07));
     console.log('Unified thirteenth PDF/XLSX audit memory, unique entries, links and totals verified.');
     const liveState = { ...INITIAL_STATE, totalBruto: 12155.58, totalDescontos: 2744.53, liquido: 9411.05, diariasValorTotal: 225 };
@@ -321,13 +321,13 @@ try {
     exportToPDF(liveState, liveRows, null);
     exportToExcel(liveState, savedRows, null);
     const livePdf = Buffer.from(await downloads[liveStart].blob.arrayBuffer()).toString('latin1');
-    assert(livePdf.includes('TOTAL HOLERITE') && livePdf.includes('LÍQUIDO DO HOLERITE'));
+    assert(livePdf.includes('TOTAL CONTRACHEQUE') && livePdf.includes('LÍQUIDO DO CONTRACHEQUE'));
     assert(livePdf.includes('TOTAL DIÁRIAS') && livePdf.includes('DIÁRIAS LÍQUIDAS'));
     assert(livePdf.includes('9.186,05') && livePdf.includes('225,00') && livePdf.includes('9.411,05'));
     const liveWorkbook = readXlsxWorkbook(new Uint8Array(await downloads[liveStart + 1].blob.arrayBuffer()));
-    const liveCells = liveWorkbook.Sheets.Holerite;
-    assert(liveCells.some(row => row[1] === 'TOTAL HOLERITE' && row[2] === 11930.58 && row[3] === 2744.53));
-    assert(liveCells.some(row => row[1] === 'LÍQUIDO DO HOLERITE' && row[3] === 9186.05));
+    const liveCells = liveWorkbook.Sheets.Contracheque;
+    assert(liveCells.some(row => row[1] === 'TOTAL CONTRACHEQUE' && row[2] === 11930.58 && row[3] === 2744.53));
+    assert(liveCells.some(row => row[1] === 'LÍQUIDO DO CONTRACHEQUE' && row[3] === 9186.05));
     assert(liveCells.some(row => row[1] === 'TOTAL DIÁRIAS' && row[2] === 250 && row[3] === 25));
     assert(liveCells.some(row => row[1] === 'DIÁRIAS LÍQUIDAS' && row[3] === 225));
     assert(liveCells.some(row => row[1] === 'LÍQUIDO' && row[3] === 9411.05));

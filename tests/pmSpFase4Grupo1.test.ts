@@ -169,7 +169,7 @@ test('busca e lançamentos acompanham a situação', () => {
     assert.ok(!labels({}).includes('Isenção de proventos e pensão'));
 });
 
-test('ativa: holerite sem o campo, opção "ativa" e campos esquecidos não mudam nada', async () => {
+test('ativa: contracheque sem o campo, opção "ativa" e campos esquecidos não mudam nada', async () => {
     const thirteenth = { part: 'acerto' as const };
     const before = await run({ servicePeriods: 6, ...hazard, thirteenth });
     const after = await run({ servicePeriods: 6, ...hazard, thirteenth, functionalStatus: 'ativa', benefitAmount: 1, hazardMonths: 3, taxExemptSenior: true, taxExemptIllness: true });

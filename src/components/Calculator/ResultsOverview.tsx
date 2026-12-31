@@ -48,7 +48,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
   resultRows,
   dailiesResultRows,
   calculationReady = true,
-  resultMessage = 'Calculando os valores do holerite...',
+  resultMessage = 'Calculando os valores do contracheque...',
   detailHref = '#detalhamento',
   onExportPDF,
   onExportExcel,
@@ -139,7 +139,7 @@ export const ResultsOverview: React.FC<ResultsOverviewProps> = ({
             )}
 
             <div>
-              <p className="text-overline text-brand-sky">Líquido do holerite</p>
+              <p className="text-overline text-brand-sky">Líquido do contracheque</p>
               <p
                 className="mt-1 break-words font-mono text-h2 font-extrabold tabular-nums tracking-tight text-white sm:text-h1"
                 role="status"

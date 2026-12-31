@@ -23,7 +23,7 @@ export const getPensionErrorFeedback = (error?: string | null): { title: string;
     };
     if (/^informe o início da participação vinculada/i.test(detail)) return {
         title: 'Complete os dados da Funpresp', configuration: false,
-        message: 'Informe o mês e o ano da inscrição ou da última alteração da sua base que já estava valendo nesta folha. Consulte o cadastro no plano; essa data não pode ser posterior ao mês do holerite.',
+        message: 'Informe o mês e o ano da inscrição ou da última alteração da sua base que já estava valendo nesta folha. Consulte o cadastro no plano; essa data não pode ser posterior ao mês do contracheque.',
     };
     return null;
 };

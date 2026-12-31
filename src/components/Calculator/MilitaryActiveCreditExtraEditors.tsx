@@ -50,7 +50,7 @@ export const MilitaryPermanenceEditor: React.FC<EditorProps> = ({ inputs, memory
             {item.hasTitle && (
                 <div className="grid gap-2 sm:grid-cols-2">
                     <NumberField label="Parte da previdência devolvida (%)" kind="decimal" value={item.percent ?? 100} onChange={percent => patch({ percent: percent || undefined })} />
-                    <NumberField label="Valor do holerite (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
+                    <NumberField label="Valor do contracheque (R$), se tiver" kind="money" value={item.informedAmount} onChange={informedAmount => patch({ informedAmount })} />
                 </div>
             )}
             <Notes memory={memory} />

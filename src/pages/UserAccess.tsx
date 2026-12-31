@@ -38,13 +38,13 @@ const MODE_HEADINGS: Record<AccessMode, string> = {
 const AREA_HIGHLIGHTS = [
   {
     title: 'Histórico por competência',
-    description: 'Organize seus holerites simulados por mês, ano e órgão para consulta rápida.',
+    description: 'Organize seus contracheques simulados por mês, ano e órgão para consulta rápida.',
     icon: History,
     badgeClass: 'border border-brand-sky/30 bg-brand-sky/15 text-brand-sky',
   },
   {
     title: 'Reabertura na calculadora',
-    description: 'Retome qualquer holerite salvo diretamente na calculadora com os parâmetros preenchidos.',
+    description: 'Retome qualquer contracheque salvo diretamente na calculadora com os parâmetros preenchidos.',
     icon: Calculator,
     badgeClass: 'border border-brand-teal/30 bg-brand-teal/15 text-brand-teal',
   },
@@ -252,7 +252,7 @@ export default function UserAccess() {
               <span className="truncate text-h4 font-extrabold leading-tight tracking-tight text-white">
                 Salário do <span className="gradient-text">Servidor</span>
               </span>
-              <span className="truncate text-overline leading-tight text-neutral-300 dark:text-neutral-400">Simulador de Holerites</span>
+              <span className="truncate text-overline leading-tight text-neutral-300 dark:text-neutral-400">Simulador de Contracheques</span>
             </span>
           </Link>
           <Link to="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-body font-semibold text-white transition-colors hover:border-brand-sky hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky dark:border-neutral-700 dark:bg-neutral-900">
@@ -271,7 +271,7 @@ export default function UserAccess() {
             </div>
             <div>
               <h1 className="text-display-lg font-extrabold tracking-tight text-white">
-                Sua <span className="text-brand-sky">Minha Área</span> de holerites salvos.
+                Sua <span className="text-brand-sky">Minha Área</span> de contracheques salvos.
               </h1>
               <p className="mt-4 text-body-xl leading-relaxed text-neutral-300">
                 Consulte o histórico das suas simulações por competência, reabra cálculos anteriores e exporte demonstrativos completos.
@@ -310,7 +310,7 @@ export default function UserAccess() {
                 <div className="mb-6">
                   <p className="text-overline text-brand-blue dark:text-brand-sky">Acesso à conta</p>
                   <h2 className="mt-1 text-h2 font-extrabold text-neutral-900 dark:text-white">{MODE_HEADINGS[mode]}</h2>
-                  <p className="mt-1 text-body text-neutral-600 dark:text-neutral-300">Acesse seus holerites salvos por competência e exporte quando quiser.</p>
+                  <p className="mt-1 text-body text-neutral-600 dark:text-neutral-300">Acesse seus contracheques salvos por competência e exporte quando quiser.</p>
                 </div>
                 <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-neutral-950">
                   <button

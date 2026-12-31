@@ -79,6 +79,6 @@ function viewOf(tree: ReactTestRenderer) {
         button: (name: string) => tree.root.findAllByType('button').find(item => textOf(item) === name || item.props['aria-label'] === name),
         change: async (label: string, value: string) => { await act(async () => field(label).props.onChange({ target: { value } })); },
         check: async (label: string, checked = true) => { await act(async () => field(label).props.onChange({ target: { checked } })); },
-        sidebar: () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' })),
+        sidebar: () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do contracheque' })),
     };
 }

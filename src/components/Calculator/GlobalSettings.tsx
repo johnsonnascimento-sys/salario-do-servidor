@@ -243,7 +243,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                     />
                 </div>
             ) }}>
-                <label htmlFor="payroll-month" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Competência do holerite</label>
+                <label htmlFor="payroll-month" className="text-h5 font-bold tracking-tight text-brand-ink dark:text-white">Competência do contracheque</label>
             </CalculatorCardHeading>
             <div className="mt-3 flex max-w-md gap-2.5">
                 <select

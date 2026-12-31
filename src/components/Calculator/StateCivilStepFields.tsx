@@ -70,7 +70,7 @@ const CompetenceFields: React.FC<Pick<Props, 'courtConfig' | 'state' | 'update' 
     const { first_competence: first } = courtConfig.stateCivilPayroll!.rules;
 
     return (
-        <StateCivilCard id="competencia" title="Competência do holerite" guides={['imposto-de-renda-servidor-publico']}
+        <StateCivilCard id="competencia" title="Competência do contracheque" guides={['imposto-de-renda-servidor-publico']}
             help={<p>O mês escolhido define a tabela de vencimentos, a previdência, o IAMSPE, o Imposto de Renda e o teto. Em mês futuro sem a tabela da previdência, a conta usa a última publicada. O resultado mostra a vigência das tabelas.</p>}>
             <div>
                 <div className="flex max-w-md gap-2.5">

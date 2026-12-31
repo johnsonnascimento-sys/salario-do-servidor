@@ -102,8 +102,8 @@ const paymentTableRows = (
 
     return [
         ...paymentRows(totals.payrollRows),
-        ['', 'TOTAL HOLERITE', totals.payrollCredits, totals.payrollDebits],
-        ['', 'LÍQUIDO DO HOLERITE', '', totals.payrollNet],
+        ['', 'TOTAL CONTRACHEQUE', totals.payrollCredits, totals.payrollDebits],
+        ['', 'LÍQUIDO DO CONTRACHEQUE', '', totals.payrollNet],
         ...paymentRows(totals.dailiesRows),
         ['', 'TOTAL DIÁRIAS', totals.dailiesCredits, totals.dailiesDebits],
         ['', 'DIÁRIAS LÍQUIDAS', '', totals.dailiesNet],
@@ -326,7 +326,7 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo', 'Valor']], body: stateAudit.rows, columnStyles: stateAudit.pdfColumns, startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
     const pdfBlob = doc.output('blob');
-    const filename = options?.filename?.trim() || `Holerite_${state.mesRef}_${state.anoRef}`;
+    const filename = options?.filename?.trim() || `Contracheque_${state.mesRef}_${state.anoRef}`;
     saveAs(pdfBlob, `${filename}.pdf`);
 };
 
@@ -384,7 +384,7 @@ export const exportToExcel = (
     if (transitionWarning) wsData.push(['ALERTA DE VIGÊNCIA:', transitionWarning]);
     wsData.push(['AVISO LEGAL:', 'Os dados desta simulação são meramente ilustrativos e não possuem valor legal. Confirme sempre com o órgão oficial.']);
 
-    sheets.push({ name: 'Holerite', rows: wsData, colWidths: [24, 40, 15, 15] });
+    sheets.push({ name: 'Contracheque', rows: wsData, colWidths: [24, 40, 15, 15] });
     const occupationalMemories = Array.isArray(state.occupationalPayMemories)
         ? state.occupationalPayMemories
         : state.occupationalPayMemory ? [state.occupationalPayMemory] : [];
@@ -444,6 +444,6 @@ export const exportToExcel = (
     const excelBlob = new Blob([wbout.buffer as ArrayBuffer], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
-    const filename = options?.filename?.trim() || `Holerite_${state.mesRef}_${state.anoRef}`;
+    const filename = options?.filename?.trim() || `Contracheque_${state.mesRef}_${state.anoRef}`;
     saveAs(excelBlob, `${filename}.xlsx`);
 };

@@ -102,7 +102,7 @@ export function resolveBenefitAccumulation(
         pending: otherCents === 0
             ? [`${label}: informe o valor bruto do outro benefício. Sem ele, a conta considera só este.`]
             : [
-                `${label}: o limite sem previdência vale uma vez só para a soma dos benefícios, e a norma não diz em qual holerite. Usei primeiro ${placement === 'aqui' ? 'neste' : 'no outro'}. Se o outro benefício é do INSS, confira se ele entra nessa soma.`,
+                `${label}: o limite sem previdência vale uma vez só para a soma dos benefícios, e a norma não diz em qual contracheque. Usei primeiro ${placement === 'aqui' ? 'neste' : 'no outro'}. Se o outro benefício é do INSS, confira se ele entra nessa soma.`,
                 ...(reduction ? [`${label}: mantive inteira a parte até 1 salário mínimo, porque o art. 24, § 2º, só reduz o que passa dele. Direito aos dois benefícios adquirido até 13/11/2019 não tem redutor (§ 4º).`] : []),
             ],
     };

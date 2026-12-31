@@ -12,7 +12,7 @@ const aviso = (page: Page) => page.locator('[data-calculator-results-bar], aside
 const textoDoRegime = (regime: 'antigo' | 'rpc', situacao: string, noCelular = test.info().project.name.startsWith('celular')) =>
     `${noCelular ? { antigo: 'Sem teto do INSS', rpc: 'Com teto do INSS' }[regime] : { antigo: 'sem limite do teto do INSS', rpc: 'limitado ao teto do INSS' }[regime]} (${situacao})${regime === 'rpc' && !noCelular ? '. Funpresp não incluída.' : ''}`;
 const pergunta = (page: Page) => page.getByRole('group', { name: /Como é a sua contribuição para a previdência/ });
-const doisLiquidos = (area: Page | Locator) => area.getByLabel('Líquido do holerite nos dois regimes').filter({ visible: true }).first();
+const doisLiquidos = (area: Page | Locator) => area.getByLabel('Líquido do contracheque nos dois regimes').filter({ visible: true }).first();
 
 async function escolherAnalista(page: Page) {
     await irPara(page, 'Dados básicos');
@@ -84,16 +84,16 @@ test('quem é só comissionado vê o INSS, sem pergunta sobre o teto', async ({ 
 
 const salvo = JSON.parse(readFileSync(new URL('../fixtures/holerite-sem-confirmacao.json', import.meta.url), 'utf8'));
 
-test('holerite salvo antes da pergunta abre com os mesmos valores e o regime não confirmado', async ({ page }) => {
-    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um holerite fictício, que não existe no site publicado');
+test('contracheque salvo antes da pergunta abre com os mesmos valores e o regime não confirmado', async ({ page }) => {
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um contracheque fictício, que não existe no site publicado');
     expect(salvo.calculator_state).not.toHaveProperty('regimePrevConfirmacao');
 
-    await abrirComHolerites(page, '/minha-area/holerites', [salvo]);
+    await abrirComHolerites(page, '/minha-area/contracheques', [salvo]);
     const linha = page.locator('tr, li').filter({ hasText: salvo.title }).filter({ visible: true });
     await expect(linha).toContainText(reais(salvo.liquido));
     await expect(linha).toContainText('Com teto do INSS (não confirmado)');
 
-    await page.goto(`/minha-area/holerites/${salvo.id}`);
+    await page.goto(`/minha-area/contracheques/${salvo.id}`);
     await expect(page.locator('[data-regime-previdenciario]')).toContainText('limitado ao teto do INSS (não confirmado). Funpresp não incluída.');
 
     await page.goto(`/simulador/tst?editPayslipId=${salvo.id}`);

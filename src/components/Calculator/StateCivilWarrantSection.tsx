@@ -33,7 +33,7 @@ export const StateCivilWarrantSection: React.FC<StateCivilSectionProps> = ({ cou
     return (
         <StateCivilCard id="diligencias" title="Diligências do Oficial de Justiça" help={
             <>
-                <p>É ressarcimento de despesa. Fica fora do líquido do holerite, da previdência, do IAMSPE e do Imposto de Renda.</p>
+                <p>É ressarcimento de despesa. Fica fora do líquido do contracheque, da previdência, do IAMSPE e do Imposto de Renda.</p>
                 <p>As cotas e a antecipação vêm do comunicado do mês em que os mandados foram cumpridos. Sem o comunicado no cadastro, informe o valor recebido.</p>
                 <p>Nos mandados pagos, a data do depósito da guia define a UFESP.</p>
             </>

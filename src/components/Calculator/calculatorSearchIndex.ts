@@ -28,7 +28,7 @@ const sectionAliases: Record<number, string[]> = {
     [CALCULATOR_STEP.qualification]: ['AQ', 'títulos', 'treinamento', 'AQ títulos', 'AQ treinamento', 'pós-graduação'],
     [CALCULATOR_STEP.incomeTax]: ['IR', 'IRRF'],
     [CALCULATOR_STEP.notes]: ['anotações'],
-    [CALCULATOR_STEP.result]: ['holerite', 'contracheque', 'resultado da simulação']
+    [CALCULATOR_STEP.result]: ['contracheque', 'holerite', 'resultado da simulação']
 };
 
 export const searchElement = (step: number, elementId: string, label: string, aliases: string[] = []): SearchEntry => ({

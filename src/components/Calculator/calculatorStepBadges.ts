@@ -224,7 +224,7 @@ export const deriveCalculatorStatusSummary = ({
         ? 'Líquido com abate estimado'
         : hasDailiesRows
             ? 'Total estimado'
-            : 'Líquido do holerite';
+            : 'Líquido do contracheque';
 
     return {
         emptyRetroDraftIds,

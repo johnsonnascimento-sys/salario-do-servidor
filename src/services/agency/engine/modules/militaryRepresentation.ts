@@ -339,7 +339,7 @@ export function calculateMilitaryRepresentations(
             code: pendingId,
             rubric: organLabel,
             message: informedTax === undefined
-                ? `Incluída no líquido sem IRRF, SPPREV, CBPM e teto. A Prefeitura retém IRRF sobre ela: informe o valor do holerite municipal. As demais incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`
+                ? `Incluída no líquido sem IRRF, SPPREV, CBPM e teto. A Prefeitura retém IRRF sobre ela: informe o valor do contracheque municipal. As demais incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`
                 : `Incluída no líquido com o IRRF informado, sem SPPREV, CBPM e teto, porque essas incidências não estão confirmadas (NC: ${pendingIncidences.join(', ')}). O líquido pode ser menor.`,
         });
 

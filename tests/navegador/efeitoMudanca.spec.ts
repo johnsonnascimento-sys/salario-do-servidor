@@ -22,7 +22,7 @@ const efeitoVisivel = (page: Page) => page.locator('[data-last-change-effect]').
 async function lerLiquidoVisivel(page: Page): Promise<string> {
     let valor = '';
     await expect(async () => {
-        valor = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+        valor = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
             .locator('xpath=following-sibling::*[1]').innerText();
         expect(valor).toMatch(/R\$\s*[\d.,]+/);
     }).toPass({ timeout: 15_000 });
@@ -79,7 +79,7 @@ async function mockPmespAtiva(page: Page) {
 }
 
 test.beforeEach(() => {
-    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa configuração congelada e holerites fictícios');
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa configuração congelada e contracheques fictícios');
 });
 
 test('TST dez/2026: VPNI 2.000,00 tecla por tecla, resultado sem repetição, apagar VPNI e 390px sem sobreposição', async ({ page }, testInfo) => {
@@ -214,7 +214,7 @@ test('campo inválido oculta o efeito e ao corrigir compara com o "antes" corret
     }).toPass({ timeout: 10_000 });
 });
 
-test('não mostra efeito ao abrir, recarregar rascunho, chegar da rápida, de atalho ou abrir holerite salvo', async ({ page }) => {
+test('não mostra efeito ao abrir, recarregar rascunho, chegar da rápida, de atalho ou abrir contracheque salvo', async ({ page }) => {
     // 1. Abrir em branco
     await abrirCalculadora(page, 'tst');
     await lerLiquidoVisivel(page);
@@ -323,7 +323,7 @@ async function adicionarDuasDiarias(page: Page) {
     }
 }
 
-test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do celular e Resultado', async ({ page }, testInfo) => {
+test('diárias e depois VPNI: avisa "Líquido do contracheque" na lateral, barra do celular e Resultado', async ({ page }, testInfo) => {
     const isCelular = testInfo.project.name.includes('celular');
     await abrirCalculadora(page, 'tst');
     await irParaAnalistaC13(page);
@@ -346,7 +346,7 @@ test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do 
 
     await expect(async () => {
         expect(norm(await page.locator('[data-last-change-announcement]').innerText()))
-            .toBe('Última mudança: aumento de R$ 1.210,75. Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66.');
+            .toBe('Última mudança: aumento de R$ 1.210,75. Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66.');
     }).toPass({ timeout: 10_000 });
 
     if (isCelular) {
@@ -354,12 +354,12 @@ test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do 
         expect(await botoesCobertos(page)).toEqual([]);
         await page.getByRole('button', { name: 'Ações', exact: true }).click();
         const detalhe = norm(await page.locator('[data-last-change-detail]').innerText());
-        expect(detalhe).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+        expect(detalhe).toContain('Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66');
         await expect(page.locator('[data-last-change-dailies]')).toHaveCount(0);
         await page.getByRole('button', { name: 'Ações', exact: true }).click();
     } else {
         const texto = norm(await efeitoVisivel(page).first().innerText());
-        expect(texto).toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+        expect(texto).toContain('Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66');
         await expect(page.locator('[data-last-change-dailies]')).toHaveCount(0);
     }
 
@@ -368,7 +368,7 @@ test('diárias e depois VPNI: avisa "Líquido do holerite" na lateral, barra do 
     await expect(efeitoVisivel(page)).toHaveCount(1);
     if (!isCelular) {
         expect(norm(await efeitoVisivel(page).first().innerText()))
-            .toContain('Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+            .toContain('Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66');
     }
 });
 
@@ -407,7 +407,7 @@ test('troca de cargo com diárias lançadas mostra as duas diferenças fechando 
     }
 
     expect(headline).toMatch(/Última mudança: - R\$/);
-    expect(detalhe).toContain('Líquido do holerite: de R$ 17.734,91 para');
+    expect(detalhe).toContain('Líquido do contracheque: de R$ 17.734,91 para');
     expect(diariasTexto).toMatch(/^Diárias: [+-] R\$ .+ \(de R\$ 1\.700,08 para R\$ .+\)$/);
 
     const diffHolerite = parseBrlCents(headline.match(/Última mudança:\s*([+-]\s*R\$\s*[\d.,]+)/)?.[1] ?? '');
@@ -415,7 +415,7 @@ test('troca de cargo com diárias lançadas mostra as duas diferenças fechando 
     expect(diffHolerite + diffDiarias).toBe(totalDepois - totalAntes);
 
     const anuncio = norm(await page.locator('[data-last-change-announcement]').innerText());
-    expect(anuncio).toContain('Líquido do holerite: de R$ 17.734,91 para');
+    expect(anuncio).toContain('Líquido do contracheque: de R$ 17.734,91 para');
     expect(anuncio).toContain('Diárias:');
 });
 

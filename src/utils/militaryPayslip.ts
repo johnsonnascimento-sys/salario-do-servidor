@@ -179,7 +179,7 @@ const accumulationItem = (accumulation?: MilitaryBenefitAccumulationMemory): Mil
         text: [
             `Outro benefício de ${formatCurrency(accumulation.otherBenefit)}.`,
             reduction && `Redutor sobre ${reduction.target === 'este' ? 'esta quota' : 'o outro benefício'}: de ${formatCurrency(reduction.before)} para ${formatCurrency(reduction.after)} (${reduction.bands.map(band => `${band.label}, ${formatCurrency(band.amount)}`).join('; ')}). Salário mínimo de ${formatCurrency(reduction.minimumWage)}.`,
-            `Limite sem previdência neste holerite: ${formatCurrency(accumulation.limitHere)}. No outro benefício, ainda contribuem ${formatCurrency(accumulation.otherContributionBase)}.`,
+            `Limite sem previdência neste contracheque: ${formatCurrency(accumulation.limitHere)}. No outro benefício, ainda contribuem ${formatCurrency(accumulation.otherContributionBase)}.`,
         ].filter(Boolean).join(' '),
         sources: [{ label: 'Norma', url: accumulation.source },
             ...(reduction ? [{ label: 'Redutor', url: accumulation.reducerSource }] : []),

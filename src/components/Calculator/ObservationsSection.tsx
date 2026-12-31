@@ -21,7 +21,7 @@ export const ObservationsSection: React.FC<ObservationsSectionProps> = ({ state,
                         Observações / Notas
                     </h3>
                     <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                        Anotações livres exibidas na impressão e exportação do holerite.
+                        Anotações livres exibidas na impressão e exportação do contracheque.
                     </p>
                 </div>
             </div>

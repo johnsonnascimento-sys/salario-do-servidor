@@ -21,8 +21,8 @@ test('XLSX keeps payroll totals and omits pension memory sheet by default', asyn
  const [file] = (globalThis as any).__pensionFiles;
  assert.match(file.name, /\.xlsx$/);
  const workbook = readXlsxWorkbook(await file.blob.arrayBuffer());
- assert.deepEqual(workbook.SheetNames, ['Holerite']);
- const payroll = workbook.Sheets.Holerite;
+ assert.deepEqual(workbook.SheetNames, ['Contracheque']);
+ const payroll = workbook.Sheets.Contracheque;
  assert.deepEqual(payroll.find(row => row[1] === 'TOTAL'), ['', 'TOTAL', 9000, 340]);
 });
 
@@ -53,7 +53,7 @@ test('linked historical allocation and provenance survive opt-in XLSX and PDF ex
  (globalThis as any).__pensionFiles = [];
  exportToExcel(exportedState, rows, null);
  const defaultWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
- assert.deepEqual(defaultWorkbook.SheetNames, ['Holerite']);
+ assert.deepEqual(defaultWorkbook.SheetNames, ['Contracheque']);
  (globalThis as any).__pensionFiles = [];
  exportToPDF(exportedState, rows, null);
  const defaultPdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
@@ -91,7 +91,7 @@ test('URP provenance survives opt-in PDF and XLSX exports while omitted by defau
  (globalThis as any).__pensionFiles = [];
  exportToExcel({ ...state, pensionMemory: linked }, rows, null);
  const defaultWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
- assert.deepEqual(defaultWorkbook.SheetNames, ['Holerite']);
+ assert.deepEqual(defaultWorkbook.SheetNames, ['Contracheque']);
  (globalThis as any).__pensionFiles = [];
  exportToPDF({ ...state, pensionMemory: linked }, rows, null);
  const defaultPdf = new TextDecoder('latin1').decode(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
@@ -145,26 +145,26 @@ test('export header builds functional metadata for career, saved payslips, and c
  (globalThis as any).__pensionFiles = [];
  exportToExcel(namedSavedState, rows, null, { orgName: 'Conselho da Justiça Federal' });
  const savedWorkbook = readXlsxWorkbook(await (globalThis as any).__pensionFiles[0].blob.arrayBuffer());
- const holerite = savedWorkbook.Sheets.Holerite;
- assert.ok(holerite.some(([k, v]) => k === 'Órgão' && v === 'Conselho da Justiça Federal'));
- assert.ok(holerite.some(([k, v]) => k === 'Servidor' && v === 'Maria Silva'));
- assert.ok(holerite.some(([k, v]) => k === 'Cargo / Padrão' && v === 'Técnico Judiciário — B8'));
- assert.ok(holerite.some(([k, v]) => k === 'Função / CJ' && v === 'FC5'));
- assert.ok(holerite.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS sem teto do RGPS (não confirmado)'));
- const netRow = holerite.findIndex(([, label]) => label === 'LÍQUIDO');
- assert.equal(holerite[netRow + 1][1], 'Regime previdenciário: RPPS sem teto do RGPS (não confirmado).');
+ const contracheque = savedWorkbook.Sheets.Contracheque;
+ assert.ok(contracheque.some(([k, v]) => k === 'Órgão' && v === 'Conselho da Justiça Federal'));
+ assert.ok(contracheque.some(([k, v]) => k === 'Servidor' && v === 'Maria Silva'));
+ assert.ok(contracheque.some(([k, v]) => k === 'Cargo / Padrão' && v === 'Técnico Judiciário — B8'));
+ assert.ok(contracheque.some(([k, v]) => k === 'Função / CJ' && v === 'FC5'));
+ assert.ok(contracheque.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS sem teto do RGPS (não confirmado)'));
+ const netRow = contracheque.findIndex(([, label]) => label === 'LÍQUIDO');
+ assert.equal(contracheque[netRow + 1][1], 'Regime previdenciário: RPPS sem teto do RGPS (não confirmado).');
 
  (globalThis as any).__pensionFiles = [];
  const confirmed = { ...namedSavedState, regimePrev: 'migrado' as const, regimePrevConfirmacao: 'confirmado' as const, funprespParticipacao: 'nao' as const };
  exportToExcel(confirmed, rows, null);
  exportToPDF(confirmed, rows, null);
  const [xlsx, pdf] = await Promise.all((globalThis as any).__pensionFiles.map((file: any) => file.blob.arrayBuffer()));
- const confirmedSheet = readXlsxWorkbook(xlsx).Sheets.Holerite;
+ const confirmedSheet = readXlsxWorkbook(xlsx).Sheets.Contracheque;
  assert.ok(confirmedSheet.some(([k, v]) => k === 'Regime previdenciário' && v === 'RPPS limitado ao teto do RGPS (confirmado)'));
  assert.ok(confirmedSheet.some(([, v]) => v === 'Regime previdenciário: RPPS limitado ao teto do RGPS (confirmado). Funpresp não incluída.'));
  const confirmedPdf = new TextDecoder('latin1').decode(pdf);
  assert.equal(confirmedPdf.match(/RPPS limitado ao teto do RGPS \\\(confirmado\\\)/g)?.length, 2, 'cabeçalho e linha do líquido');
- assert.ok(holerite.some(([k, v]) => k === 'Dependentes (IR)' && v === '2'));
+ assert.ok(contracheque.some(([k, v]) => k === 'Dependentes (IR)' && v === '2'));
 
  (globalThis as any).__pensionFiles = [];
  exportToPDF({ ...state, nome: '', cargo: 'analista', padrao: 'A1', funcao: '0', dependentes: 0 }, rows, careerConfig);

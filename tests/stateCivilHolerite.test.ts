@@ -58,7 +58,7 @@ async function files(state: Partial<CalculatorState>, rows: any[], courtConfig: 
     };
 }
 
-test('o holerite salvo guarda respostas, linhas, memória e pendências, sem duplicar valores calculados', async () => {
+test('o contracheque salvo guarda respostas, linhas, memória e pendências, sem duplicar valores calculados', async () => {
     const { state, resultRows, saved } = await save(OFICIAL);
     assert.deepEqual(saved.calculator_state.stateCivil, OFICIAL);
     assert.deepEqual(saved.calculator_state.stateCivilMemory, JSON.parse(JSON.stringify(state.stateCivilMemory)));
@@ -185,7 +185,7 @@ test('pensão e licença-prêmio: o salvo reabre com as respostas, e os arquivos
     assert.doesNotMatch(memory, /undefined|NaN/);
 });
 
-test('o congelamento vale só para a folha que gerou o holerite', async () => {
+test('o congelamento vale só para a folha que gerou o contracheque', async () => {
     const { saved } = await save(OFICIAL);
     const view = reopen(saved);
     assert.equal(isSavedStatePayrollActive(null, view.state, config), false);
@@ -194,7 +194,7 @@ test('o congelamento vale só para a folha que gerou o holerite', async () => {
     assert.equal(isSavedStatePayrollActive(view, view.state, null), false);
 });
 
-test('ao editar o holerite salvo, a tela avisa que recalculou e qual era o líquido', async () => {
+test('ao editar o contracheque salvo, a tela avisa que recalculou e qual era o líquido', async () => {
     const { saved, state } = await save(OFICIAL);
     const notice = savedStateCivilNotice(reopen(saved))!;
     assert.match(notice.title, /valores são os do dia/);
@@ -214,7 +214,7 @@ test('cabeçalho traz cargo, referência, grau e lotação sem depender da confi
         'Órgão': 'TJSP', 'Situação': 'Servidor efetivo', 'Cargo': 'Oficial de Justiça', 'Referência e grau': '7-CE, grau A',
         'Lotação': 'Lotação geral', 'Previdência': 'SPPREV limitada ao teto do INSS',
         'Tabela: SPPREV': 'vigência de 01/2026 a 12/2026', 'Tabela: Teto do INSS': 'vigência de 01/2026 a 12/2026',
-        'Tabela: Imposto de Renda': 'vigência desde 01/2026', 'Versão beta': 'Ainda não conferida com holerite real', 'Dependentes (IR)': '1',
+        'Tabela: Imposto de Renda': 'vigência desde 01/2026', 'Versão beta': 'Ainda não conferida com contracheque real', 'Dependentes (IR)': '1',
     });
     const commission = await save({ situation: 'so_comissao', positionId: 'assistente_judiciario', workplace: 'geral', step: '1', healthContributes: false });
     const header = Object.fromEntries(buildPayslipHeaderFields(commission.saved.calculator_state, null));
@@ -231,13 +231,13 @@ test('cabeçalho traz cargo, referência, grau e lotação sem depender da confi
     assert.deepEqual(reopen(named.saved).resultRows, named.resultRows);
 });
 
-test('PDF e Excel fecham com a tela, na simulação e no holerite salvo', async () => {
+test('PDF e Excel fecham com a tela, na simulação e no contracheque salvo', async () => {
     const { state, resultRows, saved } = await save(OFICIAL);
     const stored = { ...saved.calculator_state, liquido: saved.liquido, totalBruto: saved.total_bruto, totalDescontos: saved.total_descontos };
     for (const [exported, rows, courtConfig] of [[state, resultRows, config], [stored, saved.result_rows, null]] as const) {
         const { pdf, workbook } = await files(exported, rows, courtConfig, 'TJSP');
-        assert.deepEqual(workbook.SheetNames, ['Holerite', 'Memória da folha']);
-        const sheet = workbook.Sheets.Holerite;
+        assert.deepEqual(workbook.SheetNames, ['Contracheque', 'Memória da folha']);
+        const sheet = workbook.Sheets.Contracheque;
         for (const row of resultRows) {
             const line = sheet.find((cells: any[]) => cells[1] === row.label)!;
             assert.deepEqual([line[0], line[row.type === 'C' ? 2 : 3]], [row.type, row.value], row.label);
@@ -246,13 +246,13 @@ test('PDF e Excel fecham com a tela, na simulação e no holerite salvo', async 
         assert.deepEqual([total[2], total[3]], [state.totalBruto, state.totalDescontos]);
         assert.equal(sheet.find((cells: any[]) => cells[1] === 'LÍQUIDO')![3], state.liquido);
         const memory = workbook.Sheets['Memória da folha'].map((cells: any[]) => cells.join(' | ')).join('\n');
-        for (const text of ['Versão beta | Ainda não conferida com holerite real', 'Competência | 12/2026', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
+        for (const text of ['Versão beta | Ainda não conferida com contracheque real', 'Competência | 12/2026', 'Aviso | ', 'Código de folha 004.856', 'Fonte: SPPREV | ', 'SP-PREVCOM']) {
             assert.ok(memory.includes(text), text);
         }
         assert.ok(sheet.some((cells: any[]) => cells.join(' | ').includes('Tabela: SPPREV | vigência de 01/2026 a 12/2026')));
         assert.equal((pdf.match(/\/Type \/Page\b/g) ?? []).length >= 2, true);
         const money = (value: number) => formatCurrency(value).replace(/^R\$\s*/, '');
-        for (const text of [money(state.liquido), money(state.totalBruto), money(state.totalDescontos), 'Oficial de Justi', '7-CE', 'folha estadual', 'conferida com holerite real']) {
+        for (const text of [money(state.liquido), money(state.totalBruto), money(state.totalDescontos), 'Oficial de Justi', '7-CE', 'folha estadual', 'conferida com contracheque real']) {
             assert.ok(pdf.includes(text), text);
         }
         assert.doesNotMatch(memory, /undefined|NaN|\[object/);
@@ -284,7 +284,7 @@ test('troca de órgão descarta o que não existe na outra folha e avisa', async
     assert.match(back.adjustments[0], /Dados da folha anterior removidos/);
 });
 
-test('holerite federal salvo continua reabrindo sem os campos da folha estadual', () => {
+test('contracheque federal salvo continua reabrindo sem os campos da folha estadual', () => {
     const state = hydrateCalculatorState({ ...INITIAL_STATE, cargo: 'tec', padrao: 'C13' });
     assert.equal(state.stateCivil, undefined);
     assert.equal(state.stateCivilMemory, undefined);

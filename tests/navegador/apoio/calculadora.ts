@@ -26,10 +26,10 @@ function sessaoDe(usuario: { id: string }) {
 
 /** Responde às consultas do site com a configuração congelada. Qualquer outra chamada ao banco falha. */
 export async function mockDatabase(
-    page: Page, slug: string, holerites: Array<Record<string, unknown>> = [],
+    page: Page, slug: string, contracheques: Array<Record<string, unknown>> = [],
     opcoes: { catalogoCompleto?: boolean; regrasDoOrgao?: Record<string, unknown> } = {},
 ) {
-    let conectado = holerites.length ? conta(USUARIO.email) : null;
+    let conectado = contracheques.length ? conta(USUARIO.email) : null;
     const sheet = read(`supabase/catalogs/${slug === 'mpu' ? 'mpu' : 'pju'}/${slug}.json`);
     if (opcoes.regrasDoOrgao) Object.assign(sheet.configuration, opcoes.regrasDoOrgao);
     const sheets = (opcoes.catalogoCompleto ? ['pju', 'mpu'].flatMap(branch =>
@@ -53,9 +53,9 @@ export async function mockDatabase(
             case '/rest/v1/global_config': return reply(asRows(frozen.global_config));
             case '/rest/v1/power_config': return reply(asRows(url.searchParams.get('power_name') === 'eq.MPU' ? mpuPower : frozen.power_config));
             case '/rest/v1/user_payslips': {
-                if (!holerites.length) return route.abort();
+                if (!contracheques.length) return route.abort();
                 const id = url.searchParams.get('id')?.replace('eq.', '');
-                const found = holerites.filter(item => !id || item.id === id);
+                const found = contracheques.filter(item => !id || item.id === id);
                 // A lista pede só os campos do regime, como o PostgREST devolve; o detalhe pede o holerite inteiro.
                 const rows = url.searchParams.get('select')?.includes('->') ? found.map(({ calculator_state, ...item }) => {
                     const state = calculator_state as Record<string, unknown>;
@@ -85,8 +85,8 @@ export async function abrirCalculadora(page: Page, slug = 'tst') {
 }
 
 /** Abre uma página com uma pessoa fictícia conectada e estes holerites salvos. Nada chega ao banco real. */
-export async function abrirComHolerites(page: Page, caminho: string, holerites: Array<Record<string, unknown>>, slug = 'tst') {
-    await mockDatabase(page, slug, holerites);
+export async function abrirComHolerites(page: Page, caminho: string, contracheques: Array<Record<string, unknown>>, slug = 'tst') {
+    await mockDatabase(page, slug, contracheques);
     await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
     await page.addInitScript(([sessao]) => localStorage.setItem('sb-example-auth-token', sessao), [JSON.stringify(sessaoDe(USUARIO))]);
     await page.goto(caminho);
@@ -112,7 +112,7 @@ const semEspacoRigido = (texto: string) => texto.replace(/\u00a0/g, ' ');
 export async function esperarLiquido(page: Page, valor: number) {
     const esperado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
     await expect(async () => {
-        const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+        const visivel = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
             .locator('xpath=following-sibling::*[1]').innerText();
         expect(semEspacoRigido(visivel)).toBe(semEspacoRigido(esperado));
     }).toPass({ timeout: 15_000 });

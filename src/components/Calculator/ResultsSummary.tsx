@@ -402,11 +402,11 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({
   } = getPayrollPresentation(state, resultRows, dailiesResultRows);
 
   // Nas folhas estaduais não há diárias em pagamento separado.
-  const payrollTitle = state.military || state.stateCivilMemory ? 'Holerite' : 'Holerite (sem diárias)';
+  const payrollTitle = state.military || state.stateCivilMemory ? 'Contracheque' : 'Contracheque (sem diárias)';
   const payrollTotals: SummaryTotal[] = [
-    { label: 'Total Créditos (Holerite)', value: payrollCredits, tone: 'success' },
-    { label: 'Total Débitos (Holerite)', value: payrollDebits, tone: 'error' },
-    { label: 'Total Líquido (Holerite)', value: payrollNet, emphasized: true },
+    { label: 'Total Créditos (Contracheque)', value: payrollCredits, tone: 'success' },
+    { label: 'Total Débitos (Contracheque)', value: payrollDebits, tone: 'error' },
+    { label: 'Total Líquido (Contracheque)', value: payrollNet, emphasized: true },
   ];
 
   const dailiesTotals: SummaryTotal[] = [

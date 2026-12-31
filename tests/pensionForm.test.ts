@@ -102,7 +102,7 @@ test('rodapé mostra a causa completa do erro e mantém salvar/exportar bloquead
  const detail='Previdência: informe a apuração do retroativo por competência, sem alíquota marginal atual.';
  const tree=create(React.createElement(ActionFooter,{state:state(),calculationReady:false,errorDetail:detail,resultMessage:'Cálculo indisponível',onExportPDF:()=>{},onExportExcel:()=>{}}));
  assert.equal(tree.root.findByProps({role:'alert'}).children.join(''),detail);
- assert.equal(tree.root.findAllByType('button').filter(b=>['Exportar PDF/Holerite','Exportar Excel','Salvar na minha área'].includes(b.props.title)).every(b=>b.props.disabled),true);
+ assert.equal(tree.root.findAllByType('button').filter(b=>['Exportar PDF/Contracheque','Exportar Excel','Salvar na minha área'].includes(b.props.title)).every(b=>b.props.disabled),true);
  tree.unmount();
 });
 

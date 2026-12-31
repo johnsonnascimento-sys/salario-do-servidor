@@ -29,7 +29,7 @@ export function savedStateCivilNotice(view: SavedStatePayrollView | null): Saved
     return {
         phase: 'salvo',
         savedNet: view.totals.liquido,
-        title: 'Holerite salvo: os valores são os do dia em que ele foi salvo.',
+        title: 'Contracheque salvo: os valores são os do dia em que ele foi salvo.',
         adjustments: ['Se você mudar qualquer campo, a simulação será recalculada pelas regras atuais.'],
     };
 }
@@ -39,5 +39,5 @@ export const recalculatedNotice = (notice: SavedPayslipNotice | null): SavedPays
     ...notice,
     phase: 'recalculado',
     title: 'Simulação recalculada pelas regras atuais.',
-    adjustments: [`No holerite salvo, o líquido era ${formatCurrency(notice.savedNet)}. Ele só muda na sua área se você salvar de novo.`],
+    adjustments: [`No contracheque salvo, o líquido era ${formatCurrency(notice.savedNet)}. Ele só muda na sua área se você salvar de novo.`],
 } : notice;

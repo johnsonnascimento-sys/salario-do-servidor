@@ -62,13 +62,13 @@ export function composeExtraBase(candidates: ExtraCandidate[], custom: StateExtr
         composition: rows.map((item): StateExtraRow => ({
             key: item.key, label: item.label, amount: centsToCurrency(item.cents), included: item.included,
         })),
-        pending: customized ? [`${target}: a composição foi personalizada. Confira as parcelas e os descontos no holerite.`] : [],
+        pending: customized ? [`${target}: a composição foi personalizada. Confira as parcelas e os descontos no contracheque.`] : [],
     };
 }
 
 /** Bruto informado pela pessoa; zero ou vazio mantém o cálculo. */
 export function manualExtraCents(custom: StateExtraCustomization, target: string): number | undefined {
-    return informedExtraCents(custom.manualGross, `${target}: valor do holerite`) || undefined;
+    return informedExtraCents(custom.manualGross, `${target}: valor do contracheque`) || undefined;
 }
 
 /** Parte da base que contribui, na mesma proporção quando o bruto é o do holerite. */

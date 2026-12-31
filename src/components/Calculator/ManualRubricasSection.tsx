@@ -270,7 +270,7 @@ export const ManualRubricasSection: React.FC<ManualRubricasSectionProps> = ({
                                     </CalculatorCardHeading>
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-start">
                                         <div className="sm:col-span-2">
-                                            <label htmlFor={`manual-description-${rubrica.id}`} className={styles.label}>Descrição no holerite</label>
+                                            <label htmlFor={`manual-description-${rubrica.id}`} className={styles.label}>Descrição no contracheque</label>
                                             <input id={`manual-description-${rubrica.id}`} type="text" list={`${vpniId}-descricoes`}
                                                 className={styles.input} value={rubrica.descricao} placeholder="VPNI"
                                                 onChange={event => updateRubrica(rubrica.id, 'descricao', event.target.value)}

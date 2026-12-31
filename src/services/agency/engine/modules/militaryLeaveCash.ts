@@ -31,8 +31,8 @@ export function calculateMilitaryLeaveCash(
         medicalBase: 0,
         taxBase: 0,
         pending: cents === 0 ? [] : [
-            `${label}: tratada como indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM. Falta conferir em holerite.`,
-            ...(informed ? [] : [`${label}: o decreto fala em remuneração do mês, sem listar as parcelas. Informe o valor do holerite, se tiver.`]),
+            `${label}: tratada como indenização, sem IRRF (Súmula 136 do STJ), previdência e CBPM. Falta conferir em contracheque.`,
+            ...(informed ? [] : [`${label}: o decreto fala em remuneração do mês, sem listar as parcelas. Informe o valor do contracheque, se tiver.`]),
             ...(input.birthdayMonth === false ? [`${label}: o pagamento é no mês do aniversário (Decreto nº 52.031/2007, art. 3º, I). Confira o mês da folha.`] : []),
         ],
         sources: [

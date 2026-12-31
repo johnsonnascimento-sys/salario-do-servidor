@@ -8,7 +8,7 @@ import { UserAdminService } from '../src/services/admin/UserAdminService';
 const userId = '14000000-0000-4000-8000-000000000001';
 const historical = {
   id: '14000000-0000-4000-8000-000000000002', user_id: userId,
-  title: 'Holerite de ensaio', agency_slug: 'ensaio', agency_name: 'Órgão de ensaio',
+  title: 'Contracheque de ensaio', agency_slug: 'ensaio', agency_name: 'Órgão de ensaio',
   month_ref: 'JANEIRO', year_ref: 2018, notes: 'Histórico sintético', tags: [],
   calculator_state: { anoRef: 2018 }, result_rows: [{ label: 'Linha histórica', valor: 100 }],
   liquido: 100, total_bruto: 120, total_descontos: 20,
@@ -28,7 +28,7 @@ const client = (fetchFixture: (request: Request) => Response | Promise<Response>
   } });
 };
 
-test('holerites enviam somente o resumo e mantêm filtros e ordenação por competência', async () => {
+test('contracheques enviam somente o resumo e mantêm filtros e ordenação por competência', async () => {
   client(request => {
     const url = new URL(request.url);
     const params = url.searchParams;

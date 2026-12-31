@@ -216,7 +216,7 @@ export const useCalculator = (options?: { hasInMemoryResumed?: boolean }) => {
 
         setSavingPayslip(true);
         try {
-            const title = `Holerite ${state.mesRef}/${state.anoRef} - Simulação`;
+            const title = `Contracheque ${state.mesRef}/${state.anoRef} - Simulação`;
             const persistedState = buildCalculatorSnapshot(state, calculatedState);
 
             if (editPayslipId) {

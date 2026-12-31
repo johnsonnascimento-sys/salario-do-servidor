@@ -150,8 +150,8 @@ function calculateAdvance(input: MilitaryThirteenthInput, context: MilitaryExtra
             ...(estimatedMonth ? [`13º, 1ª parte: não há tabela cadastrada para ${formatCompetence(previous)}. A base é a do próprio mês, como estimativa.`] : []),
             ...uncalculatedMedicalWarning(input, context),
             ...(withMedical ? [medicalCents > 0
-                ? '13º, 1ª parte: CBPM descontada também nesta parte (Decreto nº 42.564/1997, art. 3º). Falta conferir em holerite (P-05).'
-                : '13º, 1ª parte: a CBPM fica para o acerto, sobre o 13º inteiro. Falta conferir em holerite (P-05).'] : []),
+                ? '13º, 1ª parte: CBPM descontada também nesta parte (Decreto nº 42.564/1997, art. 3º). Falta conferir em contracheque (P-05).'
+                : '13º, 1ª parte: a CBPM fica para o acerto, sobre o 13º inteiro. Falta conferir em contracheque (P-05).'] : []),
             ...permanenceWarning(composed?.selected ?? [], '13º, 1ª parte'),
             ...(composed?.pending ?? []),
             ...(manualCents !== undefined ? [manualExtraWarning('13º, 1ª parte')]
@@ -265,18 +265,18 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
         notes: [
             'O imposto é calculado à parte, sobre o 13º inteiro.',
             ...(month.organicCompensationCents > 0 ? ['A compensação orgânica entra como parcela variável (LC nº 745/1993, art. 10).'] : []),
-            ...(context.inactive ? ['A conta supõe a mesma situação o ano inteiro. Se ela mudou neste ano, informe o valor bruto do holerite.'] : ['A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.']),
+            ...(context.inactive ? ['A conta supõe a mesma situação o ano inteiro. Se ela mudou neste ano, informe o valor bruto do contracheque.'] : ['A licença por doença em família (LC nº 644/1989, art. 4º) não é calculada para militares.']),
         ],
         ...(alimonyCents > 0 ? { alimonyAmount: centsToCurrency(alimonyCents) } : {}),
         pending: [
-            ...(advanceAlimonyCents > 0 ? [`13º: a simulação supõe ${money(advanceAlimonyCents)} de pensão já descontada na 1ª parte. Confira o holerite.`] : []),
+            ...(advanceAlimonyCents > 0 ? [`13º: a simulação supõe ${money(advanceAlimonyCents)} de pensão já descontada na 1ª parte. Confira o contracheque.`] : []),
             ...variables.pending,
             ...permanenceWarning(composed.selected, '13º'),
             ...composed.pending,
             ...(manualCents !== undefined ? [manualExtraWarning('13º')] : []),
             ...(advanceEstimated ? ['13º: a 1ª parte foi estimada em metade das parcelas permanentes. Informe o valor recebido para fechar o acerto.'] : []),
             ...(informedWithheldCents === undefined && advanceCents > 0 ? [withheldCents > 0
-                ? `13º: a simulação supõe ${money(withheldCents)} de previdência já descontada na 1ª parte. Informe o valor do holerite.`
+                ? `13º: a simulação supõe ${money(withheldCents)} de previdência já descontada na 1ª parte. Informe o valor do contracheque.`
                 : '13º: a simulação supõe que a 1ª parte não teve desconto de previdência. Se teve, informe o valor, e o líquido aumenta.'] : []),
             ...(toCompensateCents > 0 ? [`13º: a 1ª parte recebida passa do valor devido em ${money(toCompensateCents)}. A diferença fica para compensar à parte e não foi descontada nesta folha.`] : []),
             ...(pensionToCompensateCents > 0 ? [`13º: a previdência já descontada passa da devida em ${money(pensionToCompensateCents)}. A diferença fica para compensar à parte.`] : []),
@@ -287,9 +287,9 @@ function calculateSettlement(input: MilitaryThirteenthInput, context: MilitaryEx
             ...(partialMonth ? [`13º: a folha mensal desta simulação supõe ${formatCompetence(competence)} trabalhado por inteiro. O ingresso, a saída ou o afastamento reduz o valor do mês.`] : []),
             ...hazardReplacedWarning(month, '13º'),
             ...uncalculatedMedicalWarning(input, context),
-            ...(withMedical ? ['13º: CBPM descontada pela LC nº 644/1989, art. 10. Falta conferir em holerite a base e o momento do desconto (P-05).'] : []),
+            ...(withMedical ? ['13º: CBPM descontada pela LC nº 644/1989, art. 10. Falta conferir em contracheque a base e o momento do desconto (P-05).'] : []),
             ...(informedMedicalCents === undefined && medicalWithheldCents > 0
-                ? [`13º: a simulação supõe ${money(medicalWithheldCents)} de CBPM já descontada na 1ª parte. Informe o valor do holerite.`] : []),
+                ? [`13º: a simulação supõe ${money(medicalWithheldCents)} de CBPM já descontada na 1ª parte. Informe o valor do contracheque.`] : []),
             ...(medicalToCompensateCents > 0 ? [`13º: a CBPM já descontada passa da devida em ${money(medicalToCompensateCents)}. A diferença fica para compensar à parte.`] : []),
             ...excludedParcelWarnings(context, '13º'),
             ...(manualCents === undefined ? separateCeilingWarning(context, uncappedCents, limitCents, '13º') : []),

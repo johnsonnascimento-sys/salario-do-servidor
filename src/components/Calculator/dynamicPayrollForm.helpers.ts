@@ -138,7 +138,7 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
     {
         id: 'diarias',
         label: 'Diárias de Viagem',
-        description: 'Pagamento separado do holerite',
+        description: 'Pagamento separado do contracheque',
         category: 'indenizacoes',
         tags: ['diarias', 'viagem', 'embarque', 'transporte', 'deslocamento', 'equipe', 'veiculo proprio', 'km']
     },

@@ -77,7 +77,7 @@ export function calculateMilitaryRelocation(
             notes: [`${percent(rate)} do padrão${resort ? '' : `, por ${distance!.toLocaleString('pt-BR')} km`}.`],
         });
         pending.push(resort
-            ? `${label}: a de estância entra no IRRF, porque não é remoção (Lei nº 7.713/1988, art. 6º, XX). Falta conferir em holerite.`
+            ? `${label}: a de estância entra no IRRF, porque não é remoção (Lei nº 7.713/1988, art. 6º, XX). Falta conferir em contracheque.`
             : `${label}: isenta de IRRF na remoção entre municípios, mas a Receita pode pedir comprovação das despesas (Lei nº 7.713/1988, art. 6º, XX).`);
     }
 

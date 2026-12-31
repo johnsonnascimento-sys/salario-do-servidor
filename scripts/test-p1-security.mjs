@@ -18,6 +18,11 @@ try {
 
   // 1. sanitizeInternalRedirect
   assert.equal(sanitizeInternalRedirect('/minha-area'), '/minha-area');
+  assert.equal(sanitizeInternalRedirect('/minha-area/contracheques'), '/minha-area/contracheques');
+  assert.equal(
+    sanitizeInternalRedirect('/minha-area/contracheques/abc_123-def'),
+    '/minha-area/contracheques/abc_123-def'
+  );
   assert.equal(sanitizeInternalRedirect('/minha-area/holerites'), '/minha-area/holerites');
   assert.equal(
     sanitizeInternalRedirect('/minha-area/holerites/abc_123-def'),

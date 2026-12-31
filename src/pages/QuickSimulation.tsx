@@ -244,7 +244,7 @@ export default function QuickSimulation() {
   const compareTo = ready && input ? buildCompareUrlFromCalculatorState(slug, input, config) : undefined;
   const resultProps = {
     ...quickActions.actions, regimeNotice, compareTo,
-    resultLabel: 'Líquido do holerite', resultMessage: status, calculationReady: ready,
+    resultLabel: 'Líquido do contracheque', resultMessage: status, calculationReady: ready,
   };
   const openAdvanced = (event: MouseEvent<HTMLAnchorElement>) => {
     // Sem órgão não há calculadora para abrir: leva ao campo que falta.

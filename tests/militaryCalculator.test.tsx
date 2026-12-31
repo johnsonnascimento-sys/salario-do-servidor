@@ -87,7 +87,7 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     await act(async () => content().findByProps({ 'aria-label': 'Quadro ou categoria' }).props.onChange({ target: { value: 'oficial' } }));
     await act(async () => content().findByProps({ 'aria-label': 'Posto ou graduação' }).props.onChange({ target: { value: 'Coronel' } }));
     await act(async () => content().findByProps({ 'aria-label': 'Função de direção ou comando' }).props.onChange({ target: { value: 'batalhao_centro' } }));
-    assert.match(textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' })), /Comandante de Batalhão/);
+    assert.match(textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do contracheque' })), /Comandante de Batalhão/);
 
     // Voltar para Praça limpa o pro labore automaticamente.
     await act(async () => content().findByProps({ 'aria-label': 'Quadro ou categoria' }).props.onChange({ target: { value: 'praca' } }));
@@ -97,7 +97,7 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     await goTo(MILITARY_STEP.personalAdvantages);
     await act(async () => content().findByProps({ id: 'military-service-periods' }).props.onChange({ target: { value: '1' } }));
     await goTo(MILITARY_STEP.notes);
-    await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir holerite' } }));
+    await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir contracheque' } }));
     await goTo(MILITARY_STEP.personalAdvantages);
     assert.equal(content().findByProps({ id: 'military-service-periods' }).props.value, 1);
     // Permite mais de 9 quinquênios sem teto artificial.
@@ -111,8 +111,8 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     await goTo(MILITARY_STEP.incomeTax);
     assert.ok(content().findByProps({ 'aria-label': 'Descontos de Imposto de Renda' }));
 
-    const sidebar = () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do holerite' }));
-    for (const label of ['Salvar', 'PDF', 'Excel', 'Holerites', 'Limpar', 'Ver demonstrativo completo']) assert.match(sidebar(), new RegExp(label));
+    const sidebar = () => textOf(tree.root.findByProps({ 'aria-label': 'Resumo em tempo real do contracheque' }));
+    for (const label of ['Salvar', 'PDF', 'Excel', 'Contracheques', 'Limpar', 'Ver demonstrativo completo']) assert.match(sidebar(), new RegExp(label));
     await goTo(MILITARY_STEP.result);
     const result = textOf(content());
     assert.match(result, /6\.006,50/);
@@ -184,7 +184,7 @@ test('a folha militar segue as etapas, o resumo e o resultado da folha federal',
     const snapshot = JSON.parse(JSON.stringify(buildCalculatorSnapshot(effectiveState, calculatedState)));
     const restored = hydrateCalculatorState(snapshot);
     assert.deepEqual(withMilitaryDefaults(restored, courtConfig).military, JSON.parse(JSON.stringify(effectiveState.military)));
-    assert.deepEqual([restored.cargo, restored.padrao, restored.observacoes], ['praca', 'Soldado', 'conferir holerite']);
+    assert.deepEqual([restored.cargo, restored.padrao, restored.observacoes], ['praca', 'Soldado', 'conferir contracheque']);
     const labels = buildPayslipHeaderFields({ ...restored, ...snapshot }, null, { orgName: agency.name }).map(([label]) => label);
     assert.deepEqual(labels, ['Órgão', 'Posto / Graduação', 'Previdência', 'Dependentes (IR)', 'Tabela: Previdência militar', 'Tabela: Imposto de Renda']);
     assert.ok(militaryAuditRows(snapshot).length > 5);

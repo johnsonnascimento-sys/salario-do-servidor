@@ -130,7 +130,7 @@ export const StateCivilCalculator: React.FC<StatePayrollCalculatorProps> = (prop
             restoredStep={restoredStep} onStepChange={onStepChange}
             actions={actions} barHeight={barHeight} feedback={feedback} calculationReady={calculationReady}
             errorDetail={missing.length > 0 ? null : calculationError} pendingDetail={missing.map(item => item.message).join(' ') || null}
-            resultLabel="Líquido do holerite"
+            resultLabel="Líquido do contracheque"
             sections={STATE_CIVIL_SECTIONS} hashSteps={STATE_CIVIL_HASH_STEP_MAP} searchEntries={searchEntries} badges={badges}
             removed={removed} undoButtonRef={undoButtonRef} onUndoRemoved={undo} onDismissRemoved={() => setRemoved(null)}
         >

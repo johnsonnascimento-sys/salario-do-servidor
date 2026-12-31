@@ -46,7 +46,7 @@ export const MilitaryStatusCard: React.FC<CardProps> = ({ rules, inputs, compete
                         <select className={styles.input} value={informed ? 'informado' : 'tabela'}
                             onChange={event => onChange({ benefitMode: event.target.value as MilitaryInactiveInputs['benefitMode'] })}>
                             <option value="tabela">Pela tabela</option>
-                            <option value="informado">Pelo holerite</option>
+                            <option value="informado">Pelo contracheque</option>
                         </select>
                     </Field>
                 )}

@@ -239,7 +239,7 @@ test('bloqueia duplicidade, incidências sem informação e excesso misto; prese
     const result = await engine.calculateTotal(params({}, ceiling));
     assert.equal(result.breakdown.abateTeto.status, 'pending');
     assert.equal(result.breakdown.abateTeto.unallocatedExcess, 400);
-    assert.equal(hydrateCalculatorState({ nome: 'Holerite arquivado' }).occupationalPay, undefined);
+    assert.equal(hydrateCalculatorState({ nome: 'Contracheque arquivado' }).occupationalPay, undefined);
     const saved = stripCalculatedFieldsFromCalculatorState({ ...state, occupationalPay: input, occupationalPayMemory: ready() });
     assert.deepEqual(hydrateCalculatorState(saved).occupationalPay, input);
     assert.equal(saved.occupationalPayMemory, undefined);
@@ -308,7 +308,7 @@ test('insalubridade com férias só exige confirmação se houver parcela de 13�
     assert.equal(changedMonth.breakdown.occupationalPayMemory.status, 'pending');
 });
 
-test('holerite reaberto troca tabela de IR vencida pela única tabela confirmada para a competência', async () => {
+test('contracheque reaberto troca tabela de IR vencida pela única tabela confirmada para a competência', async () => {
     const current = config.historico_ir_metadata!.teste;
     const expired = { ...current, validFrom: '2025-05-01', validTo: '2025-12-31' };
     const baseTaxConfig = { ...config, historico_ir: { '2025_maio': 100, '2026_jan': 100 }, historico_ir_brackets: { '2025_maio': [{ min: 0, max: Infinity, rate: .2, deduction: 100 }], '2026_jan': [{ min: 0, max: Infinity, rate: .2, deduction: 100 }] },

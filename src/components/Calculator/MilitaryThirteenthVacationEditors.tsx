@@ -129,7 +129,7 @@ export const MilitaryThirteenthEditor: React.FC<ExtraEditorProps<MilitaryThirtee
             composition={memory?.composition}
             compositionNote={saved.part === 'adiantamento' && saved.previousMonthBase
                 ? 'A base informada do mês anterior substitui a composição.' : undefined}
-            manualLabel={saved.part === 'adiantamento' ? 'Valor bruto da 1ª parte no holerite (R$)' : 'Valor bruto do 13º inteiro no holerite (R$)'}
+            manualLabel={saved.part === 'adiantamento' ? 'Valor bruto da 1ª parte no contracheque (R$)' : 'Valor bruto do 13º inteiro no contracheque (R$)'}
             rows={memory ? thirteenthRows(saved, memory) : undefined}
             summary={(
                 <>
@@ -159,8 +159,8 @@ const MedicalChoice: React.FC<{ label: string; norm: string; value?: boolean; by
     <div className="space-y-1">
         <CheckField label={label} checked={value ?? byDefault} onChange={checked => onChange(checked === byDefault ? undefined : checked)} />
         <p className={hint}>{byDefault
-            ? `A norma prevê o desconto (${norm}), mas falta conferir a prática da folha. Desmarque se o seu holerite não o traz.`
-            : `A norma prevê o desconto (${norm}), mas um demonstrativo de 10/2026 veio sem ele. Marque se o seu holerite o traz.`}</p>
+            ? `A norma prevê o desconto (${norm}), mas falta conferir a prática da folha. Desmarque se o seu contracheque não o traz.`
+            : `A norma prevê o desconto (${norm}), mas um demonstrativo de 10/2026 veio sem ele. Marque se o seu contracheque o traz.`}</p>
     </div>
 );
 
@@ -191,7 +191,7 @@ const ThirteenthDetails: React.FC<{
             {thirteenth.part === 'adiantamento' ? (
                 <>
                     <NumberField label="Parcelas permanentes do mês anterior (R$)" kind="money" value={thirteenth.previousMonthBase} onChange={previousMonthBase => set({ previousMonthBase })} />
-                    <p className={hint}>Opcional. Some {inactive ? 'os proventos ou a pensão' : 'padrão, RETP, quinquênios, sexta-parte e gratificações incorporadas'} do holerite anterior. Em branco, o simulador calcula com as mesmas escolhas desta folha.</p>
+                    <p className={hint}>Opcional. Some {inactive ? 'os proventos ou a pensão' : 'padrão, RETP, quinquênios, sexta-parte e gratificações incorporadas'} do contracheque anterior. Em branco, o simulador calcula com as mesmas escolhas desta folha.</p>
                     <NumberField label={`1ª parte já recebida em ${year} (R$)`} kind="money" value={thirteenth.advanceReceived} onChange={advanceReceived => set({ advanceReceived })} />
                     <p className={hint}>A 1ª parte é única no ano. Se você já recebeu nas férias, o aniversário não gera outra.</p>
                 </>
@@ -206,7 +206,7 @@ const ThirteenthDetails: React.FC<{
                     </div>
                     <p className={hint}>Em branco, a 1ª parte é estimada em metade das parcelas permanentes. Se não recebeu, informe 0. Previdência e CBPM em branco: o resultado avisa o que foi suposto.</p>
 
-                    {inactive ? <p className={hint}>A conta supõe a mesma situação o ano inteiro. Se ela mudou em {year}, informe o valor bruto do holerite.</p> : <>
+                    {inactive ? <p className={hint}>A conta supõe a mesma situação o ano inteiro. Se ela mudou em {year}, informe o valor bruto do contracheque.</p> : <>
                     <h4 className={heading}>Parcelas variáveis em {year}</h4>
                     <p className={hint}>No ano completo, vale o maior entre a média do ano e o valor do mês; no incompleto, só a média. Sem histórico, o simulador supõe os outros meses iguais a este.</p>
                     {variables.map(item => (
@@ -256,7 +256,7 @@ export const MilitaryVacationEditor: React.FC<ExtraEditorProps<MilitaryVacationM
             onApply={commit}
             onPersonalizingChange={onPersonalizingChange}
             composition={memory?.composition}
-            manualLabel="Valor bruto do 1/3 no holerite (R$)"
+            manualLabel="Valor bruto do 1/3 no contracheque (R$)"
             rows={memory ? [{ label: 'Adicional de férias', gross: memory.gross, net: sumCents(memory.lines) / 100 }] : undefined}
             summary={(
                 <>

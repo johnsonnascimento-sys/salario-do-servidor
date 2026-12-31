@@ -218,13 +218,13 @@ export function militaryEvents(rules: MilitaryPayrollRules, state: MilitaryEvent
         },
         rules.alimony && {
             id: 'pensao', type: 'D', label: rules.alimony.label,
-            description: 'Valor do holerite; reduz o IRRF se houver decisão judicial, acordo homologado ou escritura pública.',
+            description: 'Valor do contracheque; reduz o IRRF se houver decisão judicial, acordo homologado ou escritura pública.',
             aliases: ['pensão', 'alimentos', 'pensão judicial'],
             added: inputs?.alimony !== undefined,
         },
         inputs?.otherDiscounts !== undefined && {
             id: 'outros', type: 'D', label: 'Outros descontos em folha',
-            description: 'Desconto consolidado vindo de holerite salvo anteriormente.',
+            description: 'Desconto consolidado vindo de contracheque salvo anteriormente.',
             aliases: ['consignado', 'empréstimo', 'associação'],
             added: true,
         },
@@ -241,7 +241,7 @@ export function buildMilitarySearchIndex(config: CourtConfig, state: Pick<Calcul
     return [
         ...MILITARY_SECTIONS.map(({ label }, step): SearchEntry => ({
             id: `step-${step}`, label, destination: { kind: 'step', step },
-            aliases: step === MILITARY_STEP.result ? ['holerite', 'contracheque'] : step === MILITARY_STEP.incomeTax ? ['IR', 'IRRF'] : [],
+            aliases: step === MILITARY_STEP.result ? ['contracheque', 'holerite'] : step === MILITARY_STEP.incomeTax ? ['IR', 'IRRF'] : [],
         })),
         searchElement(MILITARY_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
         ...(rules.inactive ? [searchElement(MILITARY_STEP.basic, 'situacao-funcional', rules.inactive.label, ['ativa', 'reserva', 'reforma', 'aposentado', 'inativo', 'pensionista', 'pensão militar', 'proventos'])] : []),

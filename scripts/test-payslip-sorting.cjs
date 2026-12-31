@@ -205,7 +205,7 @@ test('Table headers expose accessible sorting and reset the page on every click'
   assert.equal(collect(Page(), 'th')[0].props.children.props.disabled, true);
   assert.match(renderToStaticMarkup(Page()), /Carregando/);
   loading = false;
-  assert.match(renderToStaticMarkup(Page()), /Nenhum holerite salvo/);
+  assert.match(renderToStaticMarkup(Page()), /Nenhum contracheque salvo/);
   error = 'Falha de consulta';
   assert.match(renderToStaticMarkup(Page()), /Falha de consulta/);
 });

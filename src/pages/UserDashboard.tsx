@@ -70,7 +70,7 @@ export default function UserDashboard() {
                 Olá, <span className="text-brand-sky">{displayName}</span>
               </h1>
               <p className="mt-2 max-w-2xl text-body-lg text-neutral-300">
-                Acompanhe seus holerites salvos por competência, reabra simulações na calculadora e gere exportações quando precisar.
+                Acompanhe seus contracheques salvos por competência, reabra simulações na calculadora e gere exportações quando precisar.
               </p>
             </div>
 
@@ -97,7 +97,7 @@ export default function UserDashboard() {
               <div>
                 <div className="flex items-center justify-between gap-4">
                   <p className="text-overline text-neutral-500 dark:text-neutral-400">
-                    Holerites salvos
+                    Contracheques salvos
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-blue/20 bg-secondary-50 text-brand-blue dark:border-brand-sky/30 dark:bg-secondary-950/60 dark:text-brand-sky">
                     <FileText className="h-5 w-5" aria-hidden="true" />
@@ -114,11 +114,11 @@ export default function UserDashboard() {
 
               <div className="mt-6 border-t border-neutral-200 pt-4 dark:border-neutral-800">
                 <Link
-                  to="/minha-area/holerites"
+                  to="/minha-area/contracheques"
                   className="inline-flex min-h-11 items-center gap-2 text-body font-bold text-brand-blue transition-colors hover:text-brand-blue-dark dark:text-brand-sky dark:hover:text-white"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
-                  <span>Ver meus holerites</span>
+                  <span>Ver meus contracheques</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -128,7 +128,7 @@ export default function UserDashboard() {
               <div>
                 <div className="flex items-center justify-between gap-4">
                   <p className="text-overline text-neutral-500 dark:text-neutral-400">
-                    Nova simulação de holerite
+                    Nova simulação de contracheque
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-teal/30 bg-primary-50 text-brand-teal dark:border-brand-teal/30 dark:bg-primary-950/60 dark:text-brand-teal">
                     <PlusCircle className="h-5 w-5" aria-hidden="true" />
@@ -139,7 +139,7 @@ export default function UserDashboard() {
                   Simular uma nova competência
                 </h2>
                 <p className="mt-2 text-body text-neutral-600 dark:text-neutral-300">
-                  Escolha o órgão no catálogo e gere um novo holerite detalhado para salvar no seu histórico.
+                  Escolha o órgão no catálogo e gere um novo contracheque detalhado para salvar no seu histórico.
                 </p>
               </div>
 
@@ -160,13 +160,13 @@ export default function UserDashboard() {
               <div>
                 <p className="text-overline text-neutral-500 dark:text-neutral-400">Histórico recente</p>
                 <h2 className="mt-1 text-h3 font-bold text-neutral-900 dark:text-white">
-                  Últimos holerites salvos
+                  Últimos contracheques salvos
                 </h2>
               </div>
 
               {recent.length > 0 && (
                 <Link
-                  to="/minha-area/holerites"
+                  to="/minha-area/contracheques"
                   className="inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand-blue transition-colors hover:text-brand-blue-dark dark:text-brand-sky dark:hover:text-white"
                 >
                   <span>Ver todos</span>
@@ -177,7 +177,7 @@ export default function UserDashboard() {
 
             {loadingRecent ? (
               <div className="py-10 text-center text-body text-neutral-600 dark:text-neutral-400">
-                Carregando holerites recentes...
+                Carregando contracheques recentes...
               </div>
             ) : recent.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -185,7 +185,7 @@ export default function UserDashboard() {
                   <FileText className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 text-h5 font-bold text-neutral-900 dark:text-white">
-                  Você ainda não salvou nenhum holerite
+                  Você ainda não salvou nenhum contracheque
                 </h3>
                 <p className="mt-1.5 max-w-md text-body text-neutral-600 dark:text-neutral-300">
                   Selecione um órgão, preencha os dados da sua simulação e salve o demonstrativo para acompanhar seu histórico aqui.
@@ -203,7 +203,7 @@ export default function UserDashboard() {
                 {recent.map((item) => (
                   <Link
                     key={item.id}
-                    to={`/minha-area/holerites/${item.id}`}
+                    to={`/minha-area/contracheques/${item.id}`}
                     className="group flex flex-col gap-3 py-4 transition-colors first:pt-5 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">

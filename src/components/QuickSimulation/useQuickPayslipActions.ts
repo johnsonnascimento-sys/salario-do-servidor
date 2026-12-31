@@ -64,7 +64,7 @@ export function useQuickPayslipActions({ slug, orgName, config, input, result, r
     try {
       const { calculated } = result;
       await createPayslip({
-        title: `Holerite ${input.mesRef}/${input.anoRef} - Simulação`,
+        title: `Contracheque ${input.mesRef}/${input.anoRef} - Simulação`,
         agency_slug: slug,
         agency_name: orgName || 'Órgão não identificado',
         month_ref: input.mesRef,
@@ -77,17 +77,17 @@ export function useQuickPayslipActions({ slug, orgName, config, input, result, r
         total_bruto: calculated.totalBruto,
         total_descontos: calculated.totalDescontos,
       });
-      setFeedback('Holerite salvo com sucesso na sua área.');
+      setFeedback('Contracheque salvo com sucesso na sua área.');
     } catch (error) {
-      setFeedback((error as Error).message || 'Falha ao salvar holerite. Tente novamente.');
+      setFeedback((error as Error).message || 'Falha ao salvar contracheque. Tente novamente.');
     } finally {
       setSavingPayslip(false);
     }
   };
 
   const openPayslips = () => {
-    if (user) navigate('/minha-area/holerites');
-    else setLoginTarget({ path: '/acesso?redirect=%2Fminha-area%2Fholerites', draftKept: keepForLogin() });
+    if (user) navigate('/minha-area/contracheques');
+    else setLoginTarget({ path: '/acesso?redirect=%2Fminha-area%2Fcontracheques', draftKept: keepForLogin() });
   };
 
   const clear = () => {

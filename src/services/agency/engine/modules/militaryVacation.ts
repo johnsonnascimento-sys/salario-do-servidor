@@ -95,9 +95,9 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
         ],
         pending: [
             ...(rule.pension_checked ? [] : rule.pension_exclusion_source
-                ? [`${config.label}: sem previdência, porque a LC nº 1.013/2007 só inclui o 13º (art. 9º) e exclui vantagem não incorporável (art. 7º, § 1º, item 8). Falta conferir em holerite (P-06).`]
+                ? [`${config.label}: sem previdência, porque a LC nº 1.013/2007 só inclui o 13º (art. 9º) e exclui vantagem não incorporável (art. 7º, § 1º, item 8). Falta conferir em contracheque (P-06).`]
                 : [`${config.label}: calculado sem previdência${context.medicalOn ? ' e sem CBPM' : ''}, porque o desconto não está confirmado (P-06). O líquido pode ser menor.`]),
-            ...(withMedical ? [`${config.label}: CBPM descontada pelo Decreto nº 29.439/1988, art. 8º. Falta conferir em holerite (P-06).`]
+            ...(withMedical ? [`${config.label}: CBPM descontada pelo Decreto nº 29.439/1988, art. 8º. Falta conferir em contracheque (P-06).`]
                 : medicalRule && rule.medical_default_included === false
                     ? [`${config.label}: sem CBPM, como em um demonstrativo de 10/2026. O Decreto nº 29.439/1988, art. 8º, prevê o desconto, que pode vir em outra folha (P-06). Para descontar, use Personalizar cálculo.`]
                 : medicalRule ? [`${config.label}: a CBPM foi retirada em Personalizar cálculo. O Decreto nº 29.439/1988, art. 8º, prevê o desconto. O líquido pode ser menor.`] : []),
@@ -105,7 +105,7 @@ export function calculateMilitaryVacation(input: MilitaryVacationInput, context:
                 ? [`${config.label}: a representação não incorporada ficou fora. Informe se ela continua sendo paga nas férias.`] : []),
             ...(context.classes && !composed.selected.some(item => item.key === 'aulas')
                 ? [`${config.label}: as aulas ficaram fora, porque não há regra confirmada para incluí-las.`] : []),
-            ...(context.substitution?.cents ? [`${config.label}: a substituição ficou fora. Ela só continua nas férias depois de um ano de exercício (Decreto nº 39.169/1994, art. 5º, § 1º). Se for o caso, informe o bruto do holerite.`] : []),
+            ...(context.substitution?.cents ? [`${config.label}: a substituição ficou fora. Ela só continua nas férias depois de um ano de exercício (Decreto nº 39.169/1994, art. 5º, § 1º). Se for o caso, informe o bruto do contracheque.`] : []),
             ...permanenceWarning(composed.selected, config.label),
             ...composed.pending,
             ...(manualCents !== undefined ? [manualExtraWarning(config.label)] : []),

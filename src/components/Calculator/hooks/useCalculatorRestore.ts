@@ -95,7 +95,7 @@ export function useCalculatorRestore({
       getPayslipById(editPayslipId)
         .then((payslip) => {
           if (!payslip?.calculator_state) {
-            throw new Error('Holerite não encontrado ou indisponível para edição.');
+            throw new Error('Contracheque não encontrado ou indisponível para edição.');
           }
           applyHydratedState(payslip.calculator_state, payslip.result_rows || [], {
             liquido: payslip.liquido,
@@ -105,7 +105,7 @@ export function useCalculatorRestore({
         })
         .catch((error) => {
           if (active) {
-            setRestoreError((error as Error).message || 'Falha ao carregar o holerite salvo.');
+            setRestoreError((error as Error).message || 'Falha ao carregar o contracheque salvo.');
           }
         });
     } else if (draft.status === 'ready' && draft.locationKey === locationKey) {

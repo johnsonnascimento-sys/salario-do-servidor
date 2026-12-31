@@ -21,7 +21,7 @@ async function preencher(page: Page) {
 }
 
 /** No celular, as ações ficam atrás de "Ações". */
-async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
+async function acionar(page: Page, nome: 'Salvar' | 'Contracheques' | 'Limpar') {
     const exportar = page.getByRole('button', { name: 'Ações', exact: true });
     if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
     await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: nome, exact: true }).filter({ visible: true }).first().click();
@@ -43,7 +43,7 @@ async function conferirRecuperado(page: Page) {
     await irPara(page, 'Previdência e abono');
 }
 
-test.beforeEach(() => { test.skip(Boolean(process.env.E2E_BASE_URL), 'usa sessões e holerites fictícios'); });
+test.beforeEach(() => { test.skip(Boolean(process.env.E2E_BASE_URL), 'usa sessões e contracheques fictícios'); });
 
 test('recarregar devolve o preenchimento e a etapa, sem guardar observações nem resultado', async ({ page }) => {
     await abrirCalculadora(page);
@@ -82,7 +82,7 @@ test('o aviso de beta fechado vem antes do login, e a simulação volta com a co
     await abrirCalculadora(page);
     await preencher(page);
     await acionar(page, 'Salvar');
-    const aviso = page.getByRole('dialog', { name: 'Entre para usar Meus Holerites' });
+    const aviso = page.getByRole('dialog', { name: 'Entre para usar Meus Contracheques' });
     await expect(aviso).toContainText('O cadastro está em beta fechado');
     await aviso.getByRole('button', { name: 'Continuar simulando' }).click();
     await expect(aviso).toHaveCount(0);
@@ -170,7 +170,7 @@ test('abrir o simulador por um link começa uma simulação nova; voltar no nave
     await expect(avisoDoRascunho(page)).toHaveCount(0);
 });
 
-test('holerite salvo vem antes do rascunho e não vira rascunho', async ({ page }) => {
+test('contracheque salvo vem antes do rascunho e não vira rascunho', async ({ page }) => {
     await abrirComHolerites(page, '/simulador/tst', [salvo]);
     await etapaAberta(page, 'Competência');
     await preencher(page);
@@ -256,7 +256,7 @@ test('sair em outra aba restaura competência, vencimento e líquido de dezembro
     await conferirSimulacaoNovaDez2026(page);
 });
 
-test('Limpar em holerite salvo aberto para edição restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
+test('Limpar em contracheque salvo aberto para edição restaura vencimento e líquido de dezembro de 2026', async ({ page }) => {
     await abrirComHolerites(page, `/simulador/tst?editPayslipId=${salvo.id}`, [salvo]);
     await esperarLiquido(page, salvo.liquido);
 
@@ -265,7 +265,7 @@ test('Limpar em holerite salvo aberto para edição restaura vencimento e líqui
     await conferirSimulacaoNovaDez2026(page);
 });
 
-test('holerite salvo aberto sem Limpar mantém período e tabelas próprios', async ({ page }) => {
+test('contracheque salvo aberto sem Limpar mantém período e tabelas próprios', async ({ page }) => {
     const salvoComPeriodoAnterior = {
         ...salvo,
         id: '14000000-0000-4000-8000-000000000003',

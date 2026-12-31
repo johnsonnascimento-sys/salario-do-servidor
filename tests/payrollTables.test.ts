@@ -32,7 +32,7 @@ const state: CalculatorState = {
 const pss = { label: 'PSS', validFrom: '2026-01-01', validTo: '2026-12-31' };
 const incomeTax = { label: 'Imposto de Renda', validFrom: '2026-01-01', validTo: null };
 
-test('folha federal informa as tabelas usadas, que seguem para o holerite salvo e os arquivos', async () => {
+test('folha federal informa as tabelas usadas, que seguem para o contracheque salvo e os arquivos', async () => {
     const result = await new AgencyCalculationEngine().calculateTotal(mapStateToAgencyParams(state, 'jmu', config));
     const calculated = mapCalculationResult(result, undefined);
     assert.deepEqual(calculated.tablesUsed, [pss, incomeTax]);

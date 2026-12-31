@@ -465,7 +465,7 @@ assertStateCivilCloses(semDados, 'escrevente sem dados');
 assert.equal(semDados.bruto, 6782.54);
 assert.deepEqual([semDados.alimentacao, semDados.auxilioTransporte, semDados.auxilioSaude], [null, null, null]);
 assert.ok(semDados.previdencia > 0 && semDados.assistenciaMedica > 0 && semDados.irrf > 0);
-assert.match(semDados.alert ?? '', /^Versão beta\. Ainda não conferida com holerite real.*estimativa/);
+assert.match(semDados.alert ?? '', /^Versão beta\. Ainda não conferida com contracheque real.*estimativa/);
 
 // Caso do plano (seção 10.1): Escrevente 5A, 22 dias presenciais, saúde de 29 a 33 anos.
 const completo = await spFigures({ ...escrevente, age: 30, workedDays: 22, presentialDays: 22 });

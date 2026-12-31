@@ -234,9 +234,9 @@ export const stateCivilPendencyText = ({ message, subjects }: StateCivilPendency
 
 /** Aviso do beta sem holerite real conferido: tela, PDF, Excel e comparador. Sai quando houver conferência em centavos. */
 export const STATE_CIVIL_BETA_NOTICE = {
-    title: 'Versão beta: cálculo ainda não conferido com holerite real',
-    text: 'A conta segue as normas e as tabelas oficiais, mas nunca foi comparada com um holerite. O líquido pode sair diferente do seu, principalmente se você recebe Adicional de Qualificação ou auxílio-saúde. Use só como estimativa e confira com o seu holerite.',
-    short: 'Ainda não conferida com holerite real',
+    title: 'Versão beta: cálculo ainda não conferido com contracheque real',
+    text: 'A conta segue as normas e as tabelas oficiais, mas nunca foi comparada com um contracheque. O líquido pode sair diferente do seu, principalmente se você recebe Adicional de Qualificação ou auxílio-saúde. Use só como estimativa e confira com o seu contracheque.',
+    short: 'Ainda não conferida com contracheque real',
 } as const;
 
 /** Memória com avisos e normas para os arquivos exportados. */

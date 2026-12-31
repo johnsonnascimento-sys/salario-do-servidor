@@ -147,7 +147,7 @@ const medicalLine = (extra: any, label: string) => extra.lines.find((line: any) 
     const withTax = await gam({ withheldIncomeTax: 300 });
     near(without.netSalary - withTax.netSalary, 300, 'IRRF municipal informado');
     assert.equal(withTax.breakdown.irrf, without.breakdown.irrf);
-    assert.match(warnings(without), /informe o valor do holerite municipal/);
+    assert.match(warnings(without), /informe o valor do contracheque municipal/);
     assert.match(warnings(withTax), /com o IRRF informado/);
     await assert.rejects(gam({ withheldIncomeTax: 999999 }), /IRRF retido precisa ficar/);
 }
