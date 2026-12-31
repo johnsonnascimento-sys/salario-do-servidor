@@ -94,6 +94,10 @@ export function resolveQuickSimulationMonth(config: CourtConfig, competence: str
   const period = pickPeriodFromScheduleByReference(schedule, year, month);
   const pssOptions = Object.keys(config.historico_pss ?? {});
   const tabelaPSS = pickBestKeyByReference(pssOptions, year, month);
+  const pensionTables = Object.entries(config.historico_pss ?? {}).flatMap(([key, table]) =>
+    table.validFrom ? [{ key, valid_from: table.validFrom, valid_to: table.validTo ?? null, source: key }] : []
+  );
+  const confirmedPension = resolveMonth(pensionTables, competence);
   const irOptions = Object.keys(config.historico_ir ?? {});
   const confirmedIr = irOptions.filter(key => hasConfirmedMonthlyIncomeTaxTable(config, key, competence));
   const tabelaIR = confirmedIr.length === 1
@@ -113,7 +117,8 @@ export function resolveQuickSimulationMonth(config: CourtConfig, competence: str
   if (period === null || !tabelaPSS || !tabelaIR || !hasFood) {
     return { message: `Não há tabela disponível para este mês (${missing.join(', ')}).` };
   }
-  return { date, period, tabelaPSS, tabelaIR };
+  const usesFallbackTaxTables = !confirmedPension || confirmedIr.length !== 1;
+  return { date, period, tabelaPSS, tabelaIR, usesFallbackTaxTables };
 }
 
 type QuickMonth = Extract<ReturnType<typeof resolveQuickMonth>, { date: string }>;

@@ -215,19 +215,41 @@ export default function Compare() {
 
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         {careerOrgs.length > 0 && (
-          <label className={`${LABEL} block w-full sm:max-w-xs`}>
-            Modo do comparador
-            <select className={FIELD} value={careerMode ? 'carreira' : 'cargos'} onChange={event => {
-              const next = new URLSearchParams(comparisonUrl);
-              // O carregamento das colunas pode atualizar o endereço durante a troca de modo.
-              openingCareer.current = event.target.value === 'carreira';
-              if (openingCareer.current) next.set('modo', 'carreira');
-              setSearchParams(next);
-            }}>
-              <option value="cargos">Comparar cargos</option>
-              <option value="carreira">Simular progressão ou reajuste</option>
-            </select>
-          </label>
+          <div className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <label className={`${LABEL} block w-full sm:max-w-xs`}>
+              Modo do comparador
+              <select className={FIELD} value={careerMode ? 'carreira' : 'cargos'} onChange={event => {
+                const next = new URLSearchParams(comparisonUrl);
+                // O carregamento das colunas pode atualizar o endereço durante a troca de modo.
+                openingCareer.current = event.target.value === 'carreira';
+                if (openingCareer.current) next.set('modo', 'carreira');
+                setSearchParams(next);
+              }}>
+                <option value="cargos">Comparar cargos</option>
+                <option value="carreira">Simular progressão ou reajuste</option>
+              </select>
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`rounded-xl border p-3.5 text-body-sm ${!careerMode
+                ? 'border-brand-blue/40 bg-primary-50/60 dark:border-brand-sky/40 dark:bg-neutral-800'
+                : 'border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-950/50'}`}>
+                <p className="font-bold text-brand-ink dark:text-white">Comparar cargos</p>
+                <p className="mt-1 text-neutral-600 dark:text-neutral-300">
+                  Coloca lado a lado 2 ou 3 opções de órgãos, cargos, padrões, funções e adicional de qualificação,
+                  comparando bruto, líquido e regras locais de cada tribunal (hora extra, diárias, saúde, GAACTA e mais).
+                </p>
+              </div>
+              <div className={`rounded-xl border p-3.5 text-body-sm ${careerMode
+                ? 'border-brand-blue/40 bg-primary-50/60 dark:border-brand-sky/40 dark:bg-neutral-800'
+                : 'border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-950/50'}`}>
+                <p className="font-bold text-brand-ink dark:text-white">Simular progressão ou reajuste</p>
+                <p className="mt-1 text-neutral-600 dark:text-neutral-300">
+                  Calcula a diferença no líquido mensal ao avançar para um padrão superior do mesmo cargo ou ao aplicar
+                  uma parcela de reajuste já promulgada em lei.
+                </p>
+              </div>
+            </div>
+          </div>
         )}
         {!catalogLoaded && <p role="status" className="text-body text-neutral-600 dark:text-neutral-400">Carregando órgãos…</p>}
         {catalogLoaded && orgs.length === 0 && (
