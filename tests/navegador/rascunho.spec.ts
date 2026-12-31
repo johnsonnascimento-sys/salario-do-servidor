@@ -20,9 +20,9 @@ async function preencher(page: Page) {
     await esperarLiquido(page, liquido.rpc);
 }
 
-/** No celular, as ações ficam atrás de "Exportar". */
+/** No celular, as ações ficam atrás de "Ações". */
 async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
-    const exportar = page.getByRole('button', { name: 'Exportar', exact: true });
+    const exportar = page.getByRole('button', { name: 'Ações', exact: true });
     if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
     await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: nome, exact: true }).filter({ visible: true }).first().click();
 }

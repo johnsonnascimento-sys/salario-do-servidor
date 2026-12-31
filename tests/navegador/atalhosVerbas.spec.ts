@@ -45,7 +45,7 @@ async function prepararOrgao(page: Page, slug: string) {
 }
 
 async function acionarLimpar(page: Page) {
-    const exportar = page.getByRole('button', { name: 'Exportar', exact: true });
+    const exportar = page.getByRole('button', { name: 'Ações', exact: true });
     if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
     await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: 'Limpar', exact: true }).filter({ visible: true }).first().click();
 }

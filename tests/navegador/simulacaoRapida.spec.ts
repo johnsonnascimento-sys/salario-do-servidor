@@ -357,7 +357,7 @@ test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ pa
   if (info.project.name === 'celular') {
     const barra = page.locator('[data-calculator-results-bar]').filter({ visible: true });
     await expect(barra).toContainText(valor);
-    await barra.getByRole('button', { name: 'Exportar' }).click();
+    await barra.getByRole('button', { name: 'Ações' }).click();
     for (const nome of ['Limpar', 'Holerites', 'Salvar', 'PDF', 'Excel']) {
       await expect(barra.getByRole('button', { name: nome, exact: true })).toBeVisible();
     }
@@ -1046,9 +1046,9 @@ test('ajuste 2: trocar de órgão na rápida e voltar ao original retoma verbas 
   await expect(vpniField(page)).toHaveValue('1.234,00');
 });
 
-/** No celular, as ações ficam atrás de "Exportar". */
+/** No celular, as ações ficam atrás de "Ações". */
 async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
-  const exportar = page.getByRole('button', { name: 'Exportar', exact: true });
+  const exportar = page.getByRole('button', { name: 'Ações', exact: true });
   if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
   await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: nome, exact: true }).filter({ visible: true }).first().click();
 }

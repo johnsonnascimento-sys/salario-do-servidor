@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 31/12/2026 14:44
+Atualizado em: 31/12/2026 15:12
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -144,7 +144,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 
 ### 4.6 Mobile
 
-1. No rodapé mobile (`MobileResultsBar`), o valor líquido permanece fixo e visível, com CTA `Exportar` e seta colapsável (accordion) para expandir as ações (Limpar, Holerites, PDF, Excel e Salvar), mantendo a tela compacta e sem transbordo horizontal.
+1. No rodapé mobile (`MobileResultsBar`), o valor líquido permanece fixo e visível, com CTA `Ações` e seta colapsável (accordion) para expandir as ações (Limpar, Holerites, PDF, Excel, Salvar e Comparar), mantendo a tela compacta e sem transbordo horizontal.
 2. A versão (`VersionBadge`) pode aparecer no layout interno do rodapé, mas não no texto do CTA.
 3. Nenhum botão flutua sobre outro. A lista de etapas abre pelo alto da etapa e por “Etapas”, abaixo de “Voltar” e “Avançar”. Aviso preso à tela fica acima da barra e reserva espaço no fim da página.
 4. A barra usa o texto curto do regime, com “Confirmar” ao lado.
