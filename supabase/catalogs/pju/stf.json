@@ -459,6 +459,11 @@
         "showPjuJointOrdinances": true,
         "proportionalFoodLabelTag": "PJU"
       },
+      "healthAssistance": {
+        "hasSelfManagement": true,
+        "selfManagementName": "STF-Med",
+        "hasHealthAllowance": true
+      },
       "abateTeto": {
         "allowSubstitutionEstimate": false
       }

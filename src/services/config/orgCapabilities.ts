@@ -313,6 +313,11 @@ export const resolveOrgCapabilities = (
       planName: healthPlanName,
       normBadge: healthPlanNormBadge,
     },
+    healthAssistance: caps?.healthAssistance ?? (
+      config?.healthPlan?.enabled || caps?.healthPlan?.planName
+        ? { hasSelfManagement: true, selfManagementName: healthPlanName }
+        : {}
+    ),
     housingAllowance: {
       normativeProfile: housingAllowanceNormProfile,
       normBadge: housingAllowanceNormBadge,

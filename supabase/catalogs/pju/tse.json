@@ -470,6 +470,11 @@
         "showPjuJointOrdinances": true,
         "proportionalFoodLabelTag": "PJU"
       },
+      "healthAssistance": {
+        "hasSelfManagement": false,
+        "hasHealthAllowance": true,
+        "note": "Alguns TREs também oferecem plano/autogestão local"
+      },
       "abateTeto": {
         "allowSubstitutionEstimate": false
       }

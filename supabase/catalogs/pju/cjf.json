@@ -78,6 +78,11 @@
         "showPjuJointOrdinances": true,
         "proportionalFoodLabelTag": "PJU"
       },
+      "healthAssistance": {
+        "hasSelfManagement": false,
+        "hasHealthAllowance": true,
+        "note": "Alguns TRFs também oferecem autogestão local"
+      },
       "personalAdvantages": {
         "atsHelpVariant": "jmu-cjf"
       },

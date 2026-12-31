@@ -21,23 +21,48 @@ const generalSlugOf = (item: PublicOrgCatalogItem, items: PublicOrgCatalogItem[]
   return items.some((other) => other.org_slug === slug && isAvailable(other)) ? slug : undefined;
 };
 
-/** Órgãos da comparação: quando o grupo tem regra geral, só ela aparece, porque as normas locais não são comparadas. */
-export function listComparableOrgs(items: PublicOrgCatalogItem[]): ComparableOrg[] {
-  return items.filter(isAvailable).flatMap((item) => {
+/**
+ * Órgãos da comparação.
+ * Por padrão lista cada órgão individualmente e deixa a regra geral após os tribunais concretos do mesmo poder.
+ * Com `collapseGeneralRule: true` (usado no modo de progressão/reajuste), mostra apenas a regra geral do grupo.
+ */
+export function listComparableOrgs(
+  items: PublicOrgCatalogItem[],
+  options?: { collapseGeneralRule?: boolean }
+): ComparableOrg[] {
+  const available = items.filter(isAvailable);
+  const entries = available.flatMap((item, index) => {
     const general = generalSlugOf(item, items);
-    if (general && general !== item.org_slug) return [];
+    if (options?.collapseGeneralRule && general && general !== item.org_slug) return [];
     return [{
-      slug: item.org_slug,
-      name: spellOut(item.org_name.replace(/\s*\([^)]*\)$/, '')),
-      shortName: item.short_name || item.org_slug.toUpperCase(),
-      beta: item.status === 'beta',
-      generalRule: general === item.org_slug,
+      index,
+      powerName: item.power_name,
+      org: {
+        slug: item.org_slug,
+        name: spellOut(item.org_name.replace(/\s*\([^)]*\)$/, '')),
+        shortName: item.short_name || item.org_slug.toUpperCase(),
+        beta: item.status === 'beta',
+        generalRule: general === item.org_slug,
+      },
     }];
   });
+
+  if (options?.collapseGeneralRule) {
+    return entries.map((entry) => entry.org);
+  }
+
+  return entries
+    .sort((a, b) => {
+      if (a.powerName === b.powerName && a.org.generalRule !== b.org.generalRule) {
+        return a.org.generalRule ? 1 : -1;
+      }
+      return a.index - b.index;
+    })
+    .map((entry) => entry.org);
 }
 
-/** Órgão do endereço da página; os que têm regra geral no grupo abrem nela. */
+/** Órgão do endereço da página; preserva o slug individual sempre que ativo ou em beta. */
 export function resolveComparableSlug(slug: string, items: PublicOrgCatalogItem[]): string | undefined {
   const item = items.find((other) => other.org_slug === slug && isAvailable(other));
-  return item && (generalSlugOf(item, items) ?? item.org_slug);
+  return item?.org_slug;
 }

@@ -517,6 +517,12 @@
         "showPjuJointOrdinances": true,
         "proportionalFoodLabelTag": "PJU"
       },
+      "healthAssistance": {
+        "hasSelfManagement": true,
+        "selfManagementName": "TST-Saúde",
+        "hasHealthAllowance": true,
+        "note": "TST-Saúde no TST; nos TRTs, auxílio-saúde e/ou autogestão local"
+      },
       "abateTeto": {
         "allowSubstitutionEstimate": false
       }
