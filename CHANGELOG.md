@@ -1,3 +1,11 @@
+## Progressão e reajustes cadastrados no comparador — 30/12/2026
+
+- Em `/comparar`, o novo modo **Simular progressão ou reajuste** mostra o líquido antes, depois e a diferença mensal para cargos efetivos do PJU e do MPU.
+- Na progressão, a pessoa escolhe um padrão superior do mesmo cargo. No reajuste, o motor usa a tabela anterior e a da parcela escolhida; o mês de referência define o Imposto de Renda, a previdência e os benefícios dos dois cálculos.
+- Entram apenas reajustes promulgados já cadastrados. Sem tabela para o mês ou com cálculo pendente, a tela mostra o motivo e omite os valores.
+- A estimativa inclui auxílio-alimentação, sem função, adicional de qualificação, Funpresp ou lançamentos pessoais.
+- **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Efeito da última mudança no líquido — 30/12/2026
 
 - No simulador avançado do PJU e do MPU, o efeito da última mudança no líquido exibido passa a aparecer perto do valor líquido, usando apenas valores em memória (sem gravar em `sessionStorage`, banco, holerite salvo, PDF, Excel, endereço ou medição de acesso):
