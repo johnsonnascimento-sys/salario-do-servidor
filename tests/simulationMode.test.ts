@@ -7,7 +7,7 @@ import { deepMergeMultiple } from '../src/services/config/mergeConfig';
 import {
   buildQuickSimulationState,
   isResolvedQuickMonth,
-  resolveQuickMonth,
+  resolveQuickSimulationMonth,
   resolveQuickSimulationSelection,
 } from '../src/services/compare/quickComparison';
 import {
@@ -54,7 +54,7 @@ function quickState(
   wanted: Parameters<typeof resolveQuickSimulationSelection>[1],
   premises: { regimePrev: 'antigo' | 'rpc'; regimePrevConfirmacao?: CalculatorState['regimePrevConfirmacao']; dependentes: number },
 ) {
-  const month = resolveQuickMonth(config, competence);
+  const month = resolveQuickSimulationMonth(config, competence);
   assert.equal(isResolvedQuickMonth(month), true, `competência ${competence} deveria ter tabelas`);
   if (!isResolvedQuickMonth(month)) throw new Error('unreachable');
   const resolved = resolveQuickSimulationSelection(config, wanted, month);
@@ -258,4 +258,17 @@ test('vindo de vínculo efetivo, preserva gratificação exclusiva do MPU e regi
   assert.equal(updated.incidirPSSGrat, true);
   assert.equal(updated.regimePrev, 'antigo');
   assert.equal(updated.dependentes, 3);
+});
+
+test('resolveQuickSimulationMonth aceita competências futuras (2027 e 2028) dentro dos limites da avançada', () => {
+  for (const competence of ['2027-12', '2028-07']) {
+    const month = resolveQuickSimulationMonth(tstConfig, competence);
+    assert.equal(isResolvedQuickMonth(month), true, `competência ${competence} deveria resolver como na avançada`);
+    if (isResolvedQuickMonth(month)) {
+      assert.ok(month.tabelaPSS, `tabelaPSS esperada em ${competence}`);
+      assert.ok(month.tabelaIR, `tabelaIR esperada em ${competence}`);
+    }
+  }
+  const outOfRange = resolveQuickSimulationMonth(tstConfig, '2024-12');
+  assert.equal(isResolvedQuickMonth(outOfRange), false);
 });

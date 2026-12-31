@@ -7,9 +7,15 @@ import { CalculatorCardHeading } from './CalculatorCardHeading';
 import { CompetenceCeiling } from './CompetenceCeiling';
 import { HelpContentLinks } from './HelpContentLinks';
 import {
+    clampReferencePoint,
     compareReferencePoints,
-    parseReferencePointFromDate, parseReferencePointFromKey,
-    pickPeriodFromScheduleByReference, pickMaxReferencePoint, pickMinReferencePoint, toReferenceMonthIndex
+    getAllowedReferenceMonths,
+    getAllowedReferenceYears,
+    getCompetenceBounds,
+    parseReferencePointFromDate,
+    pickPeriodFromScheduleByReference,
+    pickMinReferencePoint,
+    toReferenceMonthIndex
 } from './referenceDateUtils';
 
 interface GlobalSettingsProps {
@@ -33,24 +39,6 @@ const isOfficialLink = (source?: string): source is string => Boolean(source && 
 const formatScheduleDate = (date: string) => date.split('-').reverse().join('/');
 const isAdjustmentLawEntry = (entry: AdjustmentScheduleEntry, adjustmentLawUrl: string) =>
     entry.status_source === adjustmentLawUrl;
-
-const clampReference = (
-    target: { year: number; month: number },
-    minRef: { year: number; month: number } | null,
-    maxRef: { year: number; month: number } | null
-) => {
-    let current = target;
-
-    if (minRef && compareReferencePoints(current, minRef) < 0) {
-        current = { ...minRef };
-    }
-
-    if (maxRef && compareReferencePoints(current, maxRef) > 0) {
-        current = { ...maxRef };
-    }
-
-    return current;
-};
 
 export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
     state,
@@ -77,63 +65,15 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
         [courtConfig.menus?.preschool_allowance]
     );
 
-    const pssKeys = useMemo(() => Object.keys(courtConfig.historico_pss || {}), [courtConfig.historico_pss]);
-    const irKeys = useMemo(() => Object.keys(courtConfig.historico_ir || {}), [courtConfig.historico_ir]);
-
-    const referenceBounds = useMemo(() => {
-        const pssPoints = pssKeys
-            .map(parseReferencePointFromKey)
-            .filter((v): v is { year: number; month: number } => !!v);
-        const irPoints = irKeys
-            .map(parseReferencePointFromKey)
-            .filter((v): v is { year: number; month: number } => !!v);
-        const foodPoints = foodAllowanceOptions
-            .map(option => parseReferencePointFromKey(option.label))
-            .filter((v): v is { year: number; month: number } => !!v);
-        const preschoolPoints = preschoolAllowanceOptions
-            .map(option => parseReferencePointFromKey(option.label))
-            .filter((v): v is { year: number; month: number } => !!v);
-        const schedulePoints = schedules
-            .map(schedule => parseReferencePointFromDate(schedule.date || ''))
-            .filter((v): v is { year: number; month: number } => !!v);
-
-        const minSets = [pssPoints, irPoints, foodPoints, preschoolPoints, schedulePoints].filter(set => set.length > 0);
-        const maxSetsPreferred = [pssPoints, foodPoints, preschoolPoints, schedulePoints].filter(set => set.length > 0);
-        const maxSets = maxSetsPreferred.length ? maxSetsPreferred : minSets;
-
-        if (!minSets.length || !maxSets.length) {
-            return {
-                min: null as { year: number; month: number } | null,
-                max: null as { year: number; month: number } | null
-            };
-        }
-
-        const minCandidates = minSets
-            .map(set => pickMinReferencePoint(set))
-            .filter((v): v is { year: number; month: number } => !!v);
-        const maxCandidates = maxSets
-            .map(set => pickMaxReferencePoint(set))
-            .filter((v): v is { year: number; month: number } => !!v);
-
-        const strictMin = pickMaxReferencePoint(minCandidates);
-        const strictMax = pickMaxReferencePoint(maxCandidates);
-        const salaryReferenceMin = pickMinReferencePoint(schedulePoints);
-
-        if (!strictMin || !strictMax) {
-            return {
-                min: null as { year: number; month: number } | null,
-                max: null as { year: number; month: number } | null
-            };
-        }
-
-        const minPoint = salaryReferenceMin || strictMin;
-        const maxPoint = strictMax;
-
-        return {
-            min: compareReferencePoints(minPoint, maxPoint) <= 0 ? minPoint : maxPoint,
-            max: maxPoint
-        };
-    }, [pssKeys, irKeys, foodAllowanceOptions, preschoolAllowanceOptions, schedules]);
+    const referenceBounds = useMemo(() => getCompetenceBounds({
+        historico_pss: courtConfig.historico_pss,
+        historico_ir: courtConfig.historico_ir,
+        menus: {
+            food_allowance: foodAllowanceOptions,
+            preschool_allowance: preschoolAllowanceOptions,
+        },
+        adjustment_schedule: schedules,
+    }), [courtConfig.historico_pss, courtConfig.historico_ir, foodAllowanceOptions, preschoolAllowanceOptions, schedules]);
 
     const monthOptions = useMemo(() => Array.from({ length: 12 }, (_, idx) => getMonthLabel(idx)), []);
     const lastReferenceKeyRef = useRef('');
@@ -153,41 +93,21 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
         restoredReferenceRef.current === `${state.anoRef}:${state.mesRef}`;
     const clampedReference = preserveSavedReference
         ? { year: rawReferenceYear, month: rawReferenceMonth }
-        : clampReference(
+        : clampReferencePoint(
             { year: rawReferenceYear, month: rawReferenceMonth },
-            referenceBounds.min,
-            referenceBounds.max
+            referenceBounds
         );
 
-    const allowedYears = useMemo(() => {
-        if (!referenceBounds.min || !referenceBounds.max) {
-            return [clampedReference.year];
-        }
+    const allowedYears = useMemo(
+        () => getAllowedReferenceYears(referenceBounds, clampedReference.year),
+        [referenceBounds, clampedReference.year]
+    );
 
-        const years: number[] = [];
-        for (let year = referenceBounds.min.year; year <= referenceBounds.max.year; year += 1) {
-            years.push(year);
-        }
-        if (!years.includes(clampedReference.year)) {
-            years.push(clampedReference.year);
-            years.sort((a, b) => a - b);
-        }
-        return years;
-    }, [referenceBounds.min, referenceBounds.max, clampedReference.year]);
-
-    const allowedMonths = useMemo(() => {
-        const minMonth = referenceBounds.min && clampedReference.year === referenceBounds.min.year
-            ? referenceBounds.min.month
-            : 1;
-        const maxMonth = referenceBounds.max && clampedReference.year === referenceBounds.max.year
-            ? referenceBounds.max.month
-            : 12;
-
-        return monthOptions
-            .map((label, index) => ({ label, month: index + 1 }))
-            .filter((item) => (item.month >= minMonth && item.month <= maxMonth) ||
-                (preserveSavedReference && item.month === clampedReference.month));
-    }, [referenceBounds.min, referenceBounds.max, clampedReference.year, clampedReference.month, monthOptions, preserveSavedReference]);
+    const allowedMonths = useMemo(
+        () => getAllowedReferenceMonths(referenceBounds, clampedReference.year, preserveSavedReference ? clampedReference.month : undefined)
+            .map(month => ({ label: monthOptions[month - 1], month })),
+        [referenceBounds, clampedReference.year, clampedReference.month, monthOptions, preserveSavedReference]
+    );
 
     useEffect(() => {
         if (clampedReference.year !== state.anoRef) {

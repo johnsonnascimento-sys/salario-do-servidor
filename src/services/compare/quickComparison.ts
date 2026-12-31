@@ -7,7 +7,10 @@ import {
 } from '../../utils/gratificationSelection';
 import { mapCalculationResult } from '../../utils/mapCalculationResult';
 import { getPayrollPresentation } from '../../utils/payrollPresentation';
-import { parseReferencePointFromKey, pickBestMenuOptionByReference, pickPeriodFromScheduleByReference } from '../../utils/referenceDateUtils';
+import {
+  compareReferencePoints, getCompetenceBounds, parseReferencePointFromKey,
+  pickBestKeyByReference, pickBestMenuOptionByReference, pickPeriodFromScheduleByReference,
+} from '../../utils/referenceDateUtils';
 import { mapStateToAgencyParams } from '../agency/adapters/stateToParams';
 import { AgencyCalculationEngine } from '../agency/engine/AgencyCalculationEngine';
 import { configService } from '../config/ConfigService';
@@ -71,6 +74,46 @@ export function resolveQuickMonth(config: CourtConfig, competence: string) {
     return { message: `Não há tabela disponível para este mês (${missing.join(', ')}).` };
   }
   return { date, period, tabelaPSS: pension.key, tabelaIR: incomeTax[0] };
+}
+
+/** Resolução da competência na simulação rápida, alinhada com a calculadora avançada. */
+export function resolveQuickSimulationMonth(config: CourtConfig, competence: string) {
+  if (!validCompetence(competence)) return { message: 'Informe um mês e um ano válidos.' };
+  const [year, month] = competence.split('-').map(Number);
+  const bounds = getCompetenceBounds(config);
+  if (
+    (bounds.min && compareReferencePoints({ year, month }, bounds.min) < 0) ||
+    (bounds.max && compareReferencePoints({ year, month }, bounds.max) > 0)
+  ) {
+    return { message: 'Não há tabela disponível para este mês.' };
+  }
+  const date = `${competence}-01`;
+  const schedule = (config.adjustment_schedule ?? []).filter(entry =>
+    entry.date && entry.date <= date && !entry.vetoed && entry.status !== 'vetoed' && entry.status !== 'projected'
+  );
+  const period = pickPeriodFromScheduleByReference(schedule, year, month);
+  const pssOptions = Object.keys(config.historico_pss ?? {});
+  const tabelaPSS = pickBestKeyByReference(pssOptions, year, month);
+  const irOptions = Object.keys(config.historico_ir ?? {});
+  const confirmedIr = irOptions.filter(key => hasConfirmedMonthlyIncomeTaxTable(config, key, competence));
+  const tabelaIR = confirmedIr.length === 1
+    ? confirmedIr[0]
+    : pickBestKeyByReference(irOptions, year, month);
+  const foodMenu = config.menus?.food_allowance ?? [];
+  const food = pickBestMenuOptionByReference(foodMenu, year, month);
+  const foodStart = food && parseReferencePointFromKey(food.label);
+  const hasFood = Boolean(food && Number.isFinite(food.value) && food.value >= 0 && foodStart &&
+    (foodStart.year < year || (foodStart.year === year && foodStart.month <= month)));
+  const missing = [
+    period === null && 'salário',
+    !tabelaPSS && 'previdência',
+    !tabelaIR && 'Imposto de Renda',
+    !hasFood && 'auxílio-alimentação',
+  ].filter(Boolean);
+  if (period === null || !tabelaPSS || !tabelaIR || !hasFood) {
+    return { message: `Não há tabela disponível para este mês (${missing.join(', ')}).` };
+  }
+  return { date, period, tabelaPSS, tabelaIR };
 }
 
 type QuickMonth = Extract<ReturnType<typeof resolveQuickMonth>, { date: string }>;

@@ -5,7 +5,7 @@ import { pensionRegimeGroup } from '../../utils/pensionRegimeStatus';
 import { toReferenceMonthIndex } from '../../utils/referenceDateUtils';
 import { isVrAqPeriod } from '../config/orgCapabilities';
 import {
-  buildQuickSimulationState, isResolvedQuickMonth, QUICK_ACTIVITY_GRATIFICATIONS, resolveQuickMonth, resolveQuickSimulationSelection,
+  buildQuickSimulationState, isResolvedQuickMonth, QUICK_ACTIVITY_GRATIFICATIONS, resolveQuickSimulationMonth, resolveQuickSimulationSelection,
 } from './quickComparison';
 
 export interface AdvancedSimulationVisit {
@@ -66,7 +66,7 @@ export function buildAdvancedModeNavigation(config: CourtConfig | undefined, inp
   }
 
   const quick = visit.quick ?? (config ? quickInputsFromAdvanced(visit.state, config) : undefined);
-  const month = config && quick && resolveQuickMonth(config, `${quick.reference.year}-${quick.reference.month}`);
+  const month = config && quick && resolveQuickSimulationMonth(config, `${quick.reference.year}-${quick.reference.month}`);
   const original = config && quick && isResolvedQuickMonth(month) ? buildQuickSimulationState(config, {
     ...resolveQuickSimulationSelection(config, quick.wanted, month).selection,
     ...(!quick.wanted.cargo && { cargo: '', padrao: '' }),

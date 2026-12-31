@@ -19,8 +19,11 @@ import { CAREER_PARAM, suggestedCareerGratification } from '../services/config/c
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../types';
 import { describePensionRegime, pensionRegimeGroup } from '../utils/pensionRegimeStatus';
 import {
+  clampReferencePoint, getAllowedReferenceMonths, getAllowedReferenceYears, getCompetenceBounds,
+} from '../utils/referenceDateUtils';
+import {
   buildQuickSimulationState, calculateQuickSimulation, listQuickSimulationOrgs, loadQuickSimulationConfig,
-  resolveQuickMonth, resolveQuickSimulationSelection, type QuickSimulationOrg,
+  resolveQuickSimulationMonth, resolveQuickSimulationSelection, type QuickSimulationOrg,
   type QuickSimulationResult as Result,
 } from '../services/compare/quickComparison';
 import { buildAdvancedModeNavigation } from '../services/compare/simulationMode';
@@ -78,10 +81,40 @@ export default function QuickSimulation() {
     return () => { active = false; };
   }, [slug]);
 
-  const competence = `${reference.year}-${reference.month}`;
   const config = loaded?.slug === slug ? loaded.config : undefined;
+  const competenceBounds = useMemo(() => getCompetenceBounds(config), [config]);
+  const rawYear = Number(reference.year);
+  const rawMonth = Number(reference.month);
+  const clampedRef = useMemo(() => {
+    if (config && Number.isFinite(rawYear) && Number.isFinite(rawMonth) && rawMonth >= 1 && rawMonth <= 12) {
+      return clampReferencePoint({ year: rawYear, month: rawMonth }, competenceBounds);
+    }
+    return { year: rawYear, month: rawMonth };
+  }, [config, rawYear, rawMonth, competenceBounds]);
+  const effectiveYear = Number.isFinite(clampedRef.year) ? String(clampedRef.year) : reference.year;
+  const effectiveMonth = Number.isFinite(clampedRef.month) ? String(clampedRef.month).padStart(2, '0') : reference.month;
+  const allowedYears = useMemo(
+    () => (Number.isFinite(clampedRef.year) ? getAllowedReferenceYears(competenceBounds, clampedRef.year) : []),
+    [competenceBounds, clampedRef.year],
+  );
+  const allowedMonths = useMemo(
+    () => (Number.isFinite(clampedRef.year) ? getAllowedReferenceMonths(competenceBounds, clampedRef.year) : undefined),
+    [competenceBounds, clampedRef.year],
+  );
+  const competence = `${effectiveYear}-${effectiveMonth}`;
   const validDependents = dependents !== '' && Number.isSafeInteger(Number(dependents)) && Number(dependents) >= 0;
-  const month = useMemo(() => config && resolveQuickMonth(config, competence), [config, competence]);
+  const month = useMemo(() => config && resolveQuickSimulationMonth(config, competence), [config, competence]);
+  const handleYearChange = (nextYear: string) => {
+    session.handleYear(nextYear);
+    const parsedYear = Number(nextYear);
+    if (!config || !Number.isFinite(parsedYear)) return;
+    const clamped = clampReferencePoint(
+      { year: parsedYear, month: Number.isFinite(clampedRef.month) ? clampedRef.month : 12 },
+      competenceBounds,
+    );
+    const nextMonth = String(clamped.month).padStart(2, '0');
+    if (nextMonth !== reference.month) session.handleMonth(nextMonth);
+  };
   const fields = useMemo(() =>
     config && month?.date ? resolveQuickSimulationSelection(config, wanted, month) : undefined,
   [config, month, wanted]);
@@ -162,8 +195,8 @@ export default function QuickSimulation() {
 
   const shownState: CalculatorState = result?.calculated ?? {
     ...INITIAL_STATE,
-    anoRef: Number(reference.year) || INITIAL_STATE.anoRef,
-    mesRef: monthName(reference.month),
+    anoRef: Number(effectiveYear) || INITIAL_STATE.anoRef,
+    mesRef: monthName(effectiveMonth),
   };
   const focusRegime = () => {
     const question = document.querySelector<HTMLInputElement>('[data-quick-scroll] input[type="radio"]');
@@ -240,12 +273,13 @@ export default function QuickSimulation() {
                 onDismiss={quickActions.dismissFeedback} />
             </div>
             <QuickSimulationFields
-              orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
+              orgs={waitingAccount ? [] : orgs ?? []} slug={slug} month={effectiveMonth} year={effectiveYear}
+              allowedMonths={allowedMonths} allowedYears={allowedYears} dependents={dependents} dependentsInvalid={!validDependents}
               hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
               regimeNets={regimeNotice?.nets ?? null}
               activityGratification={fields?.activityGratification} suggestion={suggestion} orgRef={orgRef}
               onOrg={session.handleOrg}
-              onMonth={session.handleMonth} onYear={session.handleYear}
+              onMonth={session.handleMonth} onYear={handleYearChange}
               onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
               onDependents={session.handleDependents} onRegime={session.handleRegime}
             />

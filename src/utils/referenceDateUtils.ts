@@ -192,3 +192,101 @@ export const pickMaxReferencePoint = (points: ReferencePoint[]) => {
     if (!points.length) return null;
     return points.reduce((max, current) => compareReferencePoints(current, max) > 0 ? current : max);
 };
+
+export interface CompetenceBounds {
+    min: ReferencePoint | null;
+    max: ReferencePoint | null;
+}
+
+interface CompetenceBoundsConfig {
+    historico_pss?: Record<string, unknown>;
+    historico_ir?: Record<string, unknown>;
+    menus?: {
+        food_allowance?: Array<{ label: string }>;
+        preschool_allowance?: Array<{ label: string }>;
+    };
+    adjustment_schedule?: Array<{ date?: string }>;
+}
+
+/** Mesmos limites de competência (mês/ano) usados na etapa Competência da calculadora avançada. */
+export const getCompetenceBounds = (config?: CompetenceBoundsConfig): CompetenceBounds => {
+    if (!config) return { min: null, max: null };
+    const pssPoints = Object.keys(config.historico_pss || {})
+        .map(parseReferencePointFromKey)
+        .filter((v): v is ReferencePoint => !!v);
+    const irPoints = Object.keys(config.historico_ir || {})
+        .map(parseReferencePointFromKey)
+        .filter((v): v is ReferencePoint => !!v);
+    const foodPoints = (config.menus?.food_allowance || [])
+        .map(option => parseReferencePointFromKey(option.label))
+        .filter((v): v is ReferencePoint => !!v);
+    const preschoolPoints = (config.menus?.preschool_allowance || [])
+        .map(option => parseReferencePointFromKey(option.label))
+        .filter((v): v is ReferencePoint => !!v);
+    const schedulePoints = (config.adjustment_schedule || [])
+        .map(schedule => parseReferencePointFromDate(schedule.date || ''))
+        .filter((v): v is ReferencePoint => !!v);
+
+    const minSets = [pssPoints, irPoints, foodPoints, preschoolPoints, schedulePoints].filter(set => set.length > 0);
+    const maxSetsPreferred = [pssPoints, foodPoints, preschoolPoints, schedulePoints].filter(set => set.length > 0);
+    const maxSets = maxSetsPreferred.length ? maxSetsPreferred : minSets;
+
+    if (!minSets.length || !maxSets.length) return { min: null, max: null };
+
+    const minCandidates = minSets
+        .map(set => pickMinReferencePoint(set))
+        .filter((v): v is ReferencePoint => !!v);
+    const maxCandidates = maxSets
+        .map(set => pickMaxReferencePoint(set))
+        .filter((v): v is ReferencePoint => !!v);
+
+    const strictMin = pickMaxReferencePoint(minCandidates);
+    const strictMax = pickMaxReferencePoint(maxCandidates);
+    const salaryReferenceMin = pickMinReferencePoint(schedulePoints);
+
+    if (!strictMin || !strictMax) return { min: null, max: null };
+
+    const minPoint = salaryReferenceMin || strictMin;
+    const maxPoint = strictMax;
+
+    return {
+        min: compareReferencePoints(minPoint, maxPoint) <= 0 ? minPoint : maxPoint,
+        max: maxPoint,
+    };
+};
+
+export const clampReferencePoint = (target: ReferencePoint, bounds: CompetenceBounds): ReferencePoint => {
+    let current = target;
+    if (bounds.min && compareReferencePoints(current, bounds.min) < 0) {
+        current = { ...bounds.min };
+    }
+    if (bounds.max && compareReferencePoints(current, bounds.max) > 0) {
+        current = { ...bounds.max };
+    }
+    return current;
+};
+
+export const getAllowedReferenceYears = (bounds: CompetenceBounds, fallbackYear: number): number[] => {
+    if (!bounds.min || !bounds.max) return [fallbackYear];
+    const years: number[] = [];
+    for (let year = bounds.min.year; year <= bounds.max.year; year += 1) {
+        years.push(year);
+    }
+    if (!years.includes(fallbackYear)) {
+        years.push(fallbackYear);
+        years.sort((a, b) => a - b);
+    }
+    return years;
+};
+
+export const getAllowedReferenceMonths = (bounds: CompetenceBounds, year: number, preserveMonth?: number): number[] => {
+    const minMonth = bounds.min && year === bounds.min.year ? bounds.min.month : 1;
+    const maxMonth = bounds.max && year === bounds.max.year ? bounds.max.month : 12;
+    const months: number[] = [];
+    for (let month = 1; month <= 12; month += 1) {
+        if ((month >= minMonth && month <= maxMonth) || month === preserveMonth) {
+            months.push(month);
+        }
+    }
+    return months;
+};
