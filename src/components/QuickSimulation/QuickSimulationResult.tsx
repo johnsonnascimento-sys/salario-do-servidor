@@ -92,8 +92,8 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
     : [];
   return (
     <aside className={`${quickPanel} space-y-5`} aria-labelledby="quick-result">
-      <h2 id="quick-result" className="text-h4 font-extrabold tracking-tight text-brand-ink dark:text-white">Seu salário no mês</h2>
-      <div className="hidden rounded-xl bg-brand-ink px-4 py-3 lg:sticky lg:top-20 lg:z-10 lg:block">
+      <h2 id="quick-result" tabIndex={-1} className="scroll-mt-4 text-h4 font-extrabold tracking-tight text-brand-ink dark:text-white">Seu salário no mês</h2>
+      <div className="rounded-xl bg-brand-ink px-4 py-3">
         <QuickNet {...net} />
       </div>
       {result && <>
@@ -103,10 +103,16 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
           <div><dt className="text-body-xs text-neutral-700 dark:text-neutral-300">Descontos</dt>
             <dd data-quick-descontos className="text-body font-bold tabular-nums">{formatCurrency(result.payrollDebits)}</dd></div>
         </dl>
-        <Link to={advancedTo} state={advancedState} onClick={onOpenAdvanced}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
-          Adicionar mais itens <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </Link>
+        <section className="rounded-xl border-2 border-brand-blue/30 p-3.5 dark:border-brand-sky/30">
+          <h3 className="text-body font-bold text-brand-ink dark:text-white">Precisa incluir mais itens?</h3>
+          <p className="mt-1 text-body-sm text-neutral-700 dark:text-neutral-300">
+            A Simulação Avançada é a calculadora completa, em etapas: hora extra, substituição, adicional noturno, férias, 13º, diárias e descontos pessoais. O que você preencheu aqui vai junto.
+          </p>
+          <Link to={advancedTo} state={advancedState} onClick={onOpenAdvanced}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-3 py-2 text-center text-body-sm font-bold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:focus-visible:outline-brand-sky">
+            Abrir simulação avançada <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+        </section>
         {([{ type: 'C', title: 'O que você recebe' }, { type: 'D', title: 'O que é descontado' }] as const).map(({ type, title }) => (
           <section key={type} className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
             <h3 className="text-body font-bold text-brand-ink dark:text-white">{title}</h3>
@@ -131,15 +137,15 @@ export function QuickSimulationResult({ config, competence, advancedTo, advanced
         </section>
       </>}
       <section className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
-        <h3 className="text-body font-bold text-brand-ink dark:text-white">O que fica fora da simulação rápida</h3>
+        <h3 className="text-body font-bold text-brand-ink dark:text-white">O que só a Simulação Avançada inclui</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-neutral-700 dark:text-neutral-300">
           <li>Previdência complementar (Funpresp)</li>
           <li>Vantagens pessoais e descontos pessoais, como consignado e plano de saúde</li>
-          <li>Outros auxílios, horas extras, férias e décimo terceiro</li>
+          <li>Outros auxílios, horas extras, substituição, adicional noturno, férias e décimo terceiro</li>
         </ul>
         {shortcuts.length > 0 && (
           <div className="mt-3">
-            <p className="text-body-xs font-semibold text-neutral-600 dark:text-neutral-400">Abrir direto no avançado:</p>
+            <p className="text-body-xs font-semibold text-neutral-600 dark:text-neutral-400">Abrir direto na avançada:</p>
             <div className="mt-1.5 flex flex-wrap gap-2" aria-label="Atalhos diretos para o simulador avançado">
               {shortcuts.map(item => (
                 <Link

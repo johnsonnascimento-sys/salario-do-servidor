@@ -68,19 +68,19 @@ test('todas as fichas do PJU e do MPU são encontradas e levam a um simulador', 
   }
   const pathsFor = (query: string) => searchWorkplaces(workplaces, query).map((match) => [match.workplace.id, match.path]);
   for (const query of ['TRT 2', 'trt2', 'TRT-2', 'trt 24']) {
-    assert.deepEqual(pathsFor(query), [['justica-do-trabalho', '/simulador/tst']], query);
+    assert.deepEqual(pathsFor(query), [['justica-do-trabalho', '/simulacao-rapida?orgao=tst']], query);
   }
   for (const query of ['TRE-SP', 'tre sp', 'Tribunal Regional Eleitoral do Acre']) {
-    assert.deepEqual(pathsFor(query), [['justica-eleitoral', '/simulador/tse']], query);
+    assert.deepEqual(pathsFor(query), [['justica-eleitoral', '/simulacao-rapida?orgao=tse']], query);
   }
-  for (const query of ['TRF-6', 'trf 3']) assert.deepEqual(pathsFor(query), [['justica-federal', '/simulador/cjf']], query);
-  assert.deepEqual(pathsFor('STM'), [['justica-militar', '/simulador/jmu']]);
-  assert.deepEqual(pathsFor('MPF'), [['mpu', '/simulador/mpu']]);
-  assert.deepEqual(pathsFor('TJDFT'), [['tjdft', '/simulador/tjdft']]);
-  assert.deepEqual(pathsFor('STJ'), [['stj', '/simulador/stj']]);
-  assert.deepEqual(pathsFor('STF'), [['stf', '/simulador/stf']]);
-  assert.deepEqual(pathsFor('CNJ'), [['demais-tribunais', '/simulador/pju-geral']]);
-  assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulador/cjf?cargo=Analista%20Judici%C3%A1rio']]);
+  for (const query of ['TRF-6', 'trf 3']) assert.deepEqual(pathsFor(query), [['justica-federal', '/simulacao-rapida?orgao=cjf']], query);
+  assert.deepEqual(pathsFor('STM'), [['justica-militar', '/simulacao-rapida?orgao=jmu']]);
+  assert.deepEqual(pathsFor('MPF'), [['mpu', '/simulacao-rapida?orgao=mpu']]);
+  assert.deepEqual(pathsFor('TJDFT'), [['tjdft', '/simulacao-rapida?orgao=tjdft']]);
+  assert.deepEqual(pathsFor('STJ'), [['stj', '/simulacao-rapida?orgao=stj']]);
+  assert.deepEqual(pathsFor('STF'), [['stf', '/simulacao-rapida?orgao=stf']]);
+  assert.deepEqual(pathsFor('CNJ'), [['demais-tribunais', '/simulacao-rapida?orgao=pju-geral']]);
+  assert.deepEqual(pathsFor('analista trf-6'), [['justica-federal', '/simulacao-rapida?orgao=cjf&cargo=Analista%20Judici%C3%A1rio']]);
   assert.equal(pathsFor('analista').length, 9, 'cargo comum pede a escolha do órgão');
   assert.equal(pathsFor('regra geral').length, 1);
   for (const query of ['TJSP', 'Escrevente', 'Soldado', 'INSS', 'PF', 'PM', 'Senado', 'TCU', 'Receita Federal', 'PMESP']) {
@@ -139,17 +139,17 @@ test('as circunscrições militares são encontradas pelo número, pelo nome e p
   const found = (query: string) => searchWorkplaces(workplaces, query).map(({ workplace, region, path }) => [workplace.id, region, path]);
   const second = '2ª Circunscrição Judiciária Militar (CJM): São Paulo';
   for (const query of ['2ª CJM', '2a cjm', '2º CJM', '2 cjm', 'CJM 2', '2ª Circunscrição Judiciária Militar', '1ª Auditoria da 2ª CJM', '2ª CJM São Paulo']) {
-    assert.deepEqual(found(query), [['justica-militar', second, '/simulador/jmu']], query);
+    assert.deepEqual(found(query), [['justica-militar', second, '/simulacao-rapida?orgao=jmu']], query);
   }
   for (const query of ['CJM', 'Circunscrição Judiciária Militar', 'Auditoria Militar']) {
-    assert.deepEqual(found(query), [['justica-militar', undefined, '/simulador/jmu']], query);
+    assert.deepEqual(found(query), [['justica-militar', undefined, '/simulacao-rapida?orgao=jmu']], query);
   }
   for (let number = 1; number <= 12; number += 1) {
     assert.match(String(found(`${number}ª CJM`)[0]?.[1]), new RegExp(`^${number}ª Circunscrição`), `${number}ª CJM`);
   }
   assert.equal(found('12ª CJM')[0][1], '12ª Circunscrição Judiciária Militar (CJM): Amazonas, Acre, Roraima e Rondônia');
   assert.deepEqual(found('13ª CJM'), []);
-  assert.deepEqual(found('Auditoria Militar em Juiz de Fora'), [['justica-militar', '4ª Circunscrição Judiciária Militar (CJM)', '/simulador/jmu']]);
+  assert.deepEqual(found('Auditoria Militar em Juiz de Fora'), [['justica-militar', '4ª Circunscrição Judiciária Militar (CJM)', '/simulacao-rapida?orgao=jmu']]);
 });
 
 test('o lugar combina com o órgão e com o cargo, sem confundir outras palavras', async () => {
@@ -175,7 +175,7 @@ test('a lista mostra a situação de cada ramo e o atalho para simular', async (
   let tree!: ReactTestRenderer;
   await act(async () => { tree = create(<OrgBranchList workplaces={workplaces} />); });
   const hrefs = tree.root.findAllByType('a').map((link) => String(link.props.href));
-  assert.deepEqual(hrefs.filter((href) => href.startsWith('/')), EXPECTED.map(([, , target]) => `/simulador/${target}`));
+  assert.deepEqual(hrefs.filter((href) => href.startsWith('/')), EXPECTED.map(([, , target]) => `/simulacao-rapida?orgao=${target}`));
   assert.equal(hrefs.filter((href) => href.startsWith('mailto:')).length, 1);
   assert.match(text(tree), /Em beta/);
   assert.match(workplaceLevelText({ level: 'general', rules: 'Normas do TSE' }).note, /Normas do TSE em preparação/);
@@ -201,7 +201,7 @@ test('a busca abre o simulador pelo botão, pelo teclado e avisa quando o órgã
 
   await type('TRT 2');
   await submit();
-  assert.deepEqual(visited, ['/simulador/tst']);
+  assert.deepEqual(visited, ['/simulacao-rapida?orgao=tst']);
 
   await type('analista');
   assert.equal(input().props['aria-expanded'], true);
@@ -211,7 +211,7 @@ test('a busca abre o simulador pelo botão, pelo teclado e avisa quando o órgã
   const active = input().props['aria-activedescendant'];
   assert.equal(tree.root.findByProps({ id: active }).props['aria-selected'], true);
   await submit();
-  assert.match(visited[1], /^\/simulador\/mpu\?cargo=/);
+  assert.match(visited[1], /^\/simulacao-rapida\?orgao=mpu&cargo=/);
 
   await press('Escape');
   assert.equal(input().props['aria-expanded'], false);

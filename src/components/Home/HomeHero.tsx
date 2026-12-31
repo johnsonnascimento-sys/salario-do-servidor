@@ -29,14 +29,16 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ workplaces, onShowAll }) => 
         </p>
 
         <OrgFinder workplaces={workplaces} onShowAll={onShowAll} />
+        <p className="mt-2 max-w-xl text-body text-neutral-300">
+          “Simular” abre a <strong className="text-white">Simulação Rápida</strong>. Para hora extra, substituição ou adicional noturno, passe para a{' '}
+          <a href="#modos-de-simulacao" onClick={event => { event.preventDefault(); document.getElementById('modos-de-simulacao')?.scrollIntoView({ behavior: 'smooth' }); }}
+            className="font-semibold text-brand-sky underline underline-offset-4">Simulação Avançada</a>.
+        </p>
 
         <div className="mt-3 flex flex-wrap gap-x-7">
           <button type="button" onClick={onShowAll} className={LINK_CLASS}>
             Ver todos os órgãos
           </button>
-          <Link to="/simulacao-rapida" className={LINK_CLASS}>
-            Simulação rápida
-          </Link>
           <Link to="/comparar" className={LINK_CLASS}>
             Comparar cargos
           </Link>

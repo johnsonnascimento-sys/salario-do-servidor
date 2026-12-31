@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { FALLBACK_PUBLIC_ORG_CATALOG, listRawPublicOrgCatalog } from '../services/config/orgCatalogService';
 import { buildWorkplaces } from '../services/config/workplaceDirectory';
+import { HomeSimulationModes } from '../components/Home/HomeSimulationModes';
 import { HomeHero } from '../components/Home/HomeHero';
 import { OrgBranchList } from '../components/Home/OrgBranchList';
 import { HomeOverview } from '../components/Home/HomeOverview';
@@ -53,6 +54,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white font-sans text-neutral-900 selection:bg-brand-blue/20 dark:bg-neutral-900 dark:text-white">
       <HomeHero workplaces={workplaces} onShowAll={() => scrollToSection('simulators-section')} />
+
+      <HomeSimulationModes />
 
       <OrgBranchList workplaces={workplaces} />
 

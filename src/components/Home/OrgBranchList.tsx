@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { WORKPLACE_BRANCHES, workplaceLevelText, type Workplace, type WorkplaceLevel } from '../../services/config/workplaceDirectory';
+import { WORKPLACE_BRANCHES, quickSimulationPath, workplaceLevelText, type Workplace, type WorkplaceLevel } from '../../services/config/workplaceDirectory';
 import { buildOrgPriorityMailto } from '../orgContact';
 
 const LEVEL_DOT: Record<WorkplaceLevel, string> = {
@@ -38,7 +38,7 @@ const WorkplaceRow: React.FC<{ workplace: Workplace }> = ({ workplace }) => {
       {workplace.target && (
         <div className="md:col-span-3 md:text-right">
           <Link
-            to={`/simulador/${workplace.target}`}
+            to={quickSimulationPath(workplace.target)}
             aria-label={`Escolher: ${workplace.name}`}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 px-4 py-2 text-body font-bold text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-blue/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-neutral-700 dark:text-brand-sky dark:hover:border-brand-sky dark:hover:bg-brand-sky/10"
           >
@@ -62,6 +62,9 @@ export const OrgBranchList: React.FC<{ workplaces: Workplace[] }> = ({ workplace
       </h2>
       <p className="mt-2.5 max-w-3xl text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
         No PJU, a tabela salarial é a mesma para todos. Algumas verbas, como hora extra, diárias e plano de saúde, seguem regras de cada ramo. Escolha o seu para o cálculo usar as regras certas. O MPU tem carreira própria.
+      </p>
+      <p className="mt-2 max-w-3xl text-body text-neutral-600 dark:text-neutral-300">
+        “Escolher” abre a <strong>Simulação Rápida</strong>. Lá você pode passar para a <strong>Simulação Avançada</strong> quando quiser.
       </p>
 
       {WORKPLACE_BRANCHES.map((branch) => (

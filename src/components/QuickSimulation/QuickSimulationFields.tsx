@@ -54,6 +54,8 @@ interface Props {
   selection?: QuickSelection;
   activityGratification?: QuickActivityGratificationOptions;
   regime: PensionRegimeSource;
+  /** Gratificação do cargo buscado na página inicial, ainda não marcada. */
+  suggestion?: string;
   orgRef: Ref<HTMLSelectElement>;
   onOrg: (slug: string) => void;
   onMonth: (month: string) => void;
@@ -64,7 +66,7 @@ interface Props {
 }
 
 export function QuickSimulationFields({
-  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, regime, orgRef,
+  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, suggestion, regime, orgRef,
   onOrg, onMonth, onYear, onDependents, onSelection, onRegime,
 }: Props) {
   const id = useId();
@@ -109,7 +111,9 @@ export function QuickSimulationFields({
                 gratEspecificaTipo: activityOptions.find(option => option.value === value)?.value ?? '0',
                 incidirPSSGrat: undefined,
               })} />
-            <p className={HELP}>Selecione se a gratificação consta no seu contracheque.</p>
+            {suggestion
+              ? <p role="status" className={HELP}>Recebe {suggestion}? Selecione se ela consta no seu contracheque.</p>
+              : <p className={HELP}>Selecione se a gratificação consta no seu contracheque.</p>}
             {selection.gratEspecificaTipo !== '0' && (
               <>
                 <GratificationEligibilityNotices type={selection.gratEspecificaTipo} funcao={selection.funcao}

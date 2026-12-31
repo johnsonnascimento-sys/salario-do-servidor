@@ -121,6 +121,8 @@ export const OrgFinder: React.FC<OrgFinderProps> = ({ workplaces, onShowAll }) =
         </div>
         <button
           type="submit"
+          // No celular a lista empurra o botão: sem isto, ela fecha antes de o toque chegar nele.
+          onMouseDown={(event) => event.preventDefault()}
           className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-blue px-7 text-body-lg font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
         >
           Simular
