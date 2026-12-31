@@ -268,7 +268,9 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
   await expect(orgField(page)).toHaveValue('tst');
 
   const balao = page.getByRole('note', { name: 'Duas formas de abrir a calculadora' });
+  await expect(balao).toContainText('Simulação Rápida (você está aqui)');
   await expect(balao).toContainText('Simulação Avançada');
+  await expect(balao).toContainText('e muito mais');
   // A seta acompanha o seletor mesmo depois que o nome do órgão entra no cabeçalho.
   // Quando o centro do seletor passa da borda do balão, ela para a 24 px da borda.
   await expect.poll(async () => {
@@ -291,6 +293,29 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
     for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
     for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
   }
+  await page.keyboard.press('Escape');
+
+  await balao.getByRole('link', { name: 'Ir para a Avançada' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(balao).toBeVisible();
+  await expect(balao).toContainText('Simulação Avançada (você está aqui)');
+  await expect(balao).toContainText('e muito mais');
+  await expect(balao.getByRole('link', { name: 'Ir para a Rápida' })).toBeVisible();
+  await balao.getByRole('button', { name: 'Entendi' }).click();
+  await expect(balao).toHaveCount(0);
+  await page.getByRole('button', { name: /Qual a diferença/ }).click();
+  await expect(balao).toBeVisible();
+});
+
+test('o balão de modos aparece visível ao abrir a calculadora avançada diretamente', async ({ page }) => {
+  if (useFixture) await mockDatabase(page, 'tst');
+  await page.clock.setFixedTime(dataFixa);
+  await page.goto('/simulador/tst', { waitUntil: 'domcontentloaded' });
+  const balao = page.getByRole('note', { name: 'Duas formas de abrir a calculadora' });
+  await expect(balao).toBeVisible();
+  await expect(balao).toContainText('Simulação Avançada (você está aqui)');
+  await expect(balao).toContainText('e muito mais');
+  await expect(balao.getByRole('link', { name: 'Ir para a Rápida' })).toBeVisible();
 });
 
 test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado da avançada', async ({ page }, info) => {

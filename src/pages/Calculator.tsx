@@ -50,6 +50,7 @@ import { hydrateCalculatorState } from '../utils/calculatorState';
 import { applyCalculatorFormPatch } from '../utils/calculatorFormPatch';
 import { useCalculatorPageNavigation } from '../components/Calculator/hooks/useCalculatorPageNavigation';
 import { isQuickSimulationOrg } from '../services/compare/quickComparison';
+import { SimulationModesCallout } from '../components/QuickSimulation/SimulationModesCallout';
 import { quickInputsFromAdvanced } from '../services/compare/simulationMode';
 import { describePensionRegime } from '../utils/pensionRegimeStatus';
 import { trackSimulatorMilestone } from '../utils/analyticsPrivacy';
@@ -397,6 +398,14 @@ export default function Calculator() {
                         onCloseMobile={mobileSteps.close} badges={stepBadges}
                     />
                     <div data-calculator-content className="calculator-content">
+                        {hasSimulationModes && simulationMode && (
+                            <SimulationModesCallout
+                                current="advanced"
+                                to={simulationMode.to}
+                                state={simulationMode.state}
+                                onSwitchMode={simulationMode.onClick}
+                            />
+                        )}
                         <CalculatorStepHeader
                             title={currentSection.label} description={stepDescription} headingRef={stepHeadingRef}
                             groupLabel={currentGroup.label} optional={currentSection.optional} stepIndex={step} totalSteps={CALCULATOR_SECTIONS.length}
