@@ -9,6 +9,7 @@ import {
 import { buildComparisonUrl, parseComparisonUrl } from '../src/services/compare/comparisonUrl';
 import { functionLabel, spellOut } from '../src/services/compare/comparisonLabels';
 import { listComparableOrgs, resolveComparableSlug } from '../src/services/compare/comparisonOrgs';
+import { calculateComparisonReference } from '../src/services/compare/comparisonReference';
 import { FALLBACK_PUBLIC_ORG_CATALOG } from '../src/services/config/orgCatalogService';
 import { militaryEffectiveConfig } from './fixtures/militaryConfig';
 import { stateCivilCourtConfig } from './fixtures/stateCivilConfig';
@@ -224,19 +225,115 @@ for (const { value: cargo, label } of pmDefault.options.cargos) {
 [...Object.values(caboFigures.labels), ...Object.values(analista.labels), spellOut('GAJ'), spellOut('GAMPU'), spellOut('Técnico do MPU'),
   ...['fc1', 'cj4', 'cc7', 'cne'].map(functionLabel)].forEach((label) => assertSpelledOut(label ?? ''));
 
-// O PJU aparece só pela regra geral; links com tribunal do grupo abrem nela.
+// Todos os tribunais ativos/beta aparecem individualmente antes da regra geral; com collapseGeneralRule só ela aparece.
 const comparable = listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG);
 comparable.forEach((org) => assertSpelledOut(org.name));
 assert.ok(comparable.some((org) => org.slug === 'pju-geral' && org.generalRule));
 assert.ok(comparable.some((org) => org.name === 'Ministério Público da União' && !org.generalRule));
-assert.ok(!comparable.some((org) => ['jmu', 'cjf'].includes(org.slug)));
-assert.equal(resolveComparableSlug('jmu', FALLBACK_PUBLIC_ORG_CATALOG), 'pju-geral');
+assert.ok(comparable.some((org) => org.slug === 'jmu' && !org.generalRule));
+assert.ok(comparable.some((org) => org.slug === 'cjf' && !org.generalRule));
+const jmuIdx = comparable.findIndex((org) => org.slug === 'jmu');
+const cjfIdx = comparable.findIndex((org) => org.slug === 'cjf');
+const generalIdx = comparable.findIndex((org) => org.slug === 'pju-geral');
+assert.ok(jmuIdx >= 0 && cjfIdx >= 0 && generalIdx > jmuIdx && generalIdx > cjfIdx, 'órgãos concretos devem vir antes de pju-geral');
+assert.equal(resolveComparableSlug('jmu', FALLBACK_PUBLIC_ORG_CATALOG), 'jmu');
 assert.equal(resolveComparableSlug('mpu', FALLBACK_PUBLIC_ORG_CATALOG), 'mpu');
-assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), 'pju-geral');
+assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), 'stf');
 assert.equal(resolveComparableSlug('cnj', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
+// Modo collapseGeneralRule continua agrupando na regra geral (usado em ?modo=carreira).
+const collapsed = listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG, { collapseGeneralRule: true });
+assert.ok(collapsed.some((org) => org.slug === 'pju-geral' && org.generalRule));
+assert.ok(!collapsed.some((org) => ['jmu', 'cjf'].includes(org.slug)));
 // Sem a regra geral disponível, os órgãos do grupo continuam na lista.
-assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral')).some((org) => org.slug === 'jmu'));
+assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral'), { collapseGeneralRule: true }).some((org) => org.slug === 'jmu'));
+
+// Valores e regras de referência: não alteram bruto, descontos nem líquido.
+const baseRefConfig = {
+  ...config,
+  payrollRules: { ...config.payrollRules!, overtimeMonthHours: 175, overtimeMultipliers: { he50: 1.5, he100: 2 } },
+  dailies: {
+    enabled: true,
+    rates: { analista: 927.32, tecnico: 927.32 },
+    embarkationAdditional: { completo: 102, metade: 0 },
+    embarkationLabel: 'Adicional de deslocamento',
+    externalGloss: { hospedagem: 0.5, alimentacao: 0, transporte: 0 },
+    ldoCap: { enabled: true, perDiemLimit: 1153.37 },
+  },
+  gaactaRules: {
+    enabled: true,
+    versions: [{
+      validFrom: '2026-01',
+      validTo: null,
+      percentage: 0.15,
+      percentages: { cj1: 0.15, cj2: 0.17, cj3: 0.2, cj4: 0.225 },
+      reference: 'Ato de teste',
+    }],
+  },
+  capabilities: {
+    ...config.capabilities,
+    overtime: { defaultDivisor: 175, defaultWeeklyHours: 35 },
+    specialCompensation: { gaactaAvailable: true },
+    healthAssistance: { hasSelfManagement: true, selfManagementName: 'Pró-Ser', hasHealthAllowance: true },
+  },
+};
+const config200 = {
+  ...baseRefConfig,
+  payrollRules: { ...baseRefConfig.payrollRules, overtimeMonthHours: 200 },
+  capabilities: {
+    ...baseRefConfig.capabilities,
+    overtime: { defaultDivisor: 200, defaultWeeklyHours: 40 },
+    specialCompensation: { gaactaAvailable: false },
+    healthAssistance: { hasSelfManagement: true, selfManagementName: 'PLAS/JMU', hasHealthAllowance: false },
+  },
+};
+const fig175 = await calculateComparison('exemplo', baseRefConfig, selection, premises, today);
+const fig200 = await calculateComparison('exemplo', config200, selection, premises, today);
+assert.equal(fig175?.bruto, fig200?.bruto);
+assert.equal(fig175?.descontos, fig200?.descontos);
+assert.equal(fig175?.liquido, fig200?.liquido);
+
+const ref175 = await calculateComparisonReference('exemplo', baseRefConfig, { ...selection, funcao: 'cj3' }, premises, { today });
+const ref200 = await calculateComparisonReference('exemplo', config200, { ...selection, funcao: 'cj3' }, premises, { today });
+assert.ok(ref175 && ref200);
+assert.ok((ref175.overtime50.amount ?? 0) > (ref200.overtime50.amount ?? 0), 'divisor 175 deve gerar HE 50% maior que 200');
+assert.ok((ref175.overtime100.amount ?? 0) > (ref200.overtime100.amount ?? 0), 'divisor 175 deve gerar HE 100% maior que 200');
+assert.equal(ref175.overtime50.note, 'Divisor 175 (35h/sem)');
+assert.equal(ref200.overtime50.note, 'Divisor 200 (40h/sem)');
+assert.equal(ref175.dailyRate.amount, 927.32);
+assert.match(ref175.dailyRate.note ?? '', /1\.153,37/);
+assert.equal(ref175.embarkationAdditional.amount, 102);
+assert.equal(ref175.embarkationAdditional.note, 'Adicional de deslocamento');
+assert.equal(ref175.healthAssistance.label, 'Autogestão (Pró-Ser) e auxílio-saúde');
+assert.equal(ref200.healthAssistance.label, 'Autogestão (PLAS/JMU)');
+assert.equal(ref175.gaacta.label, 'Prevista para CJ (15% a 22,5%)');
+assert.equal(ref175.gaacta.note, 'Para CJ-3: 20%');
+assert.equal(ref200.gaacta.label, 'Não prevista');
+
+const allowanceOnly = {
+  ...config200,
+  dailies: undefined,
+  capabilities: {
+    ...config200.capabilities,
+    healthAssistance: { hasSelfManagement: false, hasHealthAllowance: true, note: 'Alguns TRFs também oferecem autogestão local' },
+  },
+};
+const refAllowance = await calculateComparisonReference('exemplo', allowanceOnly, selection, premises, { generalRule: false, today });
+assert.equal(refAllowance?.healthAssistance.label, 'Auxílio-saúde');
+assert.equal(refAllowance?.healthAssistance.note, 'Alguns TRFs também oferecem autogestão local');
+assert.equal(refAllowance?.dailyRate.amount, null);
+assert.equal(refAllowance?.embarkationAdditional.amount, null);
+
+const generalConfig = { ...config200, dailies: undefined, capabilities: {} };
+const refGeneral = await calculateComparisonReference('pju-geral', generalConfig, selection, premises, { generalRule: true, today });
+assert.equal(refGeneral?.dailyRate.note, 'Varia por tribunal');
+assert.equal(refGeneral?.healthAssistance.label, null);
+assert.equal(refGeneral?.healthAssistance.note, 'Varia por tribunal');
+assert.equal(refGeneral?.gaacta.label, null);
+assert.equal(refGeneral?.gaacta.note, 'Varia por tribunal');
+
+// Folhas estaduais retornam null no bloco de referência.
+assert.equal(await calculateComparisonReference('pmesp', pm, cabo, premises, { today: pmToday }), null);
 
 // Folha civil estadual: o TJSP aparece se estiver em beta; em preparação ou arquivado, não.
 const archivedCard = JSON.parse(readFileSync('supabase/catalogs/estadual/tjsp.json', 'utf8')) as PublicOrgCatalogItem;

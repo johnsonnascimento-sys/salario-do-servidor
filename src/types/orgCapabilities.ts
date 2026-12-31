@@ -170,6 +170,13 @@ export interface BirthAllowanceCapabilitiesConfig {
   normBadge?: string;
 }
 
+export interface HealthAssistanceCapabilitiesConfig {
+  hasSelfManagement?: boolean;
+  selfManagementName?: string;
+  hasHealthAllowance?: boolean;
+  note?: string;
+}
+
 export interface HealthPlanCapabilitiesConfig {
   normativeProfile?: 'mpu' | 'stm' | 'generic';
   planName?: string;
@@ -207,6 +214,7 @@ export interface OrgCapabilities {
   gecc?: GeccCapabilitiesConfig;
   birthAllowance?: BirthAllowanceCapabilitiesConfig;
   healthPlan?: HealthPlanCapabilitiesConfig;
+  healthAssistance?: HealthAssistanceCapabilitiesConfig;
   housingAllowance?: HousingAllowanceCapabilitiesConfig;
   benefits?: BenefitsCapabilitiesConfig;
   personalAdvantages?: PersonalAdvantagesCapabilitiesConfig;
@@ -296,6 +304,7 @@ export interface ResolvedOrgCapabilities {
     planName: string;
     normBadge: string;
   };
+  healthAssistance: HealthAssistanceCapabilitiesConfig;
   housingAllowance: {
     normativeProfile: 'mpu' | 'generic';
     normBadge: string;

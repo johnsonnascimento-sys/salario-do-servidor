@@ -64,6 +64,7 @@ export const ALLOWED_ORG_CAPABILITY_SECTIONS = [
   'gecc',
   'birthAllowance',
   'healthPlan',
+  'healthAssistance',
   'housingAllowance',
   'benefits',
   'personalAdvantages',
@@ -343,6 +344,11 @@ export function validateOrgCapabilities(capabilities, label = 'configuration.org
         `${label}.healthPlan`,
         errors
       );
+    }
+  }
+  if (capabilities.healthAssistance !== undefined) {
+    if (!isPlainObject(capabilities.healthAssistance)) {
+      errors.push(`${label}.healthAssistance deve ser um objeto JSON`);
     }
   }
   if (capabilities.housingAllowance !== undefined) {

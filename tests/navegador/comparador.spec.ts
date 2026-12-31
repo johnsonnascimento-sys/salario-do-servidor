@@ -36,7 +36,7 @@ test('a barra leva ao quadro da diferença mensal e some quando ele aparece', as
 test('os nomes das opções continuam à vista no fim da tabela', async ({ page }, info) => {
   await openComparison(page);
   await page.getByRole('rowheader', { name: 'Líquido estimado' }).evaluate(row => row.scrollIntoView({ block: 'center' }));
-  const header = page.getByRole('columnheader', { name: /Opção 2/ });
+  const header = page.getByRole('table', { name: /Comparação de remuneração/ }).getByRole('columnheader', { name: /Opção 2/ });
   await expect(header).toBeInViewport();
   await expect(header).toContainText(info.project.name.startsWith('celular') ? 'C13' : 'Classe C, padrão 13');
   const site = await page.locator('header').boundingBox();

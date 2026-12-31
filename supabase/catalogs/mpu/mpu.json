@@ -145,6 +145,11 @@
         "planName": "Plan-Assiste (MPU)",
         "normBadge": "Boletim de Serviço MPU (08/04/2026) · NCs nº 47 e nº 49/2026"
       },
+      "healthAssistance": {
+        "hasSelfManagement": true,
+        "selfManagementName": "Plan-Assiste",
+        "hasHealthAllowance": false
+      },
       "housingAllowance": {
         "normativeProfile": "mpu",
         "normBadge": "Portaria PGR/MPU nº 7/2025 (Anexo I) · Portaria PGR/MPU nº 653/2013 · Lei nº 8.112/1990"

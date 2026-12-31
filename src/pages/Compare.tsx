@@ -6,6 +6,7 @@ import { CompareColumnPicker } from '../components/Compare/CompareColumnPicker';
 import { ComparePremises } from '../components/Compare/ComparePremises';
 import { CompareHighlight, CompareResultBar, useSiteHeaderHeight } from '../components/Compare/CompareHighlight';
 import { CompareResultTable, type CompareResultColumn } from '../components/Compare/CompareResultTable';
+import { CompareReferenceTable, type CompareReferenceColumn } from '../components/Compare/CompareReferenceTable';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
 import pagesSeo from '../content/page-seo.json';
 import { configService } from '../services/config/ConfigService';
@@ -24,6 +25,7 @@ import {
 } from '../services/compare/careerComparison';
 import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
 import { listComparableOrgs, resolveComparableSlug, type ComparableOrg } from '../services/compare/comparisonOrgs';
+import { calculateComparisonReference, type ComparisonReferenceValues } from '../services/compare/comparisonReference';
 import { shortColumnLines } from '../services/compare/comparisonLabels';
 import { isQuickSimulationOrg } from '../services/compare/quickComparison';
 import { FIELD, LABEL } from '../components/Compare/compareFields';
@@ -40,6 +42,7 @@ interface Column {
 
 interface Computed {
   figures: ComparisonFigures | null;
+  reference: ComparisonReferenceValues | null;
   message?: string;
 }
 
@@ -68,7 +71,7 @@ export default function Compare() {
       if (!active) return;
       const available = listComparableOrgs(items);
       setOrgs(available);
-      setCareerOrgs(listComparableOrgs(items.filter(item => isQuickSimulationOrg(item.branch, item.status))));
+      setCareerOrgs(listComparableOrgs(items.filter(item => isQuickSimulationOrg(item.branch, item.status)), { collapseGeneralRule: true }));
       setCatalogLoaded(true);
       const first = available[0]?.slug;
       if (!first) return;
@@ -110,16 +113,21 @@ export default function Compare() {
       const config = configs[orgSlug];
       if (!config) continue;
       const { selection } = resolveComparisonSelection(config, wanted);
-      calculateComparison(orgSlug, config, selection, premises)
-        .then((figures): Computed => ({
+      const generalRule = Boolean(orgs.find((org) => org.slug === orgSlug)?.generalRule);
+      Promise.all([
+        calculateComparison(orgSlug, config, selection, premises),
+        calculateComparisonReference(orgSlug, config, selection, premises, { generalRule }).catch(() => null),
+      ])
+        .then(([figures, reference]): Computed => ({
           figures,
+          reference,
           message: figures ? undefined : 'Este caso exige dados adicionais: use o simulador.',
         }))
-        .catch((): Computed => ({ figures: null, message: 'Não foi possível calcular esta opção.' }))
+        .catch((): Computed => ({ figures: null, reference: null, message: 'Não foi possível calcular esta opção.' }))
         .then((computed) => { if (active) setResults((prev) => ({ ...prev, [id]: computed })); });
     }
     return () => { active = false; };
-  }, [columns, configs, premises, careerMode]);
+  }, [columns, configs, premises, careerMode, orgs]);
 
   // O endereço guarda a comparação: serve para voltar do simulador e para compartilhar.
   const comparisonUrl = columns.length === 0 ? '' : buildComparisonUrl(
@@ -167,6 +175,16 @@ export default function Compare() {
       message: columnMessage(column.id, config),
     };
   });
+
+  const referenceColumns: CompareReferenceColumn[] = resultColumns.map((column, index) => ({
+    id: column.id,
+    title: column.title,
+    orgName: column.orgName,
+    subtitle: column.subtitle,
+    shortLines: column.shortLines,
+    generalRule: orgs.find((item) => item.slug === resolved[index].column.orgSlug)?.generalRule,
+    reference: results[column.id]?.reference ?? null,
+  }));
 
   const updateColumn = (id: number, patch: (column: Column) => Column) =>
     setColumns((prev) => prev.map((column) => (column.id === id ? patch(column) : column)));
@@ -257,6 +275,8 @@ export default function Compare() {
 
             <CompareResultTable columns={resultColumns} top={headerHeight} />
 
+            <CompareReferenceTable columns={referenceColumns} top={headerHeight} />
+
             <div className="space-y-2 text-body-sm text-neutral-600 dark:text-neutral-400">
               <p>
                 Estimativa mensal da competência atual, com as regras vigentes de cada órgão.
@@ -264,8 +284,8 @@ export default function Compare() {
               </p>
               {columns.some((column) => orgs.find((org) => org.slug === column.orgSlug)?.generalRule) && (
                 <p>
-                  <strong>Regra geral:</strong> a carreira é a mesma em todos os tribunais do Judiciário da União. As normas próprias de cada tribunal
-                  não entram na comparação; para elas, use o simulador.
+                  <strong>Regra geral:</strong> a carreira básica é a mesma em todos os tribunais do Judiciário da União. Esta opção
+                  não inclui normas locais próprias; para comparar diárias, divisor de hora extra, assistência à saúde e GAACTA, selecione um tribunal específico.
                 </p>
               )}
               {hasFederal && (
