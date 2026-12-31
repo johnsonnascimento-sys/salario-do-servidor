@@ -90,7 +90,7 @@ test('o outro regime tira a Funpresp patrocinada, como na troca de regime da tel
     sponsored.tree.unmount();
 });
 
-test('os dois líquidos são do holerite, sem as diárias', async () => {
+test('os dois líquidos são do contracheque, sem as diárias', async () => {
     const calculator = await renderCalculator(profileState('analista', 'C13', { regimePrevConfirmacao: 'nao_sei', diariasQtd: 2 }));
     assert.equal(calculator.results.calculationStatus, 'ready', calculator.results.calculationError ?? '');
     assert.ok(calculator.results.dailiesResultRows.length > 0);
@@ -108,7 +108,7 @@ test('responder não refaz o cálculo nem entra nos parâmetros do motor', () =>
     }
 });
 
-test('holerite salvo abre com o mesmo regime e não confirmado; a confirmação salva depois é mantida', async () => {
+test('contracheque salvo abre com o mesmo regime e não confirmado; a confirmação salva depois é mantida', async () => {
     for (const regimePrev of ['antigo', 'novo_antigo', 'migrado', 'rpc'] as const) {
         const legacy = { ...profileState('tecnico', 'C13', { regimePrev }) };
         delete legacy.regimePrevConfirmacao;

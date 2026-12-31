@@ -82,8 +82,8 @@ export function calculateMilitarySubstitution(
     const totalCents = sumClosedCents(amounts.map(item => item.cents));
     const pensionCents = sumClosedCents(amounts.map(item => item.inPension ? item.cents : 0));
     if (totalCents > 0) {
-        pending.push(`${label}: o decreto manda pagar por dia, sem dizer o divisor. A simulação usa ${rule.day_divisor}. Falta conferir em holerite.`);
-        pending.push(`${label}: ${pensionCents === totalCents ? 'com' : 'sem'} previdência${pensionCents === totalCents ? ', pela opção informada' : ', porque a verba não é incorporável (LC nº 1.013/2007, art. 7º, § 1º)'}. Falta conferir em holerite.`);
+        pending.push(`${label}: o decreto manda pagar por dia, sem dizer o divisor. A simulação usa ${rule.day_divisor}. Falta conferir em contracheque.`);
+        pending.push(`${label}: ${pensionCents === totalCents ? 'com' : 'sem'} previdência${pensionCents === totalCents ? ', pela opção informada' : ', porque a verba não é incorporável (LC nº 1.013/2007, art. 7º, § 1º)'}. Falta conferir em contracheque.`);
     }
     return {
         label,

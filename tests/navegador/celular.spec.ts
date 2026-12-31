@@ -50,10 +50,10 @@ for (const { nome, ...tela } of TELAS) {
         await semRolagemLateral(page);
     });
 
-    test(`Meus Holerites, tela ${nome}: cartões com todos os botões à vista`, async ({ page }) => {
-        test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um holerite fictício');
+    test(`Meus Contracheques, tela ${nome}: cartões com todos os botões à vista`, async ({ page }) => {
+        test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um contracheque fictício');
         await page.setViewportSize(tela);
-        await abrirComHolerites(page, '/minha-area/holerites', [salvo, { ...salvo, id: '14000000-0000-4000-8000-0000000000aa', title: 'Segundo holerite' }]);
+        await abrirComHolerites(page, '/minha-area/contracheques', [salvo, { ...salvo, id: '14000000-0000-4000-8000-0000000000aa', title: 'Segundo contracheque' }]);
         const cartao = page.getByRole('listitem').filter({ hasText: salvo.title }).filter({ visible: true });
         await expect(cartao).toContainText('Com teto do INSS (não confirmado)');
         await expect(page.getByRole('table')).toBeHidden();

@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 31/12/2026 15:48
+Atualizado em: 31/12/2026 19:02
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -120,7 +120,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 7. Ao vir de um vínculo não efetivo (`exclusive_cj` ou `external`, no PJU ou no MPU), a simulação rápida avisa em linguagem simples que calcula como servidor efetivo. Se a pessoa escolher um cargo na rápida, o avançado passa a vínculo efetivo com todos os campos representados pela rápida e preserva lançamentos exclusivos; se não escolher, o vínculo e os dados do avançado permanecem como estavam.
 8. Ao chegar ao avançado pela rápida, o rascunho do avançado é gravado assim que a restauração termina e a configuração do órgão carrega, para que recarregar mantenha as verbas e a etapa. Abrir em branco, pelo comparador ou por exemplo de guia continua sem criar rascunho sozinho.
 9. O menu tem um só link para os simuladores (“Simuladores”). “Simular” e “Escolher” na página inicial abrem `/simulacao-rapida?orgao=<slug>` (com `cargo` quando a busca reconhece o cargo). A página inicial e as duas formas da calculadora (rápida e avançada) explicam a diferença entre os dois modos com o mesmo texto (`simulationModesText.ts`).
-10. O resultado da simulação rápida aparece uma vez só, sem quadro próprio: ela usa o mesmo quadro lateral, rodapé e barra do celular do simulador avançado (`LivePayslipSidebar`, `ActionFooter`, `MobileResultsBar`), com Salvar, PDF, Excel, Holerites e Limpar. “Limpar” apaga os dois rascunhos. O visitante que entra para salvar volta no simulador avançado do órgão com o preenchimento.
+10. O resultado da simulação rápida aparece uma vez só, sem quadro próprio: ela usa o mesmo quadro lateral, rodapé e barra do celular do simulador avançado (`LivePayslipSidebar`, `ActionFooter`, `MobileResultsBar`), com Salvar, PDF, Excel, Contracheques e Limpar. “Limpar” apaga os dois rascunhos. O visitante que entra para salvar volta no simulador avançado do órgão com o preenchimento.
 
 ### 4.2 Descontos e entradas
 
@@ -148,8 +148,8 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 2. A versão (`VersionBadge`) pode aparecer no layout interno do rodapé, mas não no texto do CTA.
 3. Nenhum botão flutua sobre outro. A lista de etapas abre pelo alto da etapa e por “Etapas”, abaixo de “Voltar” e “Avançar”. Aviso preso à tela fica acima da barra e reserva espaço no fim da página.
 4. A barra usa o texto curto do regime, com “Confirmar” ao lado.
-5. Meus Holerites usa cartões abaixo de 1.024 pixels, com as mesmas ações da tabela.
-6. No simulador avançado do PJU e do MPU (fora das folhas estaduais), o efeito da última mudança no líquido exibido é calculado em centavos e mantido apenas em memória (`useLastChangeEffect` / `LastChangeNotice`), sem gravação em `sessionStorage`, banco, holerite salvo, PDF, Excel, endereço ou medição de acesso. Digitação no mesmo campo conta como uma única mudança; alterações em campos fora do cálculo não apagam o efeito anterior; quando há diárias antes ou depois da mudança, o detalhe identifica `"Líquido do holerite: de R$ ... para R$ ..."` (sem mudar o rótulo `"Total estimado"` da lateral e da barra), alterações só nas diárias têm mensagem própria e mudanças que alteram líquido e diárias na mesma ação exibem também a diferença das diárias em linha própria e no anúncio para leitor de tela; estados pendentes, inválidos ou em recálculo ocultam a diferença sem corromper o `"antes"`; e abertura, restauração, limpeza, troca de órgão ou mudança de conta apagam o efeito.
+5. Meus Contracheques usa cartões abaixo de 1.024 pixels, com as mesmas ações da tabela.
+6. No simulador avançado do PJU e do MPU (fora das folhas estaduais), o efeito da última mudança no líquido exibido é calculado em centavos e mantido apenas em memória (`useLastChangeEffect` / `LastChangeNotice`), sem gravação em `sessionStorage`, banco, contracheque salvo, PDF, Excel, endereço ou medição de acesso. Digitação no mesmo campo conta como uma única mudança; alterações em campos fora do cálculo não apagam o efeito anterior; quando há diárias antes ou depois da mudança, o detalhe identifica `"Líquido do contracheque: de R$ ... para R$ ..."` (sem mudar o rótulo `"Total estimado"` da lateral e da barra), alterações só nas diárias têm mensagem própria e mudanças que alteram líquido e diárias na mesma ação exibem também a diferença das diárias em linha própria e no anúncio para leitor de tela; estados pendentes, inválidos ou em recálculo ocultam a diferença sem corromper o `"antes"`; e abertura, restauração, limpeza, troca de órgão ou mudança de conta apagam o efeito.
 
 ### 4.6.1 Rascunho da calculadora
 

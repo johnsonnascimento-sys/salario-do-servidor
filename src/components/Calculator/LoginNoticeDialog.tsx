@@ -26,10 +26,10 @@ export const LoginNoticeDialog: React.FC<LoginNoticeDialogProps> = ({ open, draf
             onClose={onClose}
             className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-900 shadow-2xl backdrop:bg-brand-ink/60 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
         >
-            <h2 id={`${id}-title`} className="text-h4 font-bold text-brand-ink dark:text-white">Entre para usar Meus Holerites</h2>
+            <h2 id={`${id}-title`} className="text-h4 font-bold text-brand-ink dark:text-white">Entre para usar Meus Contracheques</h2>
             <div id={`${id}-text`} className="mt-3 space-y-2 text-body text-neutral-700 dark:text-neutral-300">
                 <p>
-                    Salvar holerites exige conta. <strong>O cadastro está em beta fechado</strong>: por enquanto, só CPFs e e-mails autorizados criam conta.
+                    Salvar contracheques exige conta. <strong>O cadastro está em beta fechado</strong>: por enquanto, só CPFs e e-mails autorizados criam conta.
                 </p>
                 <p>PDF e Excel não exigem conta.</p>
                 <p>

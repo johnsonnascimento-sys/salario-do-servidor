@@ -58,12 +58,12 @@ export const PayslipCards: React.FC<PayslipCardsProps> = ({ items, filters, load
       </select>
     </div>
     {loading ? (
-      <p className="px-4 py-12 text-center text-body text-neutral-500 dark:text-neutral-400">Carregando holerites...</p>
+      <p className="px-4 py-12 text-center text-body text-neutral-500 dark:text-neutral-400">Carregando contracheques...</p>
     ) : items.length === 0 ? (
       <div className="px-4 py-12 text-center">
-        <p className="text-body font-semibold text-neutral-700 dark:text-neutral-200">Nenhum holerite salvo.</p>
+        <p className="text-body font-semibold text-neutral-700 dark:text-neutral-200">Nenhum contracheque salvo.</p>
         <p className="mt-1 text-body-xs text-neutral-500 dark:text-neutral-400">
-          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro holerite.
+          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro contracheque.
         </p>
       </div>
     ) : (
@@ -71,7 +71,7 @@ export const PayslipCards: React.FC<PayslipCardsProps> = ({ items, filters, load
         {items.map((item) => (
           <li key={item.id} className="p-4">
             <Link
-              to={`/minha-area/holerites/${item.id}`}
+              to={`/minha-area/contracheques/${item.id}`}
               className="inline-flex min-h-11 items-center break-words rounded text-body-lg font-semibold text-neutral-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 dark:text-white"
             >
               {item.title}

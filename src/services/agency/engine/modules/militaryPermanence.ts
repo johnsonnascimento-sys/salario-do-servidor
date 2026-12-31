@@ -39,7 +39,7 @@ export function calculateMilitaryPermanence(
         taxBase: centsToCurrency(cents),
         pending: cents === 0 ? [] : [
             `${label}: entra no IRRF (Tema 424 do STJ), sem quinquênio e sexta-parte. O valor e os reflexos dependem do que a sua decisão ou o seu ato manda pagar.`,
-            ...(cents > contributionCents ? [`${label}: o valor informado passa da contribuição previdenciária do mês. Confira o holerite.`] : []),
+            ...(cents > contributionCents ? [`${label}: o valor informado passa da contribuição previdenciária do mês. Confira o contracheque.`] : []),
         ],
         sources: [
             { label, source: rule.source }, { label: 'Reflexos no 13º e nas férias', source: rule.reflex_source }, { label: 'IRRF do abono', source: rule.tax_source },

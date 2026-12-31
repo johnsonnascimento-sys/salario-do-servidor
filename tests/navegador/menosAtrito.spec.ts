@@ -163,7 +163,7 @@ test('GAE e GAS ficam de fora até a pessoa escolher a gratificação', async ({
     await esperarLiquido(page, 12865.08);
     await gae.check();
     await expect(page.getByRole('radio', { name: /Gratificação de Atividade Externa \(GAE\)/ })).toBeChecked();
-    await expect(page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+    await expect(page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
         .locator('xpath=following-sibling::*[1]')).not.toContainText('12.865,08');
 });
 
@@ -182,8 +182,8 @@ test('etapa opcional e licença de Bagé no padrão dos demais cards, com acesso
 
 const salvo = JSON.parse(readFileSync(new URL('../fixtures/holerite-sem-confirmacao.json', import.meta.url), 'utf8'));
 
-test('abrir holerite salvo com férias e 13º conserva o líquido e as linhas da folha', async ({ page }) => {
-    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um holerite fictício');
+test('abrir contracheque salvo com férias e 13º conserva o líquido e as linhas da folha', async ({ page }) => {
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa um contracheque fictício');
     const ferias = { label: 'ADICIONAL 1/3 FÉRIAS', value: 3258.9, type: 'C' };
     const decimo = { label: 'GRATIFICACAO NATALINA-ADIANT. 1a PARCELA ATIVO EC', value: 4888.35, type: 'C' };
     const documento = {

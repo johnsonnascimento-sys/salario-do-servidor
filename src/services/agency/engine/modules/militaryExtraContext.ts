@@ -61,7 +61,7 @@ export const excludedParcelWarnings = (context: MilitaryExtraPayContext, target:
 ];
 
 export const hazardReplacedWarning = (month: MilitaryMonthComposition, target: string): string[] => month.hazardReplaced
-    ? [`${target}: a base de ${formatCompetence(month.competence)} usa a compensação orgânica no lugar da insalubridade, porque a cessação é posterior. Confira o holerite desse mês.`] : [];
+    ? [`${target}: a base de ${formatCompetence(month.competence)} usa a compensação orgânica no lugar da insalubridade, porque a cessação é posterior. Confira o contracheque desse mês.`] : [];
 
 /** O enquadramento do 13º e do terço no teto não está confirmado: avisa quando ele muda ou mudaria o valor. */
 export const separateCeilingWarning = (

@@ -103,7 +103,7 @@ export default function Donate() {
           </div>
 
           <h1 className="mt-5 max-w-4xl text-h1 font-extrabold tracking-tight text-white md:text-display-lg">
-            Ajude a manter o simulador de holerites aberto para todos.
+            Ajude a manter o simulador de contracheques aberto para todos.
           </h1>
 
           <p className="mt-4 max-w-3xl text-body-xl leading-relaxed text-neutral-300">

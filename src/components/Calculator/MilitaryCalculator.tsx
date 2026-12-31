@@ -19,7 +19,7 @@ import { MilitaryStepFields } from './MilitaryStepFields';
 import { NO_DAILIES, StatePayrollShell, type StatePayrollCalculatorProps, type StatePayrollStepView } from './StatePayrollShell';
 import { styles } from './styles';
 
-const RESULT_LABEL = 'Líquido do holerite';
+const RESULT_LABEL = 'Líquido do contracheque';
 const warningClass = 'rounded-xl border border-warning-300 bg-warning-50 p-4 text-body-sm text-warning-800 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-200';
 
 export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props: StatePayrollCalculatorProps) => {
@@ -87,7 +87,7 @@ export const MilitaryCalculator: React.FC<StatePayrollCalculatorProps> = (props:
                 )}
                 {(isResult || step === MILITARY_STEP.competence) && (
                     <p className={warningClass}>
-                        Versão beta, conferida só com dois demonstrativos reais de Cabo (01 e 10/2026). Em outras situações, compare com o seu holerite.
+                        Versão beta, conferida só com dois demonstrativos reais de Cabo (01 e 10/2026). Em outras situações, compare com o seu contracheque.
                     </p>
                 )}
                 {isResult && (

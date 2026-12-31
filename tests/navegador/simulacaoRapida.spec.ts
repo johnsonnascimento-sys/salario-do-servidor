@@ -13,12 +13,12 @@ const regimes = {
 const reais = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 // O resultado aparece uma vez só: no quadro lateral (1280 px ou mais) ou na barra de baixo.
 const net = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1280
-  ? page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' })
+  ? page.getByRole('complementary', { name: 'Resumo em tempo real do contracheque' })
   : page.locator('[data-calculator-results-bar]').filter({ visible: true });
-const netValue = (page: Page) => net(page).getByText('Líquido do holerite', { exact: true })
+const netValue = (page: Page) => net(page).getByText('Líquido do contracheque', { exact: true })
   .locator('xpath=following-sibling::p').filter({ hasText: /R\$/ });
 const regimeNets = (page: Page) => page.getByRole('form', { name: 'Dados da simulação' })
-  .getByLabel('Líquido do holerite nos dois regimes');
+  .getByLabel('Líquido do contracheque nos dois regimes');
 const barTotal = (page: Page, label: 'Bruto' | 'Descontos') => page.locator('.calculator-mobile-only[data-calculator-results-bar]')
   .getByText(label, { exact: true }).locator('xpath=following-sibling::p');
 const orgField = (page: Page) => page.getByRole('combobox', { name: 'Órgão', exact: true });
@@ -46,7 +46,7 @@ const scenarios = [
   { year: '2026', month: '12', fullMonth: 'DEZEMBRO', cargo: 'tecnico', padrao: 'A1', regime: 'antigo', fc: false, aq: false, dependents: 0 },
 ] as const;
 
-const fullTotals = ['Total Créditos (Holerite)', 'Total Débitos (Holerite)', 'Total Líquido (Holerite)'] as const;
+const fullTotals = ['Total Créditos (Contracheque)', 'Total Débitos (Contracheque)', 'Total Líquido (Contracheque)'] as const;
 function fullTotal(page: Page, label: typeof fullTotals[number]) {
   return page.locator('#detalhamento').getByText(label, { exact: true }).filter({ visible: true }).locator('xpath=following-sibling::*[1]');
 }
@@ -254,7 +254,7 @@ test('o seletor de ano da rápida acompanha a avançada e calcula 2027 e 2028 se
   await expect(page).toHaveURL(/\/simulador\/tst$/);
   await expect(page.getByLabel('Ano da folha')).toHaveValue('2027');
   await irPara(page, 'Resultado');
-  await expect(fullTotal(page, 'Total Líquido (Holerite)')).toHaveText(net2027!);
+  await expect(fullTotal(page, 'Total Líquido (Contracheque)')).toHaveText(net2027!);
 });
 
 test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
@@ -343,7 +343,7 @@ test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado d
   if (info.project.name !== 'computador') return;
   await net(page).getByRole('button', { name: 'Ver demonstrativo completo' }).click();
   await expect(page).toHaveURL(/\/simulador\/tst#resultado$/);
-  await expect(fullTotal(page, 'Total Líquido (Holerite)')).toHaveText(valor);
+  await expect(fullTotal(page, 'Total Líquido (Contracheque)')).toHaveText(valor);
   await page.goBack();
   await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
   await expect(netValue(page)).toHaveText(valor);
@@ -358,14 +358,14 @@ test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ pa
     const barra = page.locator('[data-calculator-results-bar]').filter({ visible: true });
     await expect(barra).toContainText(valor);
     await barra.getByRole('button', { name: 'Ações' }).click();
-    for (const nome of ['Limpar', 'Holerites', 'Salvar', 'PDF', 'Excel']) {
+    for (const nome of ['Limpar', 'Contracheques', 'Salvar', 'PDF', 'Excel']) {
       await expect(barra.getByRole('button', { name: nome, exact: true })).toBeVisible();
     }
   } else {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const lateral = page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
+    const lateral = page.getByRole('complementary', { name: 'Resumo em tempo real do contracheque' });
     await expect(lateral).toContainText(valor);
-    for (const nome of ['Salvar', 'PDF', 'Excel', 'Holerites', 'Limpar']) {
+    for (const nome of ['Salvar', 'PDF', 'Excel', 'Contracheques', 'Limpar']) {
       await expect(lateral.getByRole('button', { name: nome })).toBeVisible();
     }
     const download = page.waitForEvent('download');
@@ -461,7 +461,7 @@ for (const viewport of widths) {
     await expect(regimeNets(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
     const resumo = viewport.width < 1280
       ? page.locator('[data-calculator-results-bar]').filter({ visible: true })
-      : page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
+      : page.getByRole('complementary', { name: 'Resumo em tempo real do contracheque' });
     await expect(resumo).toBeInViewport();
     await semRolagemLateral(page);
     const header = page.locator('[data-calculator-header]');
@@ -560,7 +560,7 @@ async function esperarLiquidoAvancado(page: Page, valor: number) {
   // A rápida usa o mesmo rótulo: espera a avançada assumir a tela.
   await expect(page.locator('[data-quick-scroll]')).toHaveCount(0);
   await expect(async () => {
-    const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+    const visivel = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
       .locator('xpath=following-sibling::*[1]').innerText();
     expect(visivel.replace(/\u00a0/g, ' ')).toBe(esperado);
   }).toPass({ timeout: 15_000 });
@@ -688,7 +688,7 @@ test('falha 1: externo no MPU mantém o vínculo sem cargo e muda para efetivo a
   await expect(page.getByLabel('Classe/Padrão')).toHaveValue('C13');
   await expect(advancedFunctionField(page)).toHaveValue('0');
   await expect(async () => {
-    const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+    const visivel = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
       .locator('xpath=following-sibling::*[1]').innerText();
     expect(visivel.replace(/\u00a0/g, ' ')).toBe(esperado);
   }).toPass({ timeout: 15_000 });
@@ -856,7 +856,7 @@ test('trocar de órgão na rápida não leva lançamentos exclusivos de outro ó
   await modeMenu(page).getByRole('link', { name: 'Avançada' }).click();
   await expect(page).toHaveURL(/\/simulador\/jmu$/);
   await expect(async () => {
-    const visivel = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+    const visivel = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
       .locator('xpath=following-sibling::*[1]').innerText();
     expect(visivel.replace(/\u00a0/g, ' ')).toBe(esperado);
   }).toPass({ timeout: 15_000 });
@@ -1047,7 +1047,7 @@ test('ajuste 2: trocar de órgão na rápida e voltar ao original retoma verbas 
 });
 
 /** No celular, as ações ficam atrás de "Ações". */
-async function acionar(page: Page, nome: 'Salvar' | 'Holerites' | 'Limpar') {
+async function acionar(page: Page, nome: 'Salvar' | 'Contracheques' | 'Limpar') {
   const exportar = page.getByRole('button', { name: 'Ações', exact: true });
   if (await exportar.isVisible() && await exportar.getAttribute('aria-expanded') === 'false') await exportar.click();
   await page.locator('[data-calculator-results-bar], aside').getByRole('button', { name: nome, exact: true }).filter({ visible: true }).first().click();

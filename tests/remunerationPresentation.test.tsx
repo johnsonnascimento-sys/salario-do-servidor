@@ -29,7 +29,7 @@ const profiles: Array<{ model: RemunerationModelPowerConfig; base: string; secon
 ];
 
 for (const { model, base, secondary, uiBase } of profiles) {
-    test('formulário, holerite, snapshot e exportações de ' + model.type, async () => {
+    test('formulário, contracheque, snapshot e exportações de ' + model.type, async () => {
         const config = mapEffectiveConfigToCourtConfig(makeBaseEffective({ remuneration_model: model }));
         const agency = { slug: 'teste', name: 'Órgão teste', type: 'test' };
         let input = makeState();
@@ -117,7 +117,7 @@ for (const { model, base, secondary, uiBase } of profiles) {
             exportToExcel(result.effectiveState, result.resultRows, config);
             const pdf = Buffer.from(await downloads[0].arrayBuffer()).toString('latin1');
             const workbook = readXlsxWorkbook(await downloads[1].arrayBuffer());
-            const excel = (workbook.Sheets.Holerite || []).flat();
+            const excel = (workbook.Sheets.Contracheque || []).flat();
             assert.ok(pdf.includes(base) && excel.includes(base));
             if (secondary) assert.ok(pdf.includes(secondary.replace('(', '\\(').replace(')', '\\)')) && excel.includes(secondary));
             assert.equal(pdf.includes('GAJ'), isLegacy);

@@ -27,10 +27,10 @@ import type { CalculatorState } from '../types';
 import type { PayslipListFilters, PayslipSortDirection, PayslipSortField, PayslipSummary, UserPayslip } from '../types/user';
 
 const ROW_ACTION_BTN_CLASS =
-  'p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500';
+  'shrink-0 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500';
 
 const ROW_DELETE_BTN_CLASS =
-  'p-2 rounded-lg border border-error-200 dark:border-error-800 bg-white dark:bg-neutral-800 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-500';
+  'shrink-0 p-2 rounded-lg border border-error-200 dark:border-error-800 bg-white dark:bg-neutral-800 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-500';
 
 export default function UserPayslipsPage() {
   const navigate = useNavigate();
@@ -58,7 +58,7 @@ export default function UserPayslipsPage() {
     setActionError(null);
     try {
       const snapshot = await getById(id);
-      if (!snapshot) throw new Error('Holerite não encontrado.');
+      if (!snapshot) throw new Error('Contracheque não encontrado.');
       await action(snapshot);
     } catch (err) {
       setActionError((err as Error).message);
@@ -112,7 +112,7 @@ export default function UserPayslipsPage() {
       <th
         scope="col"
         aria-sort={active ? (ascending ? 'ascending' : 'descending') : 'none'}
-        className={`px-4 py-3.5 text-overline text-neutral-500 dark:text-neutral-400 ${right ? 'text-right' : 'text-left'}`}
+        className={`px-3 xl:px-4 py-3.5 text-overline text-neutral-500 dark:text-neutral-400 ${right ? 'text-right' : 'text-left'}`}
       >
         <button
           type="button"
@@ -129,7 +129,7 @@ export default function UserPayslipsPage() {
 
   const handleExport = (id: string, type: 'pdf' | 'excel') => withSnapshot(id, item => {
     const safeTitle = item.title.replace(/[^a-zA-Z0-9-_ ]/g, '').trim().replace(/\s+/g, '_');
-    const filename = `${safeTitle || 'Holerite'}_${item.month_ref}_${item.year_ref}`;
+    const filename = `${safeTitle || 'Contracheque'}_${item.month_ref}_${item.year_ref}`;
     const exportState = {
       ...item.calculator_state,
       liquido: item.liquido,
@@ -145,7 +145,7 @@ export default function UserPayslipsPage() {
   });
 
   const handleDelete = async (id: string) => {
-    const ok = window.confirm('Deseja excluir este holerite? Essa ação não pode ser desfeita.');
+    const ok = window.confirm('Deseja excluir este contracheque? Essa ação não pode ser desfeita.');
     if (!ok) return;
     try {
       await remove(id);
@@ -172,7 +172,7 @@ export default function UserPayslipsPage() {
   });
 
   const actionsFor = ({ id, title, agency_slug }: PayslipSummary): PayslipAction[] => [
-    { label: `Ver detalhes de ${title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/holerites/${id}`) },
+    { label: `Ver detalhes de ${title}`, title: 'Detalhes', Icon: Eye, onClick: () => navigate(`/minha-area/contracheques/${id}`) },
     { label: `Exportar ${title} em PDF`, title: 'PDF', Icon: FileDown, onClick: () => handleExport(id, 'pdf') },
     { label: `Exportar ${title} em Excel`, title: 'Excel', Icon: FileSpreadsheet, onClick: () => handleExport(id, 'excel') },
     { label: `Duplicar ${title}`, title: 'Duplicar', Icon: Copy, onClick: () => handleDuplicate(id) },
@@ -197,14 +197,14 @@ export default function UserPayslipsPage() {
               Minha Área
             </Link>
             <ChevronRight size={14} aria-hidden="true" className="text-neutral-500" />
-            <span className="text-white font-semibold">Meus Holerites</span>
+            <span className="text-white font-semibold">Meus Contracheques</span>
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-h2 sm:text-h1 font-extrabold tracking-tight text-white">
-                  Meus Holerites
+                  Meus Contracheques
                 </h1>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-sky/40 bg-brand-blue/20 px-3 py-1 text-body-xs font-semibold text-white">
                   <FileText size={13} aria-hidden="true" className="text-brand-sky" />
@@ -213,7 +213,7 @@ export default function UserPayslipsPage() {
                 </span>
               </div>
               <p className="text-body sm:text-body-lg text-neutral-300">
-                Gerencie seus holerites salvos, filtre por competência e exporte demonstrativos em PDF ou Excel a qualquer momento.
+                Gerencie seus contracheques salvos, filtre por competência e exporte demonstrativos em PDF ou Excel a qualquer momento.
               </p>
             </div>
 
@@ -237,7 +237,7 @@ export default function UserPayslipsPage() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-label uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
               <Filter size={15} aria-hidden="true" className="text-secondary-600 dark:text-secondary-400" />
-              <span>Filtrar holerites</span>
+              <span>Filtrar contracheques</span>
             </div>
             {hasActiveFilterInputs && (
               <button
@@ -311,7 +311,7 @@ export default function UserPayslipsPage() {
           </div>
         </form>
 
-        {snapshotLoading && <p role="status">Carregando holerite salvo...</p>}
+        {snapshotLoading && <p role="status">Carregando contracheque salvo...</p>}
         {(actionError || error) && (
           <div
             role="alert"
@@ -325,22 +325,22 @@ export default function UserPayslipsPage() {
           <div className="lg:hidden">
             <PayslipCards items={result.data} filters={filters} loading={loading} busy={snapshotLoading} actionsFor={actionsFor} onSort={sortList} />
           </div>
-          <div className="hidden lg:block">
-            <table className="min-w-full border-collapse">
+          <div className="hidden lg:block overflow-x-auto">
+            <table className="w-full border-collapse">
               <thead className="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
                 <tr>
                   {renderSortHeader('Título', 'title')}
                   {renderSortHeader('Referência', 'reference')}
                   {renderSortHeader('Órgão', 'agency_name')}
                   {renderSortHeader('Líquido', 'liquido', true)}
-                  <th scope="col" className="px-4 py-3.5 text-right text-overline text-neutral-500 dark:text-neutral-400">Ações</th>
+                  <th scope="col" className="px-3 xl:px-4 py-3.5 text-right text-overline text-neutral-500 dark:text-neutral-400 whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-12 text-center text-body text-neutral-500 dark:text-neutral-400">
-                      Carregando holerites...
+                      Carregando contracheques...
                     </td>
                   </tr>
                 ) : result.data.length === 0 ? (
@@ -349,10 +349,10 @@ export default function UserPayslipsPage() {
                       <div className="flex flex-col items-center gap-2 text-neutral-500 dark:text-neutral-400">
                         <FileText size={28} aria-hidden="true" className="text-neutral-400 dark:text-neutral-500" />
                         <p className="text-body font-semibold text-neutral-700 dark:text-neutral-200">
-                          Nenhum holerite salvo.
+                          Nenhum contracheque salvo.
                         </p>
                         <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
-                          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro holerite.
+                          Ajuste os filtros ou inicie uma nova simulação para salvar seu primeiro contracheque.
                         </p>
                       </div>
                     </td>
@@ -362,39 +362,39 @@ export default function UserPayslipsPage() {
                       key={item.id}
                       className="bg-white hover:bg-neutral-50 dark:bg-neutral-900 dark:hover:bg-neutral-800/60 transition-colors"
                     >
-                      <td className="px-4 py-3.5 align-middle">
+                      <td className="px-3 xl:px-4 py-3.5 align-middle min-w-0 max-w-[15rem] xl:max-w-xs">
                         <Link
-                          to={`/minha-area/holerites/${item.id}`}
-                          className="font-semibold text-body text-neutral-900 dark:text-white hover:text-secondary-600 dark:hover:text-secondary-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 rounded"
+                          to={`/minha-area/contracheques/${item.id}`}
+                          className="font-semibold text-body text-neutral-900 dark:text-white hover:text-secondary-600 dark:hover:text-secondary-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-500 rounded break-words"
                         >
                           {item.title}
                         </Link>
                         {item.notes && (
-                          <p className="text-body-xs text-neutral-500 dark:text-neutral-400 truncate max-w-xs mt-0.5">
+                          <p className="text-body-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
                             {item.notes}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                      <td className="px-3 xl:px-4 py-3.5 align-middle whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-body-xs font-semibold text-neutral-700 dark:text-neutral-200 font-mono tabular-nums">
                           <Calendar size={12} aria-hidden="true" className="text-neutral-500 dark:text-neutral-400" />
                           {item.month_ref}/{item.year_ref}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 align-middle">
+                      <td className="px-3 xl:px-4 py-3.5 align-middle">
                         <span className="inline-flex items-center gap-1.5 text-body text-neutral-700 dark:text-neutral-300">
                           <Building2 size={14} aria-hidden="true" className="text-neutral-400 shrink-0" />
                           {item.agency_name}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
-                        <span className="font-mono tabular-nums text-body font-bold text-neutral-900 dark:text-white">
+                      <td className="px-3 xl:px-4 py-3.5 align-middle text-right">
+                        <span className="whitespace-nowrap font-mono tabular-nums text-body font-bold text-neutral-900 dark:text-white">
                           {formatCurrency(item.liquido)}
                         </span>
                         <PensionRegimeText source={item} short className="mt-0.5 text-body-xs text-neutral-600 dark:text-neutral-400" />
                       </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="px-3 xl:px-4 py-3.5 align-middle whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1 xl:gap-1.5">
                           {actionsFor(item).map(({ label, title: actionTitle, Icon, onClick, danger }) => (
                             <button key={actionTitle} type="button" onClick={onClick} disabled={snapshotLoading} aria-label={label} title={actionTitle} className={danger ? ROW_DELETE_BTN_CLASS : ROW_ACTION_BTN_CLASS}>
                               <Icon size={14} aria-hidden="true" />

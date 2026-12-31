@@ -33,7 +33,7 @@ test('a folha civil usa as mesmas 12 etapas da folha federal', () => {
 test('a simulação nova já vem com o Escrevente, a previdência e o IAMSPE marcados, e o líquido', async () => {
     await mount(async ({ content, navigation, goTo, sidebar, field, tree }) => {
         assert.equal(navigation().props.sections.length, 12);
-        assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com holerite real/);
+        assert.match(textOf(content()), /deseja simular\.Versão beta: cálculo ainda não conferido com contracheque real/);
         assert.doesNotMatch(textOf(content()), /Para calcular, responda|Escolha o cargo\./);
         assert.equal(latest.calculationStatus, 'ready');
         assert.doesNotMatch(sidebar(), /Falta/);
@@ -103,11 +103,11 @@ test('a pessoa preenche a folha básica e chega ao líquido do motor', async () 
         await act(async () => button('Remover dependente')!.props.onClick());
 
         await goTo(STATE_CIVIL_STEP.notes);
-        await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir holerite' } }));
+        await act(async () => content().findByType('textarea').props.onChange({ target: { value: 'conferir contracheque' } }));
 
         await goTo(STATE_CIVIL_STEP.result);
         const result = textOf(content());
-        assert.match(result, /da simulação\.Versão beta: cálculo ainda não conferido com holerite real.*só como estimativa.*5\.149,84/);
+        assert.match(result, /da simulação\.Versão beta: cálculo ainda não conferido com contracheque real.*só como estimativa.*5\.149,84/);
         for (const text of ['5.149,84', '849,85', '647,20', '135,65', 'Memória de cálculo e fontes', '001.001', '004.800', 'Bases do mês']) {
             assert.match(result, new RegExp(text.replace(/[.]/g, '\\.')));
         }
@@ -390,7 +390,7 @@ test('diligências aparecem em quadro próprio e não mudam o líquido; trocar d
         await change('Mês de cumprimento', '2026-10');
         await change('Cotas da justiça gratuita', '100');
         assert.match(textOf(content()), money('9.783,00'));
-        assert.match(textOf(content()), /Fora do líquido do holerite/);
+        assert.match(textOf(content()), /Fora do líquido do contracheque/);
         assert.equal(sidebar(), before);
         await act(async () => patch({ stateCivil: { ...ESCREVENTE, limitedToRgpsCeiling: true, age: 30 } }));
         assert.doesNotMatch(textOf(content()), /Simular diligências/);

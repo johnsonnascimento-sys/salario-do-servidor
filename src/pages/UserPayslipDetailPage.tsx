@@ -63,9 +63,9 @@ export default function UserPayslipDetailPage() {
   }, [id]);
 
   const filename = useMemo(() => {
-    if (!item) return 'Holerite';
+    if (!item) return 'Contracheque';
     const safeTitle = item.title.replace(/[^a-zA-Z0-9-_ ]/g, '').trim().replace(/\s+/g, '_');
-    return `${safeTitle || 'Holerite'}_${item.month_ref}_${item.year_ref}`;
+    return `${safeTitle || 'Contracheque'}_${item.month_ref}_${item.year_ref}`;
   }, [item]);
 
   const detailedRows = useMemo(() => {
@@ -158,7 +158,7 @@ export default function UserPayslipDetailPage() {
       const payload: UpdatePayslipDTO = { title, notes, tags: parseTags(tagsText) };
       const updated = await updatePayslip(item.id, payload);
       setItem(updated);
-      setSaveFeedback({ type: 'success', message: 'Holerite atualizado com sucesso.' });
+      setSaveFeedback({ type: 'success', message: 'Contracheque atualizado com sucesso.' });
     } catch (err) {
       setSaveFeedback({ type: 'error', message: (err as Error).message });
     } finally {
@@ -168,10 +168,10 @@ export default function UserPayslipDetailPage() {
 
   const onDelete = async () => {
     if (!item) return;
-    const ok = window.confirm('Deseja realmente excluir este holerite?');
+    const ok = window.confirm('Deseja realmente excluir este contracheque?');
     if (!ok) return;
     await deletePayslip(item.id);
-    navigate('/minha-area/holerites');
+    navigate('/minha-area/contracheques');
   };
 
   const onReopen = () => {
@@ -193,13 +193,13 @@ export default function UserPayslipDetailPage() {
     return (
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 px-4 py-16">
         <div className="max-w-2xl mx-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-8 text-center space-y-4 shadow-card">
-          <p className="text-h4 font-bold text-neutral-900 dark:text-white">Holerite não encontrado.</p>
+          <p className="text-h4 font-bold text-neutral-900 dark:text-white">Contracheque não encontrado.</p>
           {error && <p className="text-body text-error-600 dark:text-error-400">{error}</p>}
           <Link
-            to="/minha-area/holerites"
+            to="/minha-area/contracheques"
             className="inline-flex items-center gap-2 rounded-xl bg-secondary-600 text-white px-4 py-2 text-body font-semibold hover:bg-secondary-700 transition-colors"
           >
-            <ArrowLeft size={16} aria-hidden="true" /> Voltar para Meus Holerites
+            <ArrowLeft size={16} aria-hidden="true" /> Voltar para Meus Contracheques
           </Link>
         </div>
       </div>
@@ -212,8 +212,8 @@ export default function UserPayslipDetailPage() {
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 pb-16">
       <header className="bg-brand-ink text-white dark:bg-neutral-950">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-          <Link to="/minha-area/holerites" className="inline-flex items-center gap-2 text-body-xs font-semibold text-neutral-300 hover:text-white transition-colors mb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky rounded">
-            <ArrowLeft size={15} aria-hidden="true" /> Voltar para Meus Holerites
+          <Link to="/minha-area/contracheques" className="inline-flex items-center gap-2 text-body-xs font-semibold text-neutral-300 hover:text-white transition-colors mb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky rounded">
+            <ArrowLeft size={15} aria-hidden="true" /> Voltar para Meus Contracheques
           </Link>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -256,7 +256,7 @@ export default function UserPayslipDetailPage() {
         <div className="rounded-xl border border-warning-300/60 bg-warning-50 dark:border-warning-700/50 dark:bg-warning-900/20 px-4 py-3 flex items-start gap-3">
           <Info size={16} aria-hidden="true" className="text-warning-700 dark:text-warning-300 shrink-0 mt-0.5" />
           <p className="text-body-xs text-warning-900 dark:text-warning-200">
-            O snapshot deste holerite só pode ser atualizado reabrindo-o na calculadora e salvando novamente.
+            O snapshot deste contracheque só pode ser atualizado reabrindo-o na calculadora e salvando novamente.
           </p>
         </div>
 
@@ -264,7 +264,7 @@ export default function UserPayslipDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 p-4">
               <p className="text-overline text-neutral-500 dark:text-neutral-400">
-                {detailedRows.payments.hasDailies ? 'Total Bruto (Holerite)' : 'Total Bruto'}
+                {detailedRows.payments.hasDailies ? 'Total Bruto (Contracheque)' : 'Total Bruto'}
               </p>
               <p className="mt-1.5 font-mono tabular-nums text-h4 font-bold text-neutral-900 dark:text-white">
                 {formatCurrency(grossDisplay)}
@@ -315,7 +315,7 @@ export default function UserPayslipDetailPage() {
                 total: detailedRows.totalCredits,
                 rows: detailedRows.credits,
                 tone: 'credit' as const,
-                emptyText: 'Nenhum crédito encontrado neste holerite.',
+                emptyText: 'Nenhum crédito encontrado neste contracheque.',
                 boxClass: 'border-success-300/60 dark:border-success-800/60',
                 headClass: 'border-success-200 dark:border-success-800/60 bg-success-50 dark:bg-success-900/20',
                 textClass: 'text-success-700 dark:text-success-400',
@@ -325,7 +325,7 @@ export default function UserPayslipDetailPage() {
                 total: detailedRows.totalDebits,
                 rows: detailedRows.debits,
                 tone: 'debit' as const,
-                emptyText: 'Nenhum débito encontrado neste holerite.',
+                emptyText: 'Nenhum débito encontrado neste contracheque.',
                 boxClass: 'border-error-300/60 dark:border-error-800/60',
                 headClass: 'border-error-200 dark:border-error-800/60 bg-error-50 dark:bg-error-900/20',
                 textClass: 'text-error-700 dark:text-error-400',
@@ -358,7 +358,7 @@ export default function UserPayslipDetailPage() {
             </div>
             <dl className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 p-3.5">
-                <dt className="text-body-xs text-neutral-600 dark:text-neutral-300">Líquido do holerite</dt>
+                <dt className="text-body-xs text-neutral-600 dark:text-neutral-300">Líquido do contracheque</dt>
                 <dd className="font-mono tabular-nums text-body-lg font-bold text-neutral-900 dark:text-white mt-0.5">
                   {formatCurrency(detailedRows.payments.payrollNet)}
                 </dd>
@@ -403,13 +403,13 @@ export default function UserPayslipDetailPage() {
 
             <div className="md:col-span-2">
               <label htmlFor="detail-notes" className="block text-body-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Notas</label>
-              <textarea id="detail-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Registre observações sobre este holerite..." className={INPUT_CLASS} />
+              <textarea id="detail-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Registre observações sobre este contracheque..." className={INPUT_CLASS} />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <p className="text-body-xs text-neutral-500 dark:text-neutral-400">
-              {notes?.trim() ? 'Anotação registrada neste holerite.' : 'Sem notas registradas para este holerite.'}
+              {notes?.trim() ? 'Anotação registrada neste contracheque.' : 'Sem notas registradas para este contracheque.'}
             </p>
             <button
               type="submit"
@@ -423,9 +423,9 @@ export default function UserPayslipDetailPage() {
 
         <section className="rounded-2xl border border-error-200 dark:border-error-800/60 bg-white dark:bg-neutral-900 p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-body font-bold text-error-700 dark:text-error-400">Excluir holerite</h2>
+            <h2 className="text-body font-bold text-error-700 dark:text-error-400">Excluir contracheque</h2>
             <p className="text-body-xs text-neutral-600 dark:text-neutral-300">
-              Remove permanentemente este snapshot da sua área de holerites salvos.
+              Remove permanentemente este snapshot da sua área de contracheques salvos.
             </p>
           </div>
           <button

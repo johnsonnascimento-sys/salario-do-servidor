@@ -26,7 +26,7 @@ const TONES = {
 
 /** O líquido do holerite nos dois regimes, lado a lado. */
 export const RegimeNets: React.FC<{ nets: RegimeNet[]; tone: keyof typeof TONES }> = ({ nets, tone }) => (
-    <dl aria-label="Líquido do holerite nos dois regimes" className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+    <dl aria-label="Líquido do contracheque nos dois regimes" className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
         {nets.map(({ group, net, inUse, funprespExcluded }) => (
             <div key={group} className={`min-w-0 rounded-xl border px-3 py-2 ${TONES[tone].box}`}>
                 <dt className={`text-body-xs ${TONES[tone].text}`}>

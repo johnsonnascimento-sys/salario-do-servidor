@@ -200,7 +200,7 @@ export const SubstitutionCard: React.FC<SubstitutionCardProps> = ({
                                 </ul>}
                                 {selection.meses?.[0] && paymentMonth && selection.meses[0].competencia < paymentMonth.min.slice(0, 7) &&
                                     <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                                        O cálculo usa a tabela do mês de exercício e os dados funcionais do holerite. Se esses dados eram diferentes na época, informe o valor bruto documentado em Ajustar tributação.
+                                        O cálculo usa a tabela do mês de exercício e os dados funcionais do contracheque. Se esses dados eram diferentes na época, informe o valor bruto documentado em Ajustar tributação.
                                     </p>}
                             </div>}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:items-end">

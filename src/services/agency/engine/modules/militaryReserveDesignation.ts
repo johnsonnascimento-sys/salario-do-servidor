@@ -52,7 +52,7 @@ export function calculateReserveDesignation(
         pending: [
             ...(!group ? [`${label}: escolha se você é oficial ou praça para calcular a diária.`] : []),
             ...(group && days === 0 ? [`${label}: informe os dias trabalhados no mês.`] : []),
-            ...(amount > 0 ? [`${label}: a diária entrou no IRRF, porque a isenção da Lei nº 7.713/1988, art. 6º, II, só cobre alimentação e pousada em outro município. Previdência e CBPM não incidem. Falta conferir em holerite, e o enquadramento no teto também.`] : []),
+            ...(amount > 0 ? [`${label}: a diária entrou no IRRF, porque a isenção da Lei nº 7.713/1988, art. 6º, II, só cobre alimentação e pousada em outro município. Previdência e CBPM não incidem. Falta conferir em contracheque, e o enquadramento no teto também.`] : []),
         ],
         sources: [
             { label, source: rule.source }, { label: 'Lei da designação', source: rule.law_source },
@@ -89,7 +89,7 @@ export function calculateDesignationVacation(context: MilitaryExtraPayContext): 
         ],
         notes: ['Devido depois de 12 meses seguidos de designação. O imposto é calculado à parte. Não entra no 13º.'],
         pending: [
-            `${label}: calculado sobre ${rule.vacation_days} diárias, sem previdência e sem CBPM. Falta conferir em holerite.`,
+            `${label}: calculado sobre ${rule.vacation_days} diárias, sem previdência e sem CBPM. Falta conferir em contracheque.`,
             ...(context.alimony ? [`${label}: a pensão alimentícia por percentual não foi calculada sobre ele.`] : []),
         ],
         source: rule.source,

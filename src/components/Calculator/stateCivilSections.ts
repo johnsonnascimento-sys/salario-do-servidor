@@ -86,7 +86,7 @@ export function buildStateCivilSearchIndex(config: CourtConfig): SearchEntry[] {
     return [
         ...STATE_CIVIL_SECTIONS.map(({ label }, step): SearchEntry => ({
             id: `step-${step}`, label, destination: { kind: 'step', step },
-            aliases: step === STATE_CIVIL_STEP.result ? ['holerite', 'contracheque'] : [...(STATE_CIVIL_UPCOMING[step] ?? [])],
+            aliases: step === STATE_CIVIL_STEP.result ? ['contracheque', 'holerite'] : [...(STATE_CIVIL_UPCOMING[step] ?? [])],
         })),
         searchElement(STATE_CIVIL_STEP.competence, 'competencia', 'Mês e ano da folha', ['mês', 'ano', 'referência']),
         searchElement(STATE_CIVIL_STEP.basic, 'dados-principais', 'Cargo, lotação e grau',

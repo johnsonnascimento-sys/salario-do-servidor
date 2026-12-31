@@ -187,7 +187,7 @@ export function militaryEventHelp(rules: MilitaryPayrollRules, competence: strin
             'Normas: Lei nº 9.250/1995, art. 4º, II.',
         ),
         outros: lines(
-            'Desconto consolidado vindo de holerite salvo anteriormente. Ele não reduz o Imposto de Renda.',
+            'Desconto consolidado vindo de contracheque salvo anteriormente. Ele não reduz o Imposto de Renda.',
             'Para empréstimos, associações e seguros, prefira um desconto avulso, com nome próprio; a margem consignável tem cartão próprio.',
         ),
     };

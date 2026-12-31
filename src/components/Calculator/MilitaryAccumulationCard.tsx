@@ -47,7 +47,7 @@ export const MilitaryAccumulationCard: React.FC<CardProps> = ({ rules, inputs, c
                         <Field label="Onde o limite sem previdência é usado primeiro">
                             <select className={styles.input} value={input.limitPlacement ?? 'aqui'}
                                 onChange={event => patch({ limitPlacement: event.target.value as MilitaryBenefitAccumulationInput['limitPlacement'] })}>
-                                <option value="aqui">Neste holerite</option>
+                                <option value="aqui">Neste contracheque</option>
                                 <option value="outro">No outro benefício</option>
                             </select>
                         </Field>
@@ -65,7 +65,7 @@ export const MilitaryAccumulationCard: React.FC<CardProps> = ({ rules, inputs, c
                         <>
                             <PresetGrossSummary compact lines={[
                                 ...(result.reduction ? [{ label: result.reduction.target === 'este' ? 'Sua quota depois do redutor' : 'Outro benefício depois do redutor', value: result.reduction.after, isDiscount: false }] : []),
-                                { label: 'Limite sem previdência neste holerite', value: result.limitHere, isDiscount: false },
+                                { label: 'Limite sem previdência neste contracheque', value: result.limitHere, isDiscount: false },
                                 { label: 'Base que ainda contribui no outro benefício', value: result.otherContributionBase, isDiscount: false },
                             ]} />
                             {result.reduction?.target === 'outro' && <p className={hint}>O redutor recai no outro benefício. A sua quota não muda.</p>}

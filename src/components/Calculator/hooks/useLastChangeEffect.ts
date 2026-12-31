@@ -110,7 +110,7 @@ export function formatLastChangeTexts(effect: LastChangeEffect): LastChangeTexts
         const sign = effect.kind === 'increase' ? '+' : '-';
         const word = effect.kind === 'increase' ? 'aumento' : 'redução';
         if (effect.hasDailies) {
-            const detail = `Líquido do holerite: de ${before} para ${after}`;
+            const detail = `Líquido do contracheque: de ${before} para ${after}`;
             if (effect.diffDailiesCents !== 0) {
                 const dAbsDiff = formatCurrency(Math.abs(effect.diffDailiesCents) / 100);
                 const dBefore = formatCurrency(effect.beforeDailiesCents / 100);
@@ -146,7 +146,7 @@ export function formatLastChangeTexts(effect: LastChangeEffect): LastChangeTexts
         const word = effect.diffDailiesCents > 0 ? 'aumento' : 'redução';
         return {
             headline: `Última mudança: só nas diárias (${sign} ${absDiff})`,
-            detail: `Diárias (à parte do holerite): de ${before} para ${after}`,
+            detail: `Diárias (à parte do contracheque): de ${before} para ${after}`,
             dailiesDetail: null,
             announcement: `Última mudança: só nas diárias, ${word} de ${absDiff}. De ${before} para ${after}.`,
         };

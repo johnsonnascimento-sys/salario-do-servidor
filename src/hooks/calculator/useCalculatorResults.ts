@@ -39,7 +39,7 @@ function equalPayrollInputs(previous: unknown, next: unknown): boolean {
 }
 
 const calculationErrorMessage = (error: unknown) => error instanceof Error ? error.message :
-    'Não foi possível calcular o holerite. Revise as entradas ou tente novamente.';
+    'Não foi possível calcular o contracheque. Revise as entradas ou tente novamente.';
 
 export const useCalculatorResults = (
     state: CalculatorState,

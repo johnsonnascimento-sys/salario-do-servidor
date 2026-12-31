@@ -106,7 +106,7 @@ test('entrada inválida ainda impede o download e leva ao campo', async ({ page 
     const barraCelular = page.locator('[data-calculator-results-bar]').filter({ visible: true }).first();
     const abrirAcoes = barraCelular.getByRole('button', { name: 'Ações', exact: true });
     if (await abrirAcoes.isVisible()) await abrirAcoes.click();
-    const pdf = page.getByRole('button', { name: /^(PDF|PDF \/ Holerite)$/ }).filter({ visible: true }).first();
+    const pdf = page.getByRole('button', { name: /^(PDF|PDF \/ Contracheque)$/ }).filter({ visible: true }).first();
     if (!(await pdf.isVisible())) await page.locator('summary').filter({ hasText: /^Exportar$/ }).filter({ visible: true }).click();
     let baixou = false;
     page.on('download', () => { baixou = true; });

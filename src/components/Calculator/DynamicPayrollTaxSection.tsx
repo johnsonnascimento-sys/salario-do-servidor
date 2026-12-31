@@ -334,7 +334,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
             </button>}
             {urp?.reference && <p className={PENSION_HELP_CLASS}>Use a menor base somente se ela corresponder à sua adesão ao plano.</p>}
             {state.funprespParticipacao === 'vinculado' && <p id="funpresp-date-help" className={PENSION_HELP_CLASS}>
-                Use a inscrição ou alteração que já estava valendo no mês deste holerite.
+                Use a inscrição ou alteração que já estava valendo no mês deste contracheque.
                 Uma alteração solicitada em novembro pode começar a valer somente em janeiro. Confira essa informação no cadastro do plano.
             </p>}
             {!pensionContext && <p role="status" className={PENSION_HELP_CLASS}>Aguarde a base previdenciária ou confira os dados salariais para escolher sua participação.</p>}
@@ -379,7 +379,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                         </select>
                     </label>
                 </div>
-                <p className="text-body-xs text-neutral-600 dark:text-neutral-300">O desconto normal da Funpresp é calculado pela alíquota e pela base escolhidas. O aporte esporádico é um valor adicional: não informe nele o desconto normal do holerite.</p>
+                <p className="text-body-xs text-neutral-600 dark:text-neutral-300">O desconto normal da Funpresp é calculado pela alíquota e pela base escolhidas. O aporte esporádico é um valor adicional: não informe nele o desconto normal do contracheque.</p>
                 <p className="text-body-xs text-neutral-600 dark:text-neutral-300">Contribuições facultativas não recebem contrapartida patronal. Pagamentos externos aparecem na memória e não reduzem o líquido da folha; a dedução anual será informada separadamente.</p>
                 {funprespAdditionalValidationError && <p role="alert" className="text-body-xs text-error-600 dark:text-error-400">{funprespAdditionalValidationError}</p>}
             </details>}
@@ -430,7 +430,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                         </div>)}
                         <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2.5 font-bold text-brand-ink dark:border-neutral-800 dark:text-white"><dt>Total de descontos previdenciários</dt><dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(pensionDiscountTotal)}</dd></div>
                     </div> : <p className="border-t border-neutral-200 pt-2.5 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">Não há descontos previdenciários nesta simulação.</p>}
-                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas previdenciárias do detalhamento final do holerite, incluindo PSS e Funpresp quando aplicáveis.</p>
+                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas previdenciárias do detalhamento final do contracheque, incluindo PSS e Funpresp quando aplicáveis.</p>
                 </> : <p role="status" className="pt-2 text-neutral-600 dark:text-neutral-300">{calculationError ? 'Resolva as pendências da simulação para consultar os valores deste resumo.' : 'Aguardando o cálculo atual para exibir a contribuição.'}</p>}
             </div>
         </details>
@@ -521,7 +521,7 @@ export const DynamicPayrollTaxSection: React.FC<DynamicPayrollTaxSectionProps> =
                         </div>)}
                         <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-2.5 font-bold text-brand-ink dark:border-neutral-800 dark:text-white"><dt>Total de descontos de IR</dt><dd className="font-mono tabular-nums text-error-600 dark:text-error-400">{formatCurrency(irDiscountTotal)}</dd></div>
                     </div> : <p className="border-t border-neutral-200 pt-2.5 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">Não há descontos de IR nesta simulação.</p>}
-                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas do detalhamento final do holerite, incluindo exercício corrente, exercícios anteriores, férias e 13º quando aplicáveis.</p>
+                    <p className="text-neutral-600 dark:text-neutral-400">Os valores e detalhamentos seguem as mesmas rubricas do detalhamento final do contracheque, incluindo exercício corrente, exercícios anteriores, férias e 13º quando aplicáveis.</p>
                 </> : <p role="status" className="pt-2 text-neutral-600 dark:text-neutral-300">{calculationError ? 'Resolva as pendências da simulação para consultar os valores deste resumo.' : 'Aguardando o cálculo atual para exibir as bases e os descontos.'}</p>}
             </div>
         </details>

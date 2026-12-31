@@ -127,7 +127,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
 
     return (
         <aside
-            aria-label="Resumo em tempo real do holerite"
+            aria-label="Resumo em tempo real do contracheque"
             className="calculator-sidebar border-l border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/40"
         >
             <div className="calculator-sidebar-sticky space-y-4">
@@ -291,7 +291,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                         </button>
                         <button
                             type="button"
-                            title="Exportar PDF/Holerite"
+                            title="Exportar PDF/Contracheque"
                             onClick={onExportPDF}
                             disabled={!canSaveOrExport}
                             className={secondaryActionClass}
@@ -318,7 +318,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                             className={secondaryActionClass}
                         >
                             <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>Holerites</span>
+                            <span>Contracheques</span>
                         </button>
                         <button
                             type="button"

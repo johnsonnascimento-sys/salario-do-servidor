@@ -26,7 +26,7 @@ export const unifiedThirteenthLines = (state: CalculatorState): PresetGrossLine[
         ...memory.advances.map(entry => ({ label: `1ª parcela — ${entry.description}`, value: entry.amount })),
         ...memory.secondEntries.map(entry => ({ label: `Saldo da 2ª parcela — ${entry.description}`, value: entry.amount })),
         ...(abono ? [{ label: 'Abono próprio do 13º (crédito separado)', value: abono }] : []),
-        { label: 'Adiantamento considerado no fechamento (abatido uma vez no holerite)', value: memory.secondSelected ? memory.firstTotal : 0 },
+        { label: 'Adiantamento considerado no fechamento (abatido uma vez no contracheque)', value: memory.secondSelected ? memory.firstTotal : 0 },
         { label: 'Desconto IR (Total 13º salário)', value: state.ir13 || 0, isDiscount: true },
         { label: 'Desconto PSS (Total 13º salário)', value: state.pss13 || 0, isDiscount: true },
         ...(state.commissionProfile ? [{ label: 'Desconto INSS (Total 13º salário)', value: state.inss13 || 0, isDiscount: true }] : []),
@@ -59,6 +59,6 @@ export const thirteenthAuditRows = (state: CalculatorState): Array<[string, stri
         ['Adiantamento abatido no fechamento', memory.secondSelected ? memory.firstTotal : 0],
         ['Abono próprio do 13º (separado da referência)', state.abonoPerm13 || 0],
         ['IR do 13º', state.ir13 || 0], ['PSS do 13º', state.pss13 || 0], ['INSS do 13º', state.inss13 || 0], ['Funpresp do 13º', state.valFunpresp13 || 0],
-        ['Observação', 'A composição e os vínculos são informativos nesta memória. Adiantamentos são abatidos uma única vez no holerite.']);
+        ['Observação', 'A composição e os vínculos são informativos nesta memória. Adiantamentos são abatidos uma única vez no contracheque.']);
     return rows;
 };

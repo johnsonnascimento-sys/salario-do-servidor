@@ -70,7 +70,7 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
     );
     assert.deepEqual(dailiesUp, { kind: 'dailies_only', beforeDailiesCents: 0, afterDailiesCents: 120050, diffDailiesCents: 120050 });
     assert.equal(norm(formatLastChangeTexts(dailiesUp).headline), 'Última mudança: só nas diárias (+ R$ 1.200,50)');
-    assert.equal(norm(formatLastChangeTexts(dailiesUp).detail ?? ''), 'Diárias (à parte do holerite): de R$ 0,00 para R$ 1.200,50');
+    assert.equal(norm(formatLastChangeTexts(dailiesUp).detail ?? ''), 'Diárias (à parte do contracheque): de R$ 0,00 para R$ 1.200,50');
     assert.equal(formatLastChangeTexts(dailiesUp).dailiesDetail, null);
 
     // Líquido muda com diárias inalteradas: especifica "Líquido do holerite".
@@ -90,11 +90,11 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
     });
     const sameDailiesTexts = formatLastChangeTexts(netWithSameDailies);
     assert.equal(norm(sameDailiesTexts.headline), 'Última mudança: + R$ 1.210,75');
-    assert.equal(norm(sameDailiesTexts.detail ?? ''), 'Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66');
+    assert.equal(norm(sameDailiesTexts.detail ?? ''), 'Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66');
     assert.equal(sameDailiesTexts.dailiesDetail, null);
     assert.equal(
         norm(sameDailiesTexts.announcement),
-        'Última mudança: aumento de R$ 1.210,75. Líquido do holerite: de R$ 17.734,91 para R$ 18.945,66.',
+        'Última mudança: aumento de R$ 1.210,75. Líquido do contracheque: de R$ 17.734,91 para R$ 18.945,66.',
     );
 
     // Líquido e diárias mudam na mesma ação (ex.: troca de cargo com diárias lançadas).
@@ -114,11 +114,11 @@ const norm = (text: string) => text.replace(/\u00a0/g, ' ');
     });
     const bothTexts = formatLastChangeTexts(bothChanged);
     assert.equal(norm(bothTexts.headline), 'Última mudança: - R$ 5.693,85');
-    assert.equal(norm(bothTexts.detail ?? ''), 'Líquido do holerite: de R$ 17.734,91 para R$ 12.041,06');
+    assert.equal(norm(bothTexts.detail ?? ''), 'Líquido do contracheque: de R$ 17.734,91 para R$ 12.041,06');
     assert.equal(norm(bothTexts.dailiesDetail ?? ''), 'Diárias: - R$ 283,35 (de R$ 1.700,08 para R$ 1.416,73)');
     assert.equal(
         norm(bothTexts.announcement),
-        'Última mudança: redução de R$ 5.693,85. Líquido do holerite: de R$ 17.734,91 para R$ 12.041,06. Diárias: redução de R$ 283,35 (de R$ 1.700,08 para R$ 1.416,73).',
+        'Última mudança: redução de R$ 5.693,85. Líquido do contracheque: de R$ 17.734,91 para R$ 12.041,06. Diárias: redução de R$ 283,35 (de R$ 1.700,08 para R$ 1.416,73).',
     );
 }
 

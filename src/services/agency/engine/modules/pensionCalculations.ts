@@ -129,7 +129,7 @@ export const calculateComplementaryPension = (
     nonnegative(params.funprespFacul, 'alíquota facultativa');
     nonnegative(params.funprespFaculValor ?? 0, 'aporte');
     if (participation === 'nao') return memory;
-    if (params.funprespRevisarOpcoes) fail('revise e confirme as opções de incidência da previdência complementar deste holerite legado.');
+    if (params.funprespRevisarOpcoes) fail('revise e confirme as opções de incidência da previdência complementar deste contracheque legado.');
     const config = params.agencyConfig?.previdenciaComplementar;
     if (!config?.enabled) fail('previdência complementar não habilitada na configuração.');
     if (config.baseRule !== 'excedente_teto_rgps') fail('regra de base complementar não suportada.');

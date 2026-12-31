@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { publicAnalyticsUrl } from './utils/analyticsPrivacy';
 import { AuthProvider } from './contexts/AuthContext';
@@ -34,6 +34,12 @@ import UserPayslipDetailPage from './pages/UserPayslipDetailPage';
 function LegacyRedirect({ to }: { to: string }) {
   const { search, hash, state } = useLocation();
   return <Navigate to={{ pathname: to, search, hash }} state={state} replace />;
+}
+
+function LegacyPayslipDetailRedirect() {
+  const { id } = useParams();
+  const { search, hash, state } = useLocation();
+  return <Navigate to={{ pathname: `/minha-area/contracheques/${id ?? ''}`, search, hash }} state={state} replace />;
 }
 
 function App() {
@@ -121,16 +127,18 @@ function App() {
                 <UserDashboard />
               </UserRoute>
             } />
-            <Route path="/minha-area/holerites" element={
+            <Route path="/minha-area/contracheques" element={
               <UserRoute>
                 <UserPayslipsPage />
               </UserRoute>
             } />
-            <Route path="/minha-area/holerites/:id" element={
+            <Route path="/minha-area/contracheques/:id" element={
               <UserRoute>
                 <UserPayslipDetailPage />
               </UserRoute>
             } />
+            <Route path="/minha-area/holerites" element={<LegacyRedirect to="/minha-area/contracheques" />} />
+            <Route path="/minha-area/holerites/:id" element={<LegacyPayslipDetailRedirect />} />
           </Route>
 
           {/* Rota padrão para não encontrados */}

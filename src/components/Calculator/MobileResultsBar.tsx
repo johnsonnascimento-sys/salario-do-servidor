@@ -38,7 +38,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
     calculationReady = true,
     canSaveOrExport = calculationReady,
     resultMessage = 'Calculando...',
-    resultLabel = 'Líquido do holerite',
+    resultLabel = 'Líquido do contracheque',
     savingPayslip = false,
     regimeNotice,
     lastChange,
@@ -111,7 +111,7 @@ export const MobileResultsBar: React.FC<MobileResultsBarProps> = ({
                         </button>
                         <button type="button" onClick={onOpenPayslips} className={actionClass}>
                             <User size={17} aria-hidden="true" />
-                            <span>Holerites</span>
+                            <span>Contracheques</span>
                         </button>
                         <button
                             type="button"

@@ -187,9 +187,9 @@ export const CalculatorResultStep: React.FC<CalculatorResultStepProps> = ({
           className="rounded-2xl border border-neutral-200 bg-white px-5 py-5 text-body text-neutral-700 shadow-card dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
         >
           {(pensionConfigurationPending
-            ? 'Aguardando a atualização da Funpresp para concluir o holerite.'
+            ? 'Aguardando a atualização da Funpresp para concluir o contracheque.'
             : displayCalculationError) ||
-            (calculationStatus === 'selection_required' ? resultMessage : 'Calculando os valores do holerite...')}
+            (calculationStatus === 'selection_required' ? resultMessage : 'Calculando os valores do contracheque...')}
         </p>
       )
     )}

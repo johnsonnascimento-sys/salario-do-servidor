@@ -95,7 +95,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                 </div>
             );
             return (
-                <MilitaryCard id="competencia" title="Competência do holerite" topic="competencia" help={competenceHelp}>
+                <MilitaryCard id="competencia" title="Competência do contracheque" topic="competencia" help={competenceHelp}>
                     <div>
                         <div className="flex max-w-md gap-2.5">
                             <select aria-label="Mês da folha" className={`${styles.input} min-w-0 flex-1`} value={MONTHS[month - 1]}
@@ -165,7 +165,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                             {inputs.servicePeriods === 0 ? 'Nenhum (menos de 5 anos reconhecidos).' : `${inputs.servicePeriods * 5} anos reconhecidos (sem limite artificial).`}
                         </p>
                     </div>
-                    {inputs.servicePeriods > 0 && hazardActive && check('Quinquênio também sobre a insalubridade (só se o holerite mostrar)',
+                    {inputs.servicePeriods > 0 && hazardActive && check('Quinquênio também sobre a insalubridade (só se o contracheque mostrar)',
                         inputs.serviceOnHazard, serviceOnHazard => setInputs({ serviceOnHazard }))}
                     {sixthMin !== undefined && inputs.servicePeriods >= sixthMin && hazardActive && (
                         <div className="space-y-1">
@@ -175,7 +175,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                                 serviceSixthOnHazard => setInputs({ serviceSixthOnHazard }),
                             )}
                             <p className="text-body-xs text-neutral-600 dark:text-neutral-400">
-                                Conferido em demonstrativo de 10/2026. Desmarque se o seu holerite não traz a sexta-parte sobre a insalubridade.
+                                Conferido em demonstrativo de 10/2026. Desmarque se o seu contracheque não traz a sexta-parte sobre a insalubridade.
                             </p>
                         </div>
                     )}
@@ -276,7 +276,7 @@ export const MilitaryStepFields: React.FC<Props> = (props: Props) => {
                     </MilitaryCard>
                     <MilitaryCard id="assistencia-medica" title={rules.medical_assistance.label} source={resolveMonth(rules.medical_assistance.versions, competence)?.source}
                         topic="assistenciaMedica" help={cardHelp.assistenciaMedica}>
-                        {check('Tenho este desconto no holerite', inputs.medicalAssistance, medicalAssistance => setInputs({ medicalAssistance }))}
+                        {check('Tenho este desconto no contracheque', inputs.medicalAssistance, medicalAssistance => setInputs({ medicalAssistance }))}
                         {memory && memory.medicalAssistance.amount > 0 && (
                             <dl className="space-y-1 text-body-sm text-neutral-700 dark:text-neutral-200">
                                 <div className="flex flex-wrap justify-between gap-2">

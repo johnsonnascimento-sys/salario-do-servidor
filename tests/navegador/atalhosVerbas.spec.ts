@@ -32,7 +32,7 @@ const semEspacoRigido = (texto: string) => texto.replace(/\u00a0/g, ' ');
 async function lerLiquidoVisivel(page: Page): Promise<string> {
     let valor = '';
     await expect(async () => {
-        valor = await page.getByText('Líquido do holerite', { exact: true }).filter({ visible: true }).first()
+        valor = await page.getByText('Líquido do contracheque', { exact: true }).filter({ visible: true }).first()
             .locator('xpath=following-sibling::*[1]').innerText();
         expect(valor).toMatch(/R\$\s*[\d.,]+/);
     }).toPass({ timeout: 15_000 });
@@ -51,7 +51,7 @@ async function acionarLimpar(page: Page) {
 }
 
 test.beforeEach(() => {
-    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa configuração congelada e holerites fictícios');
+    test.skip(Boolean(process.env.E2E_BASE_URL), 'usa configuração congelada e contracheques fictícios');
 });
 
 for (const slug of ['tst', 'mpu'] as const) {
@@ -121,7 +121,7 @@ test('com rascunho existente, recupera os dados e o link prevalece sobre a etapa
     await esperarLiquido(page, liquido.rpc);
 });
 
-test('holerite salvo mantém seus dados ao abrir com atalho', async ({ page }) => {
+test('contracheque salvo mantém seus dados ao abrir com atalho', async ({ page }) => {
     await abrirComHolerites(page, `/simulador/tst?editPayslipId=${holeriteSalvo.id}#horas-extras`, [holeriteSalvo], 'tst');
     await expect(page.getByRole('heading', { name: 'Créditos Eventuais', level: 2, exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Créditos adicionados (0)', level: 3 })).toBeVisible();

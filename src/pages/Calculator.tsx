@@ -174,21 +174,21 @@ export default function Calculator() {
             const result = await saveCurrentPayslip();
             if (result.success) {
                 setSaveFeedback(result.mode === 'updated'
-                    ? 'Holerite atualizado com sucesso na sua área.'
-                    : 'Holerite salvo com sucesso na sua área.');
+                    ? 'Contracheque atualizado com sucesso na sua área.'
+                    : 'Contracheque salvo com sucesso na sua área.');
             } else if (result.reason === 'auth') {
                 askForLogin(`/acesso?redirect=${encodeURIComponent(location.pathname)}`);
             } else {
                 setSaveFeedback('Aguarde a conclusão do cálculo antes de salvar.');
             }
         } catch (error) {
-            setSaveFeedback((error as Error).message || 'Falha ao salvar holerite. Tente novamente.');
+            setSaveFeedback((error as Error).message || 'Falha ao salvar contracheque. Tente novamente.');
         }
     };
 
     const openMyPayslips = () => {
-        if (account) navigate('/minha-area/holerites');
-        else askForLogin('/minha-area/holerites');
+        if (account) navigate('/minha-area/contracheques');
+        else askForLogin('/minha-area/contracheques');
     };
 
     const clearCalculator = (question: string, feedback: string) => {
@@ -287,7 +287,7 @@ export default function Calculator() {
             ? 'Carregando…'
             : unavailable
                 ? agencyError || configError || 'Configuração indisponível.'
-                : restoreError || 'Carregando holerite salvo…';
+                : restoreError || 'Carregando contracheque salvo…';
         return (
             <CalculatorStatusView
                 header={header} loading={loading} unavailable={unavailable}

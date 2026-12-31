@@ -36,7 +36,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
     calculationReady = true,
     canSaveOrExport = calculationReady,
     resultMessage = 'Calculando...',
-    resultLabel = 'Líquido do holerite',
+    resultLabel = 'Líquido do contracheque',
     errorDetail,
     totalBruto,
     totalDescontos,
@@ -114,7 +114,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                     </button>
                     <button type="button" onClick={onOpenPayslips} className={buttonClass}>
                         <User size={17} aria-hidden="true" />
-                        <span>Holerites</span>
+                        <span>Contracheques</span>
                     </button>
                     <button
                         type="button"
@@ -147,16 +147,16 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({
                             <span>Exportar</span>
                             <ChevronDown size={15} aria-hidden="true" />
                         </summary>
-                        <div className="absolute bottom-full right-0 mb-3 w-52 space-y-1 rounded-xl border border-neutral-200 bg-white p-2 text-neutral-800 shadow-xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+                        <div className="absolute bottom-full right-0 mb-3 w-56 space-y-1 rounded-xl border border-neutral-200 bg-white p-2 text-neutral-800 shadow-xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                             <button
                                 type="button"
-                                title="Exportar PDF/Holerite"
+                                title="Exportar PDF/Contracheque"
                                 onClick={() => exportFile(onExportPDF)}
                                 disabled={!canSaveOrExport}
                                 className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-transparent px-3 text-body font-semibold transition-colors hover:bg-neutral-100 disabled:opacity-50 dark:bg-transparent dark:hover:bg-neutral-800"
                             >
                                 <FileText size={17} className="text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-                                <span>PDF / Holerite</span>
+                                <span>PDF / Contracheque</span>
                             </button>
                             <button
                                 type="button"

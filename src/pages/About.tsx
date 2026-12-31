@@ -13,7 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 
 const ABOUT_PAGE_TITLE =
-  'Quem Somos — Salário do Servidor | Simulador de Holerites';
+  'Quem Somos — Salário do Servidor | Simulador de Contracheques';
 
 interface QuickPillar {
   title: string;
@@ -31,7 +31,7 @@ const QUICK_PILLARS: QuickPillar[] = [
   {
     title: 'Gratuito e sem cadastro para simular',
     description:
-      'Escolha o órgão, preencha os parâmetros da competência e confira o holerite detalhado direto no navegador.',
+      'Escolha o órgão, preencha os parâmetros da competência e confira o contracheque detalhado direto no navegador.',
   },
   {
     title: 'Regras versionadas por competência e órgão',
@@ -93,7 +93,7 @@ export default function About() {
           </div>
 
           <h1 className="mt-5 max-w-4xl text-h1 font-extrabold tracking-tight text-white md:text-display-lg">
-            Transparência para entender cada linha do seu holerite.
+            Transparência para entender cada linha do seu contracheque.
           </h1>
 
           <p className="mt-4 max-w-3xl text-body-xl leading-relaxed text-neutral-300">
@@ -199,7 +199,7 @@ export default function About() {
                 </h3>
               </div>
               <p className="mt-4 text-body-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
-                Ser a principal referência independente em simulação de holerites e conferência remuneratória para servidores do PJU e do MPU, com as normas de cada ramo.
+                Ser a principal referência independente em simulação de contracheques e conferência remuneratória para servidores do PJU e do MPU, com as normas de cada ramo.
               </p>
             </article>
           </div>
@@ -241,7 +241,7 @@ export default function About() {
                   Comece agora
                 </p>
                 <h2 className="mt-2 text-h2 font-extrabold tracking-tight text-white md:text-h1">
-                  Pronto para simular seu holerite?
+                  Pronto para simular seu contracheque?
                 </h2>
                 <p className="mt-3 text-body-lg leading-relaxed text-neutral-300">
                   Acesse os simuladores disponíveis gratuitamente ou ajude a manter este projeto independente sempre atualizado.
@@ -253,7 +253,7 @@ export default function About() {
                   to="/#simulators"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-body-lg font-bold text-white transition-colors hover:bg-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
                 >
-                  <span>Explorar simuladores de holerite</span>
+                  <span>Explorar simuladores de contracheque</span>
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
 

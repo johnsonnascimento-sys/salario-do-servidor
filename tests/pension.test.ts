@@ -415,7 +415,7 @@ test('PSS conta cada faixa desde o mínimo publicado e deixa a última aberta', 
     assert.equal(calculatePssBreakdown(1_000_000_000, table).brackets.at(-1)?.max, Infinity);
 });
 
-test('PSS reproduz as contribuições de dois holerites da JMU (10/2025 e 10/2026)', () => {
+test('PSS reproduz as contribuições de dois contracheques da JMU (10/2025 e 10/2026)', () => {
     const faixas = (limits: number[]) => [0.075, 0.09, 0.12, 0.14, 0.145, 0.165].map((rate, index) => ({
         min: index ? Number((limits[index - 1] + 0.01).toFixed(2)) : 0, max: limits[index], rate,
     }));
