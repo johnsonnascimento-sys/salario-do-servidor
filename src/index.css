@@ -239,8 +239,6 @@
         .calculator-sidebar-sticky {
             position: sticky;
             top: 1rem;
-            max-height: calc(100dvh - 2rem);
-            overflow-y: auto;
         }
     }
 
