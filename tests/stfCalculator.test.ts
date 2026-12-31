@@ -198,7 +198,9 @@ test('STF: horas extras, adicional noturno e demais verbas vêm da ficha', () =>
 test('STF: ficha, lista de reserva e migration iguais; a migration só grava sobre a ficha vazia', async () => {
     const fallback = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'stf')!;
     for (const key of ['org_name', 'short_name', 'status', 'description', 'display_order'] as const) assert.equal(fallback[key], sheet[key], key);
-    assert.deepEqual(JSON.parse(migration.split('$stf_config$')[1]), sheet.configuration);
+    const { healthAssistance: _ha, ...initialCapabilities } = sheet.configuration.org_capabilities;
+    const initialSheet = { ...sheet, configuration: { ...sheet.configuration, org_capabilities: initialCapabilities } };
+    assert.deepEqual(JSON.parse(migration.split('$stf_config$')[1]), initialSheet.configuration);
     const db = new PGlite();
     try {
         await db.exec(`CREATE TABLE public.org_config (org_slug text PRIMARY KEY, org_name text, short_name text, power_name text, sphere text,
@@ -210,7 +212,7 @@ test('STF: ficha, lista de reserva e migration iguais; a migration só grava sob
         await db.exec(migration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'cnj').status, 'coming_soon');
-        assert.deepEqual(first.find(row => row.org_slug === 'stf'), sheet);
+        assert.deepEqual(first.find(row => row.org_slug === 'stf'), initialSheet);
         const acts = (await db.query<any>('SELECT document FROM normative_acts')).rows.map(row => row.document);
         assert.equal(acts.length, 10);
         const items = acts.flatMap(act => act.applications);

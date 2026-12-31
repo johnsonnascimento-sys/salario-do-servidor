@@ -209,7 +209,10 @@ test('Troca de órgão: escolhas que só existem na Justiça Eleitoral não segu
 test('Justiça Eleitoral: ficha, lista de reserva e migration iguais; a migration só grava sobre a ficha vazia', async () => {
     const fallback = FALLBACK_PUBLIC_ORG_CATALOG.find(item => item.org_slug === 'tse')!;
     for (const key of ['org_name', 'short_name', 'status', 'description', 'display_order'] as const) assert.equal(fallback[key], sheet[key], key);
-    assert.deepEqual(JSON.parse(migration.split('$je_config$')[1]), configuration);
+    const { healthAssistance: _ha, ...initialCapabilities } = configuration.org_capabilities;
+    const initialConfiguration = { ...configuration, org_capabilities: initialCapabilities };
+    const initialSheet = { ...sheet, configuration: initialConfiguration };
+    assert.deepEqual(JSON.parse(migration.split('$je_config$')[1]), initialConfiguration);
 
     const db = new PGlite();
     try {
@@ -222,7 +225,7 @@ test('Justiça Eleitoral: ficha, lista de reserva e migration iguais; a migratio
         await db.exec(migration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'tre-sp').status, 'coming_soon');
-        assert.deepEqual(first.find(row => row.org_slug === 'tse'), sheet);
+        assert.deepEqual(first.find(row => row.org_slug === 'tse'), initialSheet);
         const acts = (await db.query<any>('SELECT document FROM normative_acts')).rows.map(row => row.document);
         assert.equal(acts.length, JSON.parse(migration.split('$je_norms$')[1]).length);
         const ids = acts.flatMap(act => act.applications.map((item: any) => item.id));

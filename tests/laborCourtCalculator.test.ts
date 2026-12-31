@@ -151,7 +151,7 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
     for (const key of ['org_name', 'short_name', 'status', 'description', 'display_order'] as const) assert.equal(fallback[key], sheet[key], key);
     // A tabela do exterior e as notas atuais da GAACTA entraram depois, em migrations próprias.
     const { abroad: _abroad, ...nationalDailies } = configuration.dailies_rules;
-    const { org_capabilities: capabilities } = configuration;
+    const { healthAssistance: _ha, ...capabilities } = configuration.org_capabilities;
     assert.deepEqual(JSON.parse(migration.split('$jt_config$')[1]), { ...configuration, dailies_rules: nationalDailies,
         org_capabilities: { ...capabilities, specialCompensation: { ...capabilities.specialCompensation, ...JSON.parse(notesMigration.split('$old$')[1]) } } });
 
@@ -171,7 +171,7 @@ test('Justiça do Trabalho: ficha, lista de reserva e migration iguais; a migrat
         await db.exec(notesMigration);
         const first = await rows();
         assert.equal(first.find(row => row.org_slug === 'trt2').status, 'coming_soon');
-        assert.deepEqual(first.find(row => row.org_slug === 'tst'), sheet);
+        assert.deepEqual(first.find(row => row.org_slug === 'tst'), { ...sheet, configuration: { ...configuration, org_capabilities: capabilities } });
         const acts = (await db.query<any>('SELECT document FROM normative_acts')).rows.map(row => row.document);
         assert.ok(acts.length >= 15);
         for (const act of acts) {
