@@ -19,8 +19,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ workplaces, onShowAll }) => 
       <div className="home-hero__stage-glow absolute inset-0 opacity-70" />
     </div>
 
-    <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-14">
-      <div className="lg:col-span-6">
+    <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-14">
+      <div className="lg:col-span-6 lg:pt-24">
         <h1 className="text-h1 font-extrabold tracking-tight text-white sm:text-display-lg">
           Seu salário no <span className="text-brand-sky">PJU</span> e no <span className="text-brand-sky">MPU</span>, item por item.
         </h1>
