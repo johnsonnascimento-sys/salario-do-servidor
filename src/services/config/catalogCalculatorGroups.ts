@@ -63,3 +63,12 @@ export const getPowerHubByBranch = (branch?: string): PowerHubDefinition | undef
   if (!normalized) return undefined;
   return calculatorPowerHubs.find((hub) => hub.branch === normalized);
 };
+
+export const isGeneralRuleOrgSlug = (orgSlug?: string, branch?: string): boolean => {
+  const normalized = orgSlug?.trim().toLowerCase();
+  if (!normalized) return false;
+  if (branch) {
+    return getPowerHubByBranch(branch)?.general_slug === normalized;
+  }
+  return calculatorPowerHubs.some((hub) => hub.general_slug === normalized);
+};

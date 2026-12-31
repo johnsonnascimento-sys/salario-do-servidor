@@ -1,14 +1,13 @@
+import { isGeneralRuleOrgSlug } from '../../services/config/catalogCalculatorGroups';
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import React, { useEffect, useId, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Clock, Mail, Scale, X } from 'lucide-react';
-import type { PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
+import { Check, Clock, Mail, X } from 'lucide-react';
+import type { PublicOrgCatalogItem } from '../../types';
 import { buildOrgPriorityMailto } from '../orgContact';
 
 interface HubOrgSwitcherModalProps {
   open: boolean;
   onClose: () => void;
-  hub: PowerHubDefinition;
   members: PublicOrgCatalogItem[];
   currentOrgSlug?: string;
   onSelectOrg: (slug: string) => void;
@@ -17,7 +16,6 @@ interface HubOrgSwitcherModalProps {
 export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
   open,
   onClose,
-  hub,
   members,
   currentOrgSlug,
   onSelectOrg,
@@ -44,12 +42,14 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
 
   if (!open) return null;
 
-  const readySpecific = members.filter(
-    (item) => (item.status === 'active' || item.status === 'beta') && item.org_slug !== hub.general_slug
+  const ready = members.filter(
+    (item) => (item.status === 'active' || item.status === 'beta') && !isGeneralRuleOrgSlug(item.org_slug, item.branch)
   );
-  const generalOrg = members.find(
-    (item) => item.org_slug === hub.general_slug && (item.status === 'active' || item.status === 'beta')
-  );
+  const groups = [
+    { id: 'pju', title: 'Poder Judiciário da União', items: ready.filter((item) => item.branch === 'pju') },
+    { id: 'mpu', title: 'Ministério Público da União', items: ready.filter((item) => item.branch === 'mpu') },
+    { id: 'outros', title: 'Outros órgãos', items: ready.filter((item) => item.branch !== 'pju' && item.branch !== 'mpu') },
+  ].filter((group) => group.items.length > 0);
   const upcoming = members.filter((item) => item.status === 'coming_soon');
 
   return (
@@ -66,100 +66,68 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
         <header className="shrink-0 bg-brand-ink px-5 py-4 text-white dark:bg-neutral-950 lg:px-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-overline text-brand-sky">{hub.org_name}</p>
+              <p className="text-overline text-brand-sky">PJU e MPU</p>
               <h2 id={titleId} className="mt-0.5 text-h5 font-bold text-white">
-                Trocar tribunal na simulação
+                Trocar órgão na simulação
               </h2>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fechar seletor de tribunal"
+              aria-label="Fechar seletor de órgão"
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-neutral-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <p className="mt-1.5 text-body-xs text-neutral-300">
-            Seus dados comuns serão mantidos; apenas regras exclusivas do tribunal anterior serão ajustadas.
+            Seus dados comuns serão mantidos; apenas regras exclusivas do órgão anterior serão ajustadas.
           </p>
         </header>
         <div className="h-0.5 w-full bg-gradient-to-r from-brand-blue via-brand-sky to-brand-green" />
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-5 lg:p-6">
-          <section className="space-y-2.5">
-            <h3 className="text-overline uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Tribunais com regras próprias
-            </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {readySpecific.map((item) => {
-                const isCurrent = item.org_slug === currentOrgSlug;
-                return (
-                  <button
-                    key={item.org_slug}
-                    type="button"
-                    onClick={() => onSelectOrg(item.org_slug)}
-                    className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
-                      isCurrent
-                        ? 'border-brand-blue bg-brand-blue/5 dark:border-brand-sky dark:bg-brand-sky/10'
-                        : 'border-neutral-200 bg-white hover:border-brand-blue dark:border-neutral-700 dark:bg-neutral-800/60 dark:hover:border-brand-sky'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-body-lg font-extrabold text-brand-ink dark:text-white">
-                          {item.short_name}
-                        </span>
-                        {isCurrent && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-blue px-2.5 py-0.5 text-caption font-bold text-white dark:bg-brand-sky dark:text-brand-ink">
-                            <Check className="h-3 w-3" aria-hidden="true" /> Atual
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">
-                        {item.org_name}
-                      </p>
-                      <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{orgStatusLabel(item.status)}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {generalOrg && (
-            <section className="space-y-2.5">
+          {groups.map((group) => (
+            <section key={group.id} className="space-y-2.5">
               <h3 className="text-overline uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                Regra geral do {hub.short_name}
+                {group.title}
               </h3>
-              <button
-                type="button"
-                onClick={() => onSelectOrg(generalOrg.org_slug)}
-                className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
-                  generalOrg.org_slug === currentOrgSlug
-                    ? 'border-brand-blue bg-brand-blue/5 dark:border-brand-sky dark:bg-brand-sky/10'
-                    : 'border-neutral-200 bg-white hover:border-brand-blue dark:border-neutral-700 dark:bg-neutral-800/60 dark:hover:border-brand-sky'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <Scale className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-                  <div>
-                    <p className="text-body font-bold text-brand-ink dark:text-white">{generalOrg.org_name}</p>
-                    <p className="mt-0.5 text-body-xs text-neutral-600 dark:text-neutral-300">
-                      Lei nº 11.416/2006 e regras federais comuns, sem verbas de regulamento local.
-                    </p>
-                  </div>
-                </div>
-                {generalOrg.org_slug === currentOrgSlug ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-blue px-2.5 py-0.5 text-caption font-bold text-white dark:bg-brand-sky dark:text-brand-ink">
-                    <Check className="h-3 w-3" aria-hidden="true" /> Atual
-                  </span>
-                ) : (
-                  <ArrowRight className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-                )}
-              </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {group.items.map((item) => {
+                  const isCurrent = item.org_slug === currentOrgSlug;
+                  return (
+                    <button
+                      key={item.org_slug}
+                      type="button"
+                      onClick={() => onSelectOrg(item.org_slug)}
+                      className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                        isCurrent
+                          ? 'border-brand-blue bg-brand-blue/5 dark:border-brand-sky dark:bg-brand-sky/10'
+                          : 'border-neutral-200 bg-white hover:border-brand-blue dark:border-neutral-700 dark:bg-neutral-800/60 dark:hover:border-brand-sky'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-body-lg font-extrabold text-brand-ink dark:text-white">
+                            {item.short_name}
+                          </span>
+                          {isCurrent && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-blue px-2.5 py-0.5 text-caption font-bold text-white dark:bg-brand-sky dark:text-brand-ink">
+                              <Check className="h-3 w-3" aria-hidden="true" /> Atual
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-body-sm font-semibold text-neutral-800 dark:text-neutral-100">
+                          {item.org_name}
+                        </p>
+                        <p className="text-body-xs text-neutral-600 dark:text-neutral-300">{orgStatusLabel(item.status)}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </section>
-          )}
+          ))}
 
           {upcoming.length > 0 && (
             <section className="space-y-2.5">
@@ -191,14 +159,7 @@ export const HubOrgSwitcherModal: React.FC<HubOrgSwitcherModalProps> = ({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50 px-5 py-3.5 dark:border-neutral-800 dark:bg-neutral-950 lg:px-6">
-          <Link
-            to="/#simulators"
-            onClick={onClose}
-            className="text-body-sm font-semibold text-brand-blue hover:underline dark:text-brand-sky"
-          >
-            Ver outros poderes na Home
-          </Link>
+        <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-5 py-3.5 dark:border-neutral-800 dark:bg-neutral-950 lg:px-6">
           <button
             type="button"
             onClick={onClose}

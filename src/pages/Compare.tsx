@@ -307,12 +307,6 @@ export default function Compare() {
                 Estimativa mensal da competência atual, com as regras vigentes de cada órgão.
                 {premises.vigencia && ' Na vigência futura, só vencimentos, funções e o que deles decorre são reajustados; Imposto de Renda, previdência e benefícios são os atuais.'}
               </p>
-              {columns.some((column) => orgs.find((org) => org.slug === column.orgSlug)?.generalRule) && (
-                <p>
-                  <strong>Regra geral:</strong> a carreira básica é a mesma em todos os tribunais do Judiciário da União. Esta opção
-                  não inclui normas locais próprias; para comparar diárias, divisor de hora extra, assistência à saúde e GAACTA, selecione um tribunal específico.
-                </p>
-              )}
               {hasFederal && (
                 <p>
                   <strong>Órgãos federais:</strong> inclui sempre o auxílio-alimentação e o adicional de qualificação escolhido na opção. Não inclui vantagens pessoais,

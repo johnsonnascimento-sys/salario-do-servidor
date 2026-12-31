@@ -1,7 +1,7 @@
 import { orgStatusLabel } from '../../services/config/orgStatusLabel';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, Mail, Scale } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, Mail } from 'lucide-react';
 import type { PowerHubDefinition, PublicOrgCatalogItem } from '../../types';
 import { buildOrgPriorityMailto } from '../orgContact';
 
@@ -22,9 +22,6 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
 }) => {
   const readySpecific = members.filter(
     (item) => (item.status === 'active' || item.status === 'beta') && item.org_slug !== hub.general_slug
-  );
-  const generalOrg = members.find(
-    (item) => item.org_slug === hub.general_slug && (item.status === 'active' || item.status === 'beta')
   );
   const upcoming = members.filter((item) => item.status === 'coming_soon');
 
@@ -105,40 +102,6 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
               </div>
             </section>
 
-            {generalOrg && (
-              <section aria-labelledby="hub-general-title" className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Scale className="h-5 w-5 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-                  <h2 id="hub-general-title" className="text-h4 font-bold text-brand-ink dark:text-white">
-                    Regra geral do {hub.short_name} (Lei nº 11.416/2006)
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectOrg(generalOrg.org_slug)}
-                  className="group flex w-full flex-col justify-between gap-4 rounded-2xl border border-brand-blue/30 bg-brand-blue/5 p-6 text-left transition-all hover:border-brand-blue hover:bg-brand-blue/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:hover:border-brand-sky sm:flex-row sm:items-center"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-h4 font-extrabold text-brand-ink dark:text-white">
-                        {generalOrg.org_name}
-                      </span>
-                      <span className="rounded-full border border-brand-blue/25 bg-white px-2.5 py-0.5 text-caption font-semibold text-brand-blue dark:border-brand-sky/30 dark:bg-neutral-900 dark:text-brand-sky">
-                        Carreira comum
-                      </span>
-                    </div>
-                    <p className="text-body-sm text-neutral-700 dark:text-neutral-200">
-                      Ideal para servidores do CNJ simularem vencimento, GAJ, FC/CJ, AQ, benefícios PJU, férias, 13º, PSS/Funpresp-Jud, IR e horas extras padrão (40h/200). Verbas dependentes de regulamento local ficam desabilitadas.
-                    </p>
-                  </div>
-                  <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-ink px-5 py-2.5 text-body-sm font-bold text-white transition-colors group-hover:bg-brand-blue dark:bg-brand-blue dark:group-hover:bg-brand-blue-dark">
-                    <span>Usar Regra geral</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </button>
-              </section>
-            )}
-
             {upcoming.length > 0 && (
               <section aria-labelledby="hub-upcoming-title" className="space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -148,9 +111,6 @@ export const HubOrgSelectorView: React.FC<HubOrgSelectorViewProps> = ({
                       Tribunais com normas locais em breve ({upcoming.length})
                     </h2>
                   </div>
-                  <span className="text-caption text-neutral-500 dark:text-neutral-400">
-                    Enquanto validamos os regulamentos locais, utilize a Regra geral.
-                  </span>
                 </div>
                 <ul role="list" className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                   {upcoming.map((item) => (

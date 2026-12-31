@@ -19,17 +19,19 @@ import { hasConfirmedMonthlyIncomeTaxTable } from '../config/monthlyIncomeTaxTab
 import { resolveMonth, validCompetence } from '../config/monthlyRule';
 import { listRawPublicOrgCatalog } from '../config/orgCatalogService';
 import { isSpecificGratificationAllowedForCareer, resolveOrgCapabilities } from '../config/orgCapabilities';
-import { getPowerHubByBranch } from '../config/catalogCalculatorGroups';
+import { isGeneralRuleOrgSlug } from '../config/catalogCalculatorGroups';
 import { buildComparisonState, resolveFederalComparisonSelection, type ComparisonPremises, type ComparisonSelection } from './careerComparison';
 
 export async function listQuickSimulationOrgs() {
   const catalog = await listRawPublicOrgCatalog();
-  return catalog.filter(item => isQuickSimulationOrg(item.branch, item.status) && !item.is_hub).map(item => ({
-    slug: item.org_slug,
-    name: item.org_name,
-    status: item.status,
-    generalRule: getPowerHubByBranch(item.branch)?.general_slug === item.org_slug,
-  }));
+  return catalog
+    .filter(item => isQuickSimulationOrg(item.branch, item.status) && !item.is_hub && !isGeneralRuleOrgSlug(item.org_slug, item.branch))
+    .map(item => ({
+      slug: item.org_slug,
+      name: item.org_name,
+      status: item.status,
+      generalRule: false,
+    }));
 }
 
 export const isQuickSimulationOrg = (branch?: string, status?: string) =>

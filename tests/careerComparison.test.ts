@@ -240,28 +240,19 @@ for (const { value: cargo, label } of pmDefault.options.cargos) {
 [...Object.values(caboFigures.labels), ...Object.values(analista.labels), spellOut('GAJ'), spellOut('GAMPU'), spellOut('Técnico do MPU'),
   ...['fc1', 'cj4', 'cc7', 'cne'].map(functionLabel)].forEach((label) => assertSpelledOut(label ?? ''));
 
-// Todos os tribunais ativos/beta aparecem individualmente antes da regra geral; com collapseGeneralRule só ela aparece.
+// Todos os tribunais/órgãos ativos/beta aparecem individualmente, sem a regra geral.
 const comparable = listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG);
 comparable.forEach((org) => assertSpelledOut(org.name));
-assert.ok(comparable.some((org) => org.slug === 'pju-geral' && org.generalRule));
+assert.ok(!comparable.some((org) => org.slug === 'pju-geral' || org.generalRule), 'regra geral não deve ser listada no comparador');
 assert.ok(comparable.some((org) => org.name === 'Ministério Público da União' && !org.generalRule));
 assert.ok(comparable.some((org) => org.slug === 'jmu' && !org.generalRule));
 assert.ok(comparable.some((org) => org.slug === 'cjf' && !org.generalRule));
-const jmuIdx = comparable.findIndex((org) => org.slug === 'jmu');
-const cjfIdx = comparable.findIndex((org) => org.slug === 'cjf');
-const generalIdx = comparable.findIndex((org) => org.slug === 'pju-geral');
-assert.ok(jmuIdx >= 0 && cjfIdx >= 0 && generalIdx > jmuIdx && generalIdx > cjfIdx, 'órgãos concretos devem vir antes de pju-geral');
 assert.equal(resolveComparableSlug('jmu', FALLBACK_PUBLIC_ORG_CATALOG), 'jmu');
 assert.equal(resolveComparableSlug('mpu', FALLBACK_PUBLIC_ORG_CATALOG), 'mpu');
 assert.equal(resolveComparableSlug('stf', FALLBACK_PUBLIC_ORG_CATALOG), 'stf');
+assert.equal(resolveComparableSlug('pju-geral', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 assert.equal(resolveComparableSlug('cnj', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
 assert.equal(resolveComparableSlug('', FALLBACK_PUBLIC_ORG_CATALOG), undefined);
-// Modo collapseGeneralRule continua agrupando na regra geral (usado em ?modo=carreira).
-const collapsed = listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG, { collapseGeneralRule: true });
-assert.ok(collapsed.some((org) => org.slug === 'pju-geral' && org.generalRule));
-assert.ok(!collapsed.some((org) => ['jmu', 'cjf'].includes(org.slug)));
-// Sem a regra geral disponível, os órgãos do grupo continuam na lista.
-assert.ok(listComparableOrgs(FALLBACK_PUBLIC_ORG_CATALOG.filter((item) => item.org_slug !== 'pju-geral'), { collapseGeneralRule: true }).some((org) => org.slug === 'jmu'));
 
 // Valores e regras de referência: não alteram bruto, descontos nem líquido.
 const baseRefConfig = {
