@@ -62,7 +62,7 @@ for (const org of orgaos) {
     test(`${org.toUpperCase()} ${scenario.month}/${scenario.year}: líquido, bruto e descontos iguais aos da calculadora`, async ({ page }) => {
       const { year, month, fullMonth, cargo, padrao, regime, fc, aq, dependents } = scenario;
       await openQuick(page, org);
-      await page.getByLabel('Ano da folha').fill(year);
+      await page.getByLabel('Ano da folha').selectOption(year);
       await page.getByLabel('Mês da folha').selectOption(month);
       await chooseQuickCareer(page, cargo, padrao);
       if (fc) await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
@@ -228,19 +228,30 @@ test('o MPU oferece GAS e aplica seu padrão de previdência na transferência',
   for (const [index, label] of fullTotals.entries()) await expect(fullTotal(page, label)).toHaveText(totals[index]);
 });
 
-test('uma competência sem tabela retira os valores e a transferência', async ({ page }) => {
+test('o seletor de ano da rápida acompanha a avançada e calcula 2027 e 2028 sem travar', async ({ page }) => {
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await expect(netValue(page)).toHaveText(reais(NET_BASELINE[0].liquido.antigo));
-  await page.getByLabel('Ano da folha').fill('2024');
-  await expect(net(page)).toContainText('Não há tabela disponível para este mês');
-  await expect(netValue(page)).toHaveCount(0);
-  await expect(barTotal(page, 'Bruto')).toHaveCount(0);
-  await page.getByLabel('Ano da folha').fill('2027');
-  await expect(net(page)).toContainText('previdência');
-  await expect(netValue(page)).toHaveCount(0);
-  await page.getByLabel('Ano da folha').fill('2026');
+  const yearField = page.getByLabel('Ano da folha');
+  await expect(yearField.locator('option')).toHaveText(['2025', '2026', '2027', '2028']);
+  await yearField.selectOption('2027');
+  await expect(net(page)).not.toContainText('Não há tabela disponível para este mês');
+  await expect(netValue(page)).toBeVisible();
+  const net2027 = await netValue(page).textContent();
+  await yearField.selectOption('2028');
+  await expect(net(page)).not.toContainText('Não há tabela disponível para este mês');
+  await expect(netValue(page)).toBeVisible();
+  await yearField.selectOption('2026');
   await expect(netValue(page)).toHaveText(reais(NET_BASELINE[0].liquido.antigo));
+
+  // Confirma que 2027 bate com a calculadora avançada.
+  await yearField.selectOption('2027');
+  await expect(netValue(page)).toHaveText(net2027!);
+  await addItems(page).click();
+  await expect(page).toHaveURL(/\/simulador\/tst$/);
+  await expect(page.getByLabel('Ano da folha')).toHaveValue('2027');
+  await irPara(page, 'Resultado');
+  await expect(fullTotal(page, 'Total Líquido (Holerite)')).toHaveText(net2027!);
 });
 
 test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
@@ -470,7 +481,7 @@ for (const viewport of widths) {
       - form "Dados da simulação":
         - combobox "Órgão"
         - combobox "Mês da folha"
-        - spinbutton "Ano da folha"
+        - combobox "Ano da folha"
         - combobox "Cargo"
         - combobox "Classe e padrão"
         - combobox "Função ou cargo em comissão"

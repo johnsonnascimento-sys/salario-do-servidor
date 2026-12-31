@@ -49,6 +49,8 @@ interface Props {
   slug: string;
   month: string;
   year: string;
+  allowedMonths?: number[];
+  allowedYears?: number[];
   dependents: string;
   dependentsInvalid: boolean;
   hasCareer: boolean;
@@ -70,7 +72,7 @@ interface Props {
 }
 
 export function QuickSimulationFields({
-  orgs, slug, month, year, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, suggestion, regime, regimeNets, orgRef,
+  orgs, slug, month, year, allowedMonths, allowedYears, dependents, dependentsInvalid, hasCareer, options, selection, activityGratification, suggestion, regime, regimeNets, orgRef,
   onOrg, onMonth, onYear, onDependents, onSelection, onRegime,
 }: Props) {
   const id = useId();
@@ -78,6 +80,12 @@ export function QuickSimulationFields({
   const qualification = options?.qualification;
   const activityOptions = activityGratification?.options ?? [];
   const functions = options ? [{ value: options.noFunctionCode, label: options.noFunctionLabel }, ...options.funcoes] : [];
+  const monthOptions = allowedMonths?.length
+    ? MONTHS.filter(item => allowedMonths.includes(Number(item.value)))
+    : MONTHS;
+  const yearOptions = allowedYears?.length
+    ? allowedYears.map(item => ({ value: String(item), label: String(item) }))
+    : (year ? [{ value: year, label: year }] : []);
   return (
     <form className={`${quickPanel} grid items-start gap-5 lg:grid-cols-2 lg:gap-8`} onSubmit={event => event.preventDefault()} aria-label="Dados da simulação">
       <div className="grid min-w-0 gap-4">
@@ -86,12 +94,8 @@ export function QuickSimulationFields({
           onChange={onOrg} />
 
         <div className="grid grid-cols-2 gap-3">
-          <SelectField label="Mês da folha" value={month} options={MONTHS} onChange={onMonth} />
-          <div className="min-w-0">
-            <label className={LABEL} htmlFor={`${id}-ano`}>Ano da folha</label>
-            <input id={`${id}-ano`} className={FIELD} type="number" min="1" max="9999" step="1" inputMode="numeric"
-              value={year} onChange={event => onYear(event.target.value)} />
-          </div>
+          <SelectField label="Mês da folha" value={month} options={monthOptions} onChange={onMonth} />
+          <SelectField label="Ano da folha" value={year} options={yearOptions} disabled={!yearOptions.length} onChange={onYear} />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
