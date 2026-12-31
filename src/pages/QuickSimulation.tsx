@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ActionFooter } from '../components/Calculator/ActionFooter';
 import { CalculatorFeedback } from '../components/Calculator/CalculatorFeedback';
 import { useLastChangeEffect } from '../components/Calculator/hooks/useLastChangeEffect';
@@ -11,7 +11,7 @@ import { SimulationModesCallout } from '../components/QuickSimulation/Simulation
 import { useQuickPayslipActions } from '../components/QuickSimulation/useQuickPayslipActions';
 import { CalculatorHeader } from '../components/Calculator/CalculatorHeader';
 import { QuickSimulationFields } from '../components/QuickSimulation/QuickSimulationFields';
-import { QuickSimulationResult } from '../components/QuickSimulation/QuickSimulationResult';
+import { QuickSimulationShortcuts } from '../components/QuickSimulation/QuickSimulationShortcuts';
 import { useQuickSimulationSession } from '../components/QuickSimulation/useQuickSimulationSession';
 import pagesSeo from '../content/page-seo.json';
 import { useDocumentSeo } from '../hooks/useDocumentSeo';
@@ -30,7 +30,6 @@ interface Calculation {
   result?: Result;
   other?: Result;
   message?: string;
-  otherUnavailable?: boolean;
 }
 
 const monthName = (month: string) =>
@@ -42,6 +41,7 @@ export default function QuickSimulation() {
   useDocumentSeo({ ...pagesSeo['simulacao-rapida'], path: '/simulacao-rapida' });
 
   const location = useLocation();
+  const navigate = useNavigate();
   const orgRef = useRef<HTMLSelectElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [barHeight, setBarHeight] = useState(120);
@@ -115,7 +115,7 @@ export default function QuickSimulation() {
       const alternative = { ...input, regimePrev: input.regimePrev === 'antigo' ? 'rpc' as const : 'antigo' as const };
       calculateQuickSimulation(slug, config, alternative)
         .then(other => { if (active) setCompleted({ input, result, other }); })
-        .catch(() => { if (active) setCompleted({ input, result, otherUnavailable: true }); });
+        .catch(() => undefined); // Sem o outro regime, a tela segue com o líquido em uso.
     }).catch(error => {
       if (active) setCompleted({ input, message: error instanceof Error && error.message ? error.message : defaultError });
     });
@@ -135,7 +135,6 @@ export default function QuickSimulation() {
           : !hasCareer ? 'Escolha o cargo para calcular.'
             : !validDependents ? 'Confira o número de dependentes.'
               : 'Calculando…');
-  const net = { regime, status, result: current?.result, other: current?.other, otherUnavailable: current?.otherUnavailable };
   const result = current?.result;
   const ready = Boolean(result);
 
@@ -182,9 +181,12 @@ export default function QuickSimulation() {
     onConfirm: focusRegime,
   } : null;
   const viewStatement = () => {
-    const title = document.getElementById('quick-result');
-    title?.scrollIntoView({ behavior: 'smooth' });
-    title?.focus({ preventScroll: true });
+    if (!selectedOrg && !returnVisit) {
+      orgRef.current?.focus();
+      return;
+    }
+    session.keepDraft();
+    navigate({ pathname: advancedTo, hash: '#resultado' }, { state: advanceState });
   };
   const resultProps = {
     ...quickActions.actions, regimeNotice,
@@ -237,19 +239,17 @@ export default function QuickSimulation() {
                 onRetryExport={ready && quickActions.failedExport ? () => quickActions.exportPayslip(quickActions.failedExport!) : undefined}
                 onDismiss={quickActions.dismissFeedback} />
             </div>
-            <div className="grid items-start gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
-              <QuickSimulationFields
-                orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
-                hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
-                activityGratification={fields?.activityGratification} suggestion={suggestion} orgRef={orgRef}
-                onOrg={session.handleOrg}
-                onMonth={session.handleMonth} onYear={session.handleYear}
-                onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
-                onDependents={session.handleDependents} onRegime={session.handleRegime}
-              />
-              <QuickSimulationResult {...net} config={config} competence={competence} advancedTo={advancedTo} advancedState={advanceState}
-                onOpenAdvanced={openAdvanced} />
-            </div>
+            <QuickSimulationFields
+              orgs={waitingAccount ? [] : orgs ?? []} slug={slug} {...reference} dependents={dependents} dependentsInvalid={!validDependents}
+              hasCareer={hasCareer} options={fields?.options} selection={fields?.selection} regime={regime}
+              regimeNets={regimeNotice?.nets ?? null}
+              activityGratification={fields?.activityGratification} suggestion={suggestion} orgRef={orgRef}
+              onOrg={session.handleOrg}
+              onMonth={session.handleMonth} onYear={session.handleYear}
+              onSelection={patch => session.handleSelection({ ...(fields?.selection ?? wanted), ...patch })}
+              onDependents={session.handleDependents} onRegime={session.handleRegime}
+            />
+            <QuickSimulationShortcuts config={config} advancedTo={advancedTo} advancedState={advanceState} onOpenAdvanced={openAdvanced} />
           </section>
           <LivePayslipSidebar {...resultProps} state={shownState} courtConfig={config} agencyName={selectedOrg?.name}
             resultRows={result?.resultRows ?? []} dailiesResultRows={result?.dailiesResultRows ?? []}

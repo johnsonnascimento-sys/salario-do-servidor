@@ -11,11 +11,19 @@ const regimes = {
   nao_sei: 'Não sei',
 } as const;
 const reais = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-const net = (page: Page) => page.locator('[data-quick-net]').filter({ visible: true });
-const netValue = (page: Page) => net(page).locator('[data-quick-net-value]');
+// O resultado aparece uma vez só: no quadro lateral (1280 px ou mais) ou na barra de baixo.
+const net = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1280
+  ? page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' })
+  : page.locator('[data-calculator-results-bar]').filter({ visible: true });
+const netValue = (page: Page) => net(page).getByText('Líquido do holerite', { exact: true })
+  .locator('xpath=following-sibling::p').filter({ hasText: /R\$/ });
+const regimeNets = (page: Page) => page.getByRole('form', { name: 'Dados da simulação' })
+  .getByLabel('Líquido do holerite nos dois regimes');
+const barTotal = (page: Page, label: 'Bruto' | 'Descontos') => page.locator('.calculator-mobile-only[data-calculator-results-bar]')
+  .getByText(label, { exact: true }).locator('xpath=following-sibling::p');
 const orgField = (page: Page) => page.getByRole('combobox', { name: 'Órgão', exact: true });
 const answerField = (page: Page, regime: keyof typeof regimes) => page.getByRole('radio', { name: regimes[regime], exact: true });
-const addItems = (page: Page) => page.getByRole('link', { name: 'Abrir simulação avançada' });
+const addItems = (page: Page) => modeMenu(page).getByRole('link', { name: 'Avançado' });
 
 async function openQuick(page: Page, slug: string) {
   if (useFixture) await mockDatabase(page, slug);
@@ -44,11 +52,9 @@ function fullTotal(page: Page, label: typeof fullTotals[number]) {
 }
 
 async function quickTotals(page: Page) {
-  const fields = [
-    page.locator('[data-quick-bruto]'), page.locator('[data-quick-descontos]'), netValue(page),
-  ];
-  await expect(addItems(page)).toBeVisible();
-  return await Promise.all(fields.map(field => field.innerText()));
+  await expect(netValue(page)).toBeVisible();
+  const fields = [barTotal(page, 'Bruto'), barTotal(page, 'Descontos'), netValue(page)];
+  return await Promise.all(fields.map(async field => (await field.textContent() ?? '').trim()));
 }
 
 for (const org of orgaos) {
@@ -112,16 +118,16 @@ for (const baseline of NET_BASELINE) {
     await expect(netValue(page)).toHaveText(reais(baseline.liquido.antigo));
     await expect(net(page)).toContainText('não confirmado');
     await answerField(page, 'nao_sei').check();
-    await expect(net(page)).toContainText(reais(baseline.liquido.antigo));
-    await expect(net(page)).toContainText(reais(baseline.liquido.rpc));
+    await expect(regimeNets(page)).toContainText(reais(baseline.liquido.antigo));
+    await expect(regimeNets(page)).toContainText(reais(baseline.liquido.rpc));
     await answerField(page, 'rpc').check();
     await expect(netValue(page)).toHaveText(reais(baseline.liquido.rpc));
-    await expect(net(page)).toContainText('Com teto do INSS (confirmado)');
+    await expect(net(page)).toContainText(/teto do INSS \(confirmado\)/i);
   });
 }
 
 for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
-  test(`Abrir simulação avançada mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
+  test(`passar para a avançada mantém a simulação e a resposta ${answer ?? 'em branco'}`, async ({ page }) => {
     await openQuick(page, 'tst');
     await page.getByLabel('Mês da folha').selectOption('02');
     await chooseQuickCareer(page, 'analista', 'C13');
@@ -158,8 +164,6 @@ for (const answer of [undefined, 'antigo', 'rpc', 'nao_sei'] as const) {
 
 const activityField = (page: Page) => page.getByLabel('Gratificação de atividade', { exact: true });
 const activityPss = (page: Page) => page.getByRole('checkbox', { name: 'Incluir a gratificação no cálculo da previdência (PSS)' });
-const activityLine = (page: Page, name: string) => page.getByRole('complementary', { name: 'Seu salário no mês' })
-  .getByText(name, { exact: true });
 
 test('a GAE é opcional e dá os mesmos totais da calculadora completa', async ({ page }) => {
   await openQuick(page, 'tst');
@@ -170,7 +174,7 @@ test('a GAE é opcional e dá os mesmos totais da calculadora completa', async (
   await page.getByLabel('Função ou cargo em comissão').selectOption('fc1');
   await expect(page.getByRole('alert')).toContainText('vedada a percepção da GAE');
   await page.getByLabel('Função ou cargo em comissão').selectOption('0');
-  await expect(activityLine(page, 'Gratificação de Atividade Externa (GAE)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[3].liquido.antigo));
   await expect(activityPss(page)).toBeChecked();
   const totals = await quickTotals(page);
 
@@ -189,7 +193,7 @@ test('a GAS segue o padrão de previdência do TST e preserva a escolha ao abrir
   await openQuick(page, 'tst');
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await activityField(page).selectOption('gas');
-  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[0].liquido.antigo));
   await expect(activityPss(page)).toBeChecked();
   const withPss = await quickTotals(page);
 
@@ -215,7 +219,7 @@ test('o MPU oferece GAS e aplica seu padrão de previdência na transferência',
   await expect(activityField(page).locator('option[value="projeto"], option[value="pericia"]')).toHaveCount(0);
   await activityField(page).selectOption('gas');
   await expect(activityPss(page)).not.toBeChecked();
-  await expect(activityLine(page, 'Gratificação de Atividade de Segurança (GAS)')).toBeVisible();
+  await expect(netValue(page)).not.toHaveText(reais(NET_BASELINE[0].liquido.antigo));
   const totals = await quickTotals(page);
   await addItems(page).click();
   await expect(page).toHaveURL(/\/simulador\/mpu$/);
@@ -231,8 +235,7 @@ test('uma competência sem tabela retira os valores e a transferência', async (
   await page.getByLabel('Ano da folha').fill('2024');
   await expect(net(page)).toContainText('Não há tabela disponível para este mês');
   await expect(netValue(page)).toHaveCount(0);
-  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
-  await expect(addItems(page)).toHaveCount(0);
+  await expect(barTotal(page, 'Bruto')).toHaveCount(0);
   await page.getByLabel('Ano da folha').fill('2027');
   await expect(net(page)).toContainText('previdência');
   await expect(netValue(page)).toHaveCount(0);
@@ -249,8 +252,7 @@ test('se o motor ficar pendente, nenhum total aparece', async ({ page }) => {
   await chooseQuickCareer(page, 'tecnico', 'A1');
   await expect(net(page)).toContainText('a tabela escolhida não tem faixas cadastradas');
   await expect(netValue(page)).toHaveCount(0);
-  await expect(page.locator('[data-quick-bruto], [data-quick-descontos]')).toHaveCount(0);
-  await expect(addItems(page)).toHaveCount(0);
+  await expect(barTotal(page, 'Bruto')).toHaveCount(0);
 });
 
 test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só link para os simuladores', async ({ page }) => {
@@ -289,6 +291,22 @@ test('a Home abre a simulação rápida no órgão escolhido e o menu tem um só
     for (const slug of orgaos) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(1);
     for (const slug of ['pju', 'cnj', 'pmesp', 'tjsp']) await expect(orgField(page).locator(`option[value="${slug}"]`)).toHaveCount(0);
   }
+});
+
+test('o resultado aparece uma vez só e o demonstrativo abre a etapa Resultado da avançada', async ({ page }, info) => {
+  await openQuick(page, 'tst');
+  await chooseQuickCareer(page, 'analista', 'C13');
+  const valor = reais(NET_BASELINE[3].liquido.antigo);
+  await expect(netValue(page)).toHaveText(valor);
+  await expect(page.getByText('Seu salário no mês')).toHaveCount(0);
+  await expect(page.getByText(valor, { exact: true }).filter({ visible: true })).toHaveCount(1);
+  if (info.project.name !== 'computador') return;
+  await net(page).getByRole('button', { name: 'Ver demonstrativo completo' }).click();
+  await expect(page).toHaveURL(/\/simulador\/tst#resultado$/);
+  await expect(fullTotal(page, 'Total Líquido (Holerite)')).toHaveText(valor);
+  await page.goBack();
+  await expect(page.getByLabel('Cargo', { exact: true })).toHaveValue('analista');
+  await expect(netValue(page)).toHaveText(valor);
 });
 
 test('o quadro lateral e o rodapé da rápida são os da avançada', async ({ page }, info) => {
@@ -399,7 +417,7 @@ for (const viewport of widths) {
     await openQuick(page, 'tst');
     await chooseQuickCareer(page, 'analista', 'C13');
     await answerField(page, 'nao_sei').check();
-    await expect(net(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
+    await expect(regimeNets(page)).toContainText(reais(NET_BASELINE[3].liquido.rpc));
     const resumo = viewport.width < 1280
       ? page.locator('[data-calculator-results-bar]').filter({ visible: true })
       : page.getByRole('complementary', { name: 'Resumo em tempo real do holerite' });
@@ -457,7 +475,7 @@ for (const viewport of widths) {
     await expect(answerField(page, 'rpc')).toBeChecked();
     await expect(netValue(page)).toHaveText(reais(NET_BASELINE[3].liquido.rpc));
     await page.keyboard.press('Tab');
-    await expect(addItems(page)).toBeFocused();
+    await expect(page.getByLabel('Atalhos diretos para o simulador avançado').getByRole('link').first()).toBeFocused();
     if (viewport.width < 1024) {
       await expect(resumo).toBeInViewport();
     }
@@ -473,8 +491,8 @@ for (const viewport of widths) {
       });
       await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-${viewport.width}px.png` });
       if (viewport.width === 390) {
-        await page.getByRole('heading', { name: 'Seu salário no mês' }).evaluate(element => element.scrollIntoView());
-        await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-390px-resultado.png` });
+        await page.getByLabel('Atalhos diretos para o simulador avançado').evaluate(element => element.scrollIntoView());
+        await page.screenshot({ path: `${process.env.QUICK_SCREENSHOTS}/simulacao-rapida-390px-atalhos.png` });
       }
     }
   });
