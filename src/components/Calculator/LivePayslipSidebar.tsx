@@ -311,7 +311,7 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                         </button>
                     </div>
 
-                    <div className={`grid gap-2 ${calculationReady && compareTo ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    <div className="grid grid-cols-2 gap-2">
                         <button
                             type="button"
                             onClick={onOpenPayslips}
@@ -320,16 +320,6 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                             <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>Holerites</span>
                         </button>
-                        {calculationReady && compareTo && (
-                            <a
-                                href={compareTo}
-                                title="Comparar cargos ou ver progressão"
-                                className={secondaryActionClass}
-                            >
-                                <Scale className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
-                                <span>Comparar</span>
-                            </a>
-                        )}
                         <button
                             type="button"
                             onClick={onClearCalculator}
@@ -339,6 +329,16 @@ export const LivePayslipSidebar: React.FC<LivePayslipSidebarProps> = ({
                             <span>Limpar</span>
                         </button>
                     </div>
+                    {calculationReady && compareTo && (
+                        <a
+                            href={compareTo}
+                            title="Comparar cargos ou ver progressão"
+                            className={`${secondaryActionClass} w-full`}
+                        >
+                            <Scale className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                            <span>Comparar cargos / progressão</span>
+                        </a>
+                    )}
                 </div>
             </div>
         </aside>
