@@ -39,7 +39,7 @@ export function SimulationModesCallout({ current, to, state, onSwitchMode }: {
   if (!open) {
     return (
       <button type="button" onClick={() => { dismissed = false; setOpen(true); }}
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-body-sm font-semibold text-brand-blue underline underline-offset-4 dark:text-brand-sky">
+        className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-left text-body-sm font-semibold text-brand-blue underline underline-offset-4 transition-colors hover:text-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:text-brand-sky dark:hover:text-white dark:focus-visible:outline-brand-sky">
         <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
         Qual a diferença entre a Simulação Rápida e a Avançada?
       </button>
@@ -72,7 +72,7 @@ export function SimulationModesCallout({ current, to, state, onSwitchMode }: {
           Entendi
         </button>
         <Link to={to} state={state} onClick={onSwitchMode}
-          className="inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-brand-blue underline underline-offset-4 dark:text-brand-sky">
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-body-sm font-semibold text-brand-blue underline underline-offset-4 transition-colors hover:text-brand-blue-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:text-brand-sky dark:hover:text-white dark:focus-visible:outline-brand-sky">
           {current === 'quick' ? 'Ir para a Avançada' : 'Ir para a Rápida'} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>
       </div>
