@@ -12,6 +12,7 @@ const server = await createServer({
 
 try {
   await server.ssrLoadModule('/tests/careerComparison.test.ts');
+  await server.ssrLoadModule('/tests/careerChange.test.ts');
 } finally {
   await server.close();
 }

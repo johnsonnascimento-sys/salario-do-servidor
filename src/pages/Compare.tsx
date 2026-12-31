@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Scale } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { CareerChangePanel } from '../components/Compare/CareerChangePanel';
 import { CompareColumnPicker } from '../components/Compare/CompareColumnPicker';
 import { ComparePremises } from '../components/Compare/ComparePremises';
 import { CompareResultTable } from '../components/Compare/CompareResultTable';
@@ -22,6 +23,8 @@ import {
 } from '../services/compare/careerComparison';
 import { buildComparisonUrl, parseComparisonUrl } from '../services/compare/comparisonUrl';
 import { listComparableOrgs, resolveComparableSlug, type ComparableOrg } from '../services/compare/comparisonOrgs';
+import { isQuickSimulationOrg } from '../services/compare/quickComparison';
+import { FIELD, LABEL } from '../components/Compare/compareFields';
 import type { CourtConfig } from '../types';
 import { pensionRegimeAssumption } from '../utils/pensionRegimeStatus';
 
@@ -42,12 +45,14 @@ export default function Compare() {
   useDocumentSeo({ ...pagesSeo.comparar, path: '/comparar' });
 
   const [orgs, setOrgs] = useState<ComparableOrg[]>([]);
+  const [careerOrgs, setCareerOrgs] = useState<ComparableOrg[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [columns, setColumns] = useState<Column[]>([]);
   const [configs, setConfigs] = useState<Record<string, CourtConfig | null>>({});
   const [results, setResults] = useState<Record<number, Computed>>({});
   const [premises, setPremises] = useState<ComparisonPremises>({ regimePrev: 'antigo', dependentes: 0 });
   const [searchParams, setSearchParams] = useSearchParams();
+  const careerMode = searchParams.get('modo') === 'carreira';
   const initialParams = useRef(searchParams);
   const nextId = useRef(MAX_COLUMNS + 1);
   const requested = useRef(new Set<string>());
@@ -58,6 +63,7 @@ export default function Compare() {
       if (!active) return;
       const available = listComparableOrgs(items);
       setOrgs(available);
+      setCareerOrgs(listComparableOrgs(items.filter(item => isQuickSimulationOrg(item.branch, item.status))));
       setCatalogLoaded(true);
       const first = available[0]?.slug;
       if (!first) return;
@@ -72,6 +78,7 @@ export default function Compare() {
   }, []);
 
   useEffect(() => {
+    if (careerMode) return;
     for (const { orgSlug } of columns) {
       if (requested.current.has(orgSlug)) continue;
       requested.current.add(orgSlug);
@@ -80,7 +87,7 @@ export default function Compare() {
         .then((effective) => setConfigs((prev) => ({ ...prev, [orgSlug]: mapEffectiveConfigToCourtConfig(effective) })))
         .catch(() => setConfigs((prev) => ({ ...prev, [orgSlug]: null })));
     }
-  }, [columns]);
+  }, [columns, careerMode]);
 
   const resolved = columns.map((column) => {
     const config = configs[column.orgSlug];
@@ -91,6 +98,7 @@ export default function Compare() {
   );
 
   useEffect(() => {
+    if (careerMode) return;
     let active = true;
     setResults({});
     for (const { id, orgSlug, wanted } of columns) {
@@ -106,15 +114,15 @@ export default function Compare() {
         .then((computed) => { if (active) setResults((prev) => ({ ...prev, [id]: computed })); });
     }
     return () => { active = false; };
-  }, [columns, configs, premises]);
+  }, [columns, configs, premises, careerMode]);
 
   // O endereço guarda a comparação: serve para voltar do simulador e para compartilhar.
   const comparisonUrl = columns.length === 0 ? '' : buildComparisonUrl(
     resolved.map(({ column, selection }) => ({ orgSlug: column.orgSlug, wanted: selection ?? column.wanted })), premises
   ).toString();
   useEffect(() => {
-    if (comparisonUrl && comparisonUrl !== searchParams.toString()) setSearchParams(comparisonUrl, { replace: true });
-  }, [comparisonUrl, searchParams, setSearchParams]);
+    if (!careerMode && comparisonUrl && comparisonUrl !== searchParams.toString()) setSearchParams(comparisonUrl, { replace: true });
+  }, [careerMode, comparisonUrl, searchParams, setSearchParams]);
 
   const orgName = (slug: string) => orgs.find((org) => org.slug === slug)?.name ?? slug;
   const loadedOrgs = resolved.filter(({ config }) => config);
@@ -150,18 +158,34 @@ export default function Compare() {
           </span>
           <h1 className="mt-4 text-h1 font-extrabold tracking-tight sm:text-display-lg">Comparar cargos</h1>
           <p className="mt-3 max-w-2xl text-body-lg text-neutral-300">
-            Coloque lado a lado cargos do PJU e do MPU e veja a diferença no bruto e no líquido.
+            {careerMode ? 'Veja o efeito de uma progressão ou de um reajuste cadastrado no líquido mensal.'
+              : 'Coloque lado a lado cargos do PJU e do MPU e veja a diferença no bruto e no líquido.'}
           </p>
         </div>
       </section>
 
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+        {careerOrgs.length > 0 && (
+          <label className={`${LABEL} block w-full sm:max-w-xs`}>
+            Modo do comparador
+            <select className={FIELD} value={careerMode ? 'carreira' : 'cargos'} onChange={event => {
+              const next = new URLSearchParams(comparisonUrl);
+              if (event.target.value === 'carreira') next.set('modo', 'carreira');
+              setSearchParams(next);
+            }}>
+              <option value="cargos">Comparar cargos</option>
+              <option value="carreira">Simular progressão ou reajuste</option>
+            </select>
+          </label>
+        )}
         {!catalogLoaded && <p role="status" className="text-body text-neutral-600 dark:text-neutral-400">Carregando órgãos…</p>}
         {catalogLoaded && orgs.length === 0 && (
           <p role="status" className="text-body text-neutral-600 dark:text-neutral-400">Nenhum órgão disponível para comparação no momento.</p>
         )}
 
-        {columns.length > 0 && (
+        {careerMode && catalogLoaded && <CareerChangePanel orgs={careerOrgs} />}
+
+        {!careerMode && columns.length > 0 && (
           <>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {resolved.map(({ column, config, options, selection }, index) => (
