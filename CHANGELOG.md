@@ -8,6 +8,11 @@
 - Oculta a diferença enquanto há cálculo em andamento, erro, pendência, teto pendente, estimativa ou campo inválido, sem perder o `"antes"` válido; e apaga o efeito ao abrir, restaurar rascunho/holerite/rápida/atalho/guia/comparador, Limpar, Apagar rascunho, trocar de órgão, entrar, sair ou trocar de conta.
 - **Não muda:** motor de cálculo, fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
 
+## Atualização de segurança da dependência ws — 30/12/2026
+
+- Atualizado o `ws` de 8.23.1 para 8.23.4 no `package-lock.json`, para corrigir as falhas GHSA-rx28-c24h-x234 e GHSA-w7p6-25gg-jppr apontadas pelo `npm audit`.
+- **Não muda:** `package.json`, outras dependências, motor de cálculo, fórmulas, tabelas, catálogos, banco e migrations.
+
 ## Links diretos para verbas na calculadora — 30/12/2026
 
 - Adicionados links diretos por `#` para 8 assuntos no PJU e no MPU, sem incluir verba, preencher valor ou mudar enquadramento sem confirmação: `#horas-extras`, `#ferias`, `#decimo-terceiro`, `#funcao`, `#qualificacao`, `#substituicao`, `#diarias` e `#funpresp`.
