@@ -269,7 +269,7 @@ Justiça do Trabalho (`tst`), dezembro de 2026, sem função, sem AQ, sem depend
 - Entram apenas reajustes promulgados no cadastro. Parcelas posteriores a uma parcela pendente ou vetada ficam indisponíveis se o motor as aplicaria de forma acumulada. A estimativa inclui auxílio-alimentação e fica restrita ao cargo efetivo, sem função, AQ, Funpresp ou lançamentos pessoais.
 - Os testes em `tests/careerChange.test.ts` conferem os dois líquidos e a diferença diretamente com o motor nos dois regimes. Os testes em `tests/navegador/progressaoReajuste.spec.ts` cobrem PJU e MPU no computador e no celular.
 
-**Registro do item 3:** 31/12/2026, branch `claude/charming-allen-mnzfsu`.
+**Registro do item 3:** 31/12/2026, [PR 253](https://github.com/johnsonnascimento-sys/salario-do-servidor/pull/253).
 
 - **Nomes:** o cabeçalho da tabela fica preso abaixo do cabeçalho do site. Em telas com menos de 500 pixels de altura, rola junto, para não tomar a tela.
 - **Diferença:** quadro antes da tabela, sempre em relação à primeira opção. Sem um dos líquidos, mostra o motivo em vez da diferença.
