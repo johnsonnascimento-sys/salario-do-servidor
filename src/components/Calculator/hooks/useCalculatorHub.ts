@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import type { CalculatorState, CourtConfig, PowerHubDefinition, PublicOrgCatalogItem } from '../../../types';
-import { getPowerHubByBranch } from '../../../services/config/catalogCalculatorGroups';
+import { getPowerHubByBranch, isGeneralRuleOrgSlug } from '../../../services/config/catalogCalculatorGroups';
 import { listRawPublicOrgCatalog } from '../../../services/config/orgCatalogService';
 import { sanitizeStateForOrgSwitch } from '../../../utils/orgSwitchSanitizer';
+
+const SWITCHER_BRANCHES = new Set(['pju', 'mpu']);
 
 interface UseCalculatorHubArgs {
   routeHub: PowerHubDefinition | null;
@@ -31,8 +33,12 @@ export function useCalculatorHub({
     () => routeHub ?? (courtConfig?.orgBranch ? getPowerHubByBranch(courtConfig.orgBranch) ?? null : null),
     [routeHub, courtConfig?.orgBranch]
   );
+  const canSwitchOrg = Boolean(
+    routeHub || (courtConfig?.orgBranch && SWITCHER_BRANCHES.has(courtConfig.orgBranch))
+  );
 
   const [hubMembers, setHubMembers] = useState<PublicOrgCatalogItem[]>([]);
+  const [switcherMembers, setSwitcherMembers] = useState<PublicOrgCatalogItem[]>([]);
   const [loadingHubMembers, setLoadingHubMembers] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [switchFeedback, setSwitchFeedback] = useState<HubSwitchFeedback | null>(null);
@@ -41,17 +47,26 @@ export function useCalculatorHub({
   latestStateRef.current = state;
 
   useEffect(() => {
-    if (!hub) {
+    if (!hub && !canSwitchOrg) {
       setHubMembers([]);
+      setSwitcherMembers([]);
       return;
     }
     let active = true;
     setLoadingHubMembers(true);
     listRawPublicOrgCatalog()
       .then((items) => {
-        if (active) {
-          setHubMembers(items.filter((item) => item.branch === hub.branch));
-        }
+        if (!active) return;
+        setHubMembers(hub ? items.filter((item) => item.branch === hub.branch) : []);
+        setSwitcherMembers(
+          canSwitchOrg
+            ? items.filter(
+                (item) =>
+                  SWITCHER_BRANCHES.has(item.branch) &&
+                  !isGeneralRuleOrgSlug(item.org_slug, item.branch)
+              )
+            : []
+        );
       })
       .finally(() => {
         if (active) setLoadingHubMembers(false);
@@ -59,7 +74,7 @@ export function useCalculatorHub({
     return () => {
       active = false;
     };
-  }, [hub]);
+  }, [hub, canSwitchOrg]);
 
   useEffect(() => {
     const nextSlug = courtConfig?.orgSlug;
@@ -75,7 +90,7 @@ export function useCalculatorHub({
       setState(nextState);
     }
     setSwitchFeedback({
-      title: `Tribunal alterado para ${courtConfig.orgName || courtConfig.orgShortName || nextSlug}.`,
+      title: `Órgão alterado para ${courtConfig.orgName || courtConfig.orgShortName || nextSlug}.`,
       adjustments,
     });
   }, [courtConfig, setState]);
@@ -95,7 +110,9 @@ export function useCalculatorHub({
 
   return {
     hub,
+    canSwitchOrg,
     hubMembers,
+    switcherMembers,
     loadingHubMembers,
     switcherOpen,
     openSwitcher,

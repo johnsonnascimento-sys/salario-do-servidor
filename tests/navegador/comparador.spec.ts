@@ -2,13 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { botoesCobertos, mockDatabase, semRolagemLateral } from './apoio/calculadora';
 
 async function openComparison(page: Page) {
-  if (!process.env.E2E_BASE_URL) await mockDatabase(page, 'pju-geral', [], { catalogoCompleto: true });
+  if (!process.env.E2E_BASE_URL) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
   await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
   await page.goto('/comparar');
   const first = page.getByRole('group', { name: 'Opção 1' });
   const second = page.getByRole('group', { name: 'Opção 2' });
   for (const [option, cargo, padrao] of [[first, 'tecnico', 'A1'], [second, 'analista', 'C13']] as const) {
-    await option.getByLabel('Órgão').selectOption('pju-geral');
+    await option.getByLabel('Órgão').selectOption('tst');
     await option.getByLabel('Cargo', { exact: true }).selectOption(cargo);
     await option.getByLabel('Classe/Padrão').selectOption(padrao);
   }

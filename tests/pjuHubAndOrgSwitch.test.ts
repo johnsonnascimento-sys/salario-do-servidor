@@ -5,6 +5,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, create } from 'react-test-renderer';
 import { HubOrgSelectorView } from '../src/components/Calculator/HubOrgSelectorView';
+import { HubOrgSwitcherModal } from '../src/components/Calculator/HubOrgSwitcherModal';
 import { getPowerHubBySlug } from '../src/services/config/catalogCalculatorGroups';
 import { mapEffectiveConfigToCourtConfig } from '../src/services/config/mapEffectiveConfig';
 import { resolveOrgCapabilities, isDailiesEnabled } from '../src/services/config/orgCapabilities';
@@ -13,7 +14,7 @@ import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToP
 import { INITIAL_STATE, type CalculatorState, type CourtConfig, type PublicOrgCatalogItem } from '../src/types';
 import { sanitizeStateForOrgSwitch } from '../src/utils/orgSwitchSanitizer';
 
-test('HubOrgSelectorView renderiza tribunais validados, Regra geral e tribunais em breve', async () => {
+test('HubOrgSelectorView renderiza tribunais validados e em breve sem exibir Regra geral', async () => {
   const hub = getPowerHubBySlug('pju')!;
   const members: PublicOrgCatalogItem[] = [
     {
@@ -81,7 +82,8 @@ test('HubOrgSelectorView renderiza tribunais validados, Regra geral e tribunais 
   const text = JSON.stringify(tree.toJSON());
   assert.match(text, /Tribunais com regras próprias/);
   assert.doesNotMatch(text, /regras próprias validadas/, 'a lista também traz simuladores em beta');
-  assert.match(text, /Regra geral do.*PJU/);
+  assert.doesNotMatch(text, /Regra geral/);
+  assert.doesNotMatch(text, /Usar Regra geral/);
   assert.match(text, /Tribunais com normas locais em breve/);
   assert.match(text, /Justiça Militar da União/);
   assert.match(text, /Justiça Federal \(CJF e TRFs\)/);
@@ -103,14 +105,100 @@ test('HubOrgSelectorView renderiza tribunais validados, Regra geral e tribunais 
   });
   assert.equal(selectedSlug, 'jmu');
 
-  const generalButton = tree.root
-    .findAllByType('button')
-    .find((btn) => textOf(btn).includes('Usar Regra geral'));
-  assert.ok(generalButton);
   await act(async () => {
-    generalButton.props.onClick();
+    tree.unmount();
   });
-  assert.equal(selectedSlug, 'pju-geral');
+});
+
+test('HubOrgSwitcherModal exibe PJU e MPU sem Regra geral e sem botão Ver outros poderes na Home', async () => {
+  const members: PublicOrgCatalogItem[] = [
+    {
+      org_slug: 'pju-geral',
+      org_name: 'Poder Judiciário da União — Regra geral',
+      short_name: 'PJU (Regra geral)',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'active',
+      display_order: 5,
+    },
+    {
+      org_slug: 'jmu',
+      org_name: 'Justiça Militar da União',
+      short_name: 'JMU',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'active',
+      display_order: 10,
+    },
+    {
+      org_slug: 'mpu',
+      org_name: 'MPU (MPM, MPF, MPT, MPDFT e CNMP)',
+      short_name: 'MPU',
+      power_name: 'MPU',
+      sphere: 'federal',
+      branch: 'mpu',
+      status: 'beta',
+      display_order: 200,
+    },
+    {
+      org_slug: 'cnj',
+      org_name: 'Conselho Nacional de Justiça',
+      short_name: 'CNJ',
+      power_name: 'PJU',
+      sphere: 'federal',
+      branch: 'pju',
+      status: 'coming_soon',
+      display_order: 120,
+    },
+  ];
+
+  let selectedSlug = '';
+  let tree!: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(HubOrgSwitcherModal, {
+          open: true,
+          onClose: () => {},
+          members,
+          currentOrgSlug: 'jmu',
+          onSelectOrg: (slug) => {
+            selectedSlug = slug;
+          },
+        })
+      )
+    );
+  });
+
+  const text = JSON.stringify(tree.toJSON());
+  assert.match(text, /Trocar órgão na simulação/);
+  assert.match(text, /órgão anterior/);
+  assert.match(text, /Poder Judiciário da União/);
+  assert.match(text, /Ministério Público da União/);
+  assert.match(text, /Justiça Militar da União/);
+  assert.doesNotMatch(text, /Regra geral/);
+  assert.doesNotMatch(text, /pju-geral/);
+  assert.doesNotMatch(text, /Ver outros poderes na Home/);
+
+  const textOf = (node: any): string =>
+    typeof node === 'string'
+      ? node
+      : Array.isArray(node?.children)
+        ? node.children.map(textOf).join(' ')
+        : '';
+
+  const mpuButton = tree.root
+    .findAllByType('button')
+    .find((btn) => textOf(btn).includes('MPU'));
+  assert.ok(mpuButton);
+  await act(async () => {
+    mpuButton.props.onClick();
+  });
+  assert.equal(selectedSlug, 'mpu');
 
   await act(async () => {
     tree.unmount();

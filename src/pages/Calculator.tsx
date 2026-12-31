@@ -237,7 +237,7 @@ export default function Calculator() {
     });
 
     const {
-        hub, hubMembers, loadingHubMembers, switcherOpen, openSwitcher, closeSwitcher,
+        canSwitchOrg, hubMembers, switcherMembers, loadingHubMembers, switcherOpen, openSwitcher, closeSwitcher,
         selectHubOrg, switchFeedback, dismissSwitchFeedback, isGeneralHubProfile,
     } = useCalculatorHub({ routeHub: activeHub, courtConfig, state, setState, navigate, locationSearch: location.search });
     const loading = loadingConfig || loadingAgency || selectingCareer || draftToRestore.status === 'waiting';
@@ -275,8 +275,8 @@ export default function Calculator() {
         <CalculatorHeader
             agencyName={resolvedAgencyName} courtConfig={courtConfig ?? undefined}
             onSelectSearchResult={hasSimulationModes ? undefined : selectSearchResult} simulationMode={simulationMode}
-            onOpenOrgSwitcher={hub && !activeHub ? openSwitcher : undefined}
-            orgSwitcherLabel={hasSimulationModes ? 'Trocar órgão' : hub && !activeHub ? 'Trocar tribunal' : undefined}
+            onOpenOrgSwitcher={canSwitchOrg && !activeHub ? openSwitcher : undefined}
+            orgSwitcherLabel={canSwitchOrg && !activeHub ? 'Trocar órgão' : undefined}
             onOpenAccount={draft.keepForLogin}
         />
     );
@@ -423,7 +423,7 @@ export default function Calculator() {
                                 <GlobalSettings
                                     key={`global-settings-${formKey}`} state={effectiveState} update={update}
                                     courtConfig={courtConfig} styles={styles} preserveRestoredGlobals={preserveRestoredGlobals}
-                                    onOpenOrgSwitcher={hub ? openSwitcher : undefined} isGeneralHubProfile={isGeneralHubProfile}
+                                    onOpenOrgSwitcher={canSwitchOrg ? openSwitcher : undefined} isGeneralHubProfile={isGeneralHubProfile}
                                 />
                             </section>
 
@@ -515,7 +515,7 @@ export default function Calculator() {
 
                 {dialogs}
                 <FieldCalculator />
-                {hub && <HubOrgSwitcherModal open={switcherOpen} onClose={closeSwitcher} hub={hub} members={hubMembers} currentOrgSlug={courtConfig.orgSlug} onSelectOrg={selectHubOrg} />}
+                {canSwitchOrg && <HubOrgSwitcherModal open={switcherOpen} onClose={closeSwitcher} members={switcherMembers} currentOrgSlug={courtConfig.orgSlug} onSelectOrg={selectHubOrg} />}
             </div>
         </>
     );

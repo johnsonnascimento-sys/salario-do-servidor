@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mockDatabase } from './apoio/calculadora';
 
 async function openCareer(page: Page) {
-  if (!process.env.E2E_BASE_URL) await mockDatabase(page, 'pju-geral', [], { catalogoCompleto: true });
+  if (!process.env.E2E_BASE_URL) await mockDatabase(page, 'tst', [], { catalogoCompleto: true });
   await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
   await page.goto('/comparar');
   await page.getByLabel('Modo do comparador').selectOption('carreira');
@@ -11,7 +11,7 @@ async function openCareer(page: Page) {
 
 test('Progressão/Promoção do PJU mostra evolução ano a ano até o topo da carreira', async ({ page }) => {
   const panel = await openCareer(page);
-  await panel.getByLabel('Órgão da carreira').selectOption('pju-geral');
+  await panel.getByLabel('Órgão da carreira').selectOption('tst');
   await panel.getByLabel('Cargo efetivo').selectOption('tecnico');
   await panel.getByLabel('Classe e padrão atual').selectOption('A5');
   await panel.getByLabel('Mês de progressão/promoção').selectOption('7');
