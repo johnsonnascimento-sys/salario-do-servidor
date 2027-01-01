@@ -8,6 +8,7 @@ import type { GeccEntry, GeccMemory } from './gecc';
 import type { BirthAllowanceMemory } from './birthAllowance';
 import type { HealthPlanInput, HealthPlanMemory } from './healthPlan';
 import type { HousingAllowanceInput, HousingAllowanceMemory } from './housingAllowance';
+import type { ConsignableLoanEntry, ConsignableMarginComposition, ConsignableMarginMemory } from './consignableMargin';
 import type { CalculatedNightShiftEntry, NightShiftEntry } from './nightShift';
 import type { MilitaryInputs, MilitaryPayrollMemory } from './militaryPayroll';
 import type { StateCivilInputs, StateCivilPayrollMemory } from './stateCivilPayroll';
@@ -210,6 +211,12 @@ export interface CalculatorState extends GaactaCalculatorState, AlimonyCalculato
 
   // Manual Inputs
   emprestimos: number;
+  emprestimosConsignadosAtivo?: boolean;
+  emprestimosConsignadosLista?: ConsignableLoanEntry[];
+  margemConsignavelPercentual?: number;
+  margemConsignavelComposicao?: ConsignableMarginComposition;
+  emprestimosConsignadosTotal?: number;
+  consignableMarginMemory?: ConsignableMarginMemory;
   planoSaude: number;
   pensao: number;
 

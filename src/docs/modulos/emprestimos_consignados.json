@@ -1,0 +1,42 @@
+{
+  "id": "emprestimos_consignados",
+  "presets": ["emprestimos"],
+  "steps": [],
+  "card": {
+    "files": [
+      "src/components/Calculator/cards/ConsignableLoansCard.tsx",
+      "src/components/Calculator/cards/ConsignableMarginCustomizer.tsx"
+    ],
+    "entry": "src/components/Calculator/PresetCardContent.tsx"
+  },
+  "engine": {
+    "files": [
+      "src/services/agency/engine/modules/consignableMarginCalculations.ts"
+    ],
+    "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"
+  },
+  "configuration": {
+    "layers": ["global"],
+    "files": [
+      "src/services/config/mapEffectiveConfig.ts",
+      "supabase/migrations/20270101210000_global_config_consignable_margin.sql"
+    ]
+  },
+  "state": [
+    "src/types/consignableMargin.ts",
+    "src/utils/consignableMarginState.ts",
+    "src/services/agency/adapters/stateToParams.ts",
+    "src/utils/calculatorState.ts"
+  ],
+  "result": [
+    "src/components/Calculator/presetGrossLines.ts",
+    "src/utils/calculatorResultRows.ts",
+    "src/utils/consignableMarginExport.ts",
+    "src/services/exportService.ts"
+  ],
+  "rule": "src/docs/regras/EMPRESTIMOS_CONSIGNADOS.md",
+  "tests": [
+    "tests/consignableMargin.test.ts",
+    "tests/consignableLoansCard.test.tsx"
+  ]
+}

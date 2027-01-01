@@ -1,6 +1,6 @@
 # PROJECT_RULES
 
-Atualizado em: 31/12/2026 19:02
+Atualizado em: 01/01/2027 20:55
 
 Este documento é o ponto de entrada para as regras do projeto. As páginas do índice são a fonte canônica das regras detalhadas de cada módulo.
 
@@ -100,6 +100,7 @@ O documento principal é obrigatório em toda tarefa. Para alterações de cálc
 | [Auxílio-transporte](src/docs/regras/AUXILIO_TRANSPORTE.md) | Gasto mensal, cota-parte e apuração por dias presenciais no MPU. |
 | [Plano de Saúde (Plan-Assiste e PLAS/JMU)](src/docs/regras/PLANO_SAUDE.md) | Mensalidades por faixa etária, FGC / Reserva Financeira, coparticipação e teto mensal em folha. |
 | [Auxílio-Moradia](src/docs/regras/AUXILIO_MORADIA.md) | Modalidades integral e híbrida (Anexo I), elegibilidade CC/CNE, comprovação e isenções. |
+| [Empréstimos consignados](src/docs/regras/EMPRESTIMOS_CONSIGNADOS.md) | Margem consignável (45% editável / 70% global — Lei nº 14.509/2022), personalização de créditos/descontos obrigatórios/facultativos e lista dinâmica de empréstimos. |
 
 ### 4.0 Navegação por páginas
 

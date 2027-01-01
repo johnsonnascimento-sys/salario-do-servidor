@@ -46,6 +46,7 @@ import { calculateOccupationalPayEntries } from './modules/occupationalPayCalcul
 import { calculateGecc } from './modules/geccCalculations';
 import { calculateBirthAllowance } from './modules/birthAllowanceCalculations';
 import { calculateHealthPlan } from './modules/healthPlanCalculations';
+import { calculateConsignableMargin } from './modules/consignableMarginCalculations';
 import { assertFederalPayrollParameters } from './modules/requiredParameters';
 import { calculateHousingAllowance } from './modules/housingAllowanceCalculations';
 import { toCurrencyCents } from '../../../utils/calculations';
@@ -247,6 +248,41 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
         if (healthPlan.status === 'pending') {
             return { netSalary: 0, totalDeductions: 0, totalBenefits: 0, breakdown: { healthPlanMemory: healthPlan, planoSaudeValor: 0 } };
         }
+        const consignableMargin = calculateConsignableMargin(params, {
+            vencimento: postedAmount(baseComponents.vencimento),
+            gaj: postedAmount(baseComponents.gaj),
+            funcao: baseComponents.funcaoValor,
+            origem: baseComponents.originRemuneration ?? 0,
+            aqTitulo: postedAmount(baseComponents.aqTitulo),
+            aqTreino: postedAmount(baseComponents.aqTreino),
+            gratEspecifica: baseComponents.gratEspecifica,
+            vpni: baseComponents.vpniLei + baseComponents.vpniDecisao,
+            ats: baseComponents.ats,
+            abono: abonoPerm,
+            horaExtra: overtime.heTotal,
+            substituicao: substitution.total,
+            adicionalNoturno: nightShift.total,
+            adicionalOcupacional: occupationalPays.reduce((sum, pay) => sum + pay.amount, 0),
+            gecc: gecc.amount,
+            gaacta: gaactaResult.valor,
+            licenca: compensatoryLeave,
+            decimoTerceiro: thirteenth.gratNatalinaTotal,
+            ferias: vacation.value,
+            auxAlimentacao: benefits.auxAlimentacao,
+            auxPreEscolar: benefits.auxPreEscolar,
+            auxTransporte: benefits.auxTransporte,
+            auxNatalidade: birthAllowance.amount,
+            auxMoradia: housingAllowance.amount,
+            indenizacaoTransporte: transportIndemnity.amount,
+            diarias: dailies.valor,
+            irrf: postedAmount(deductions.irrf),
+            previdencia: postedAmount(deductions.pss) + postedAmount(deductions.inss),
+            pensao: params.pensaoAlimenticiaValor ?? 0,
+            abateTeto: abateTeto?.amount ?? 0,
+            planoSaude: healthPlan.payrollDiscount,
+            funpresp: postedAmount(deductions.funpresp),
+        });
+        const consignableLoansTotal = consignableMargin.status !== 'inactive' ? consignableMargin.loansTotal : 0;
         // 5. Calcular Totais
         const totalGross = base + abonoPerm + benefits.auxAlimentacao + benefits.auxPreEscolar +
             benefits.auxTransporte + vacation.value + thirteenth.gratNatalinaTotal + overtime.heTotal + nightShift.total +
@@ -299,6 +335,7 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             deductions.pss, deductions.inss, deductions.pssEA, deductions.funpresp, deductions.funprespEA,
             deductions.irrf, deductions.irEA, abateTeto?.amount, benefits.auxTransporteDebito,
             healthPlan.payrollDiscount,
+            consignableLoansTotal,
             params.discounts, params.otherDeductions, vacation.irFerias, vacation.descontoAntecipacao, vacation.originWithholding,
             thirteenth.pss13, thirteenth.inss13, thirteenth.funpresp13, thirteenth.ir13,
             ...(ledger ? (ledger.secondSelected ? advances : []) : [thirteenth.primeiraParcelaDesconto]),
@@ -329,6 +366,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
                 birthAllowanceMemory: birthAllowance,
                 planoSaudeValor: healthPlan.payrollDiscount,
                 healthPlanMemory: healthPlan,
+                emprestimosConsignadosTotal: consignableLoansTotal,
+                consignableMarginMemory: consignableMargin,
                 auxilioMoradia: housingAllowance.amount,
                 housingAllowanceMemory: housingAllowance,
                 abateTeto,

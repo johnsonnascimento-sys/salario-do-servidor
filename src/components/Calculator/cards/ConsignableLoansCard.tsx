@@ -1,0 +1,352 @@
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import type { CalculatorState, CourtConfig } from '../../../types';
+import type { ConsignableLoanEntry } from '../../../types/consignableMargin';
+import { formatCurrency } from '../../../utils/calculations';
+import { createConsignableLoanEntry } from '../../../utils/consignableMarginState';
+import {
+  buildConsignableMarginComponentsFromState,
+  computeConsignableMarginSummary,
+  isConsignableMarginCustomized,
+} from '../../../services/agency/engine/modules/consignableMarginCalculations';
+import { DecimalField, MoneyField } from '../NumericTextField';
+import { ConsignableMarginCustomizer } from './ConsignableMarginCustomizer';
+
+interface ConsignableLoansCardProps {
+  state: CalculatorState;
+  update: (field: keyof CalculatorState, value: any) => void;
+  courtConfig: CourtConfig;
+  calculationReady?: boolean;
+  styles: any;
+}
+
+const formatPercent = (rate: number) =>
+  `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
+  state,
+  update,
+  courtConfig,
+  calculationReady = false,
+  styles,
+}) => {
+  const [customizing, setCustomizing] = useState(false);
+  const idPrefix = React.useId();
+
+  const config = courtConfig.consignableMargin;
+  const loans: ConsignableLoanEntry[] = Array.isArray(state.emprestimosConsignadosLista)
+    ? state.emprestimosConsignadosLista
+    : [];
+
+  const components = useMemo(
+    () => buildConsignableMarginComponentsFromState(state),
+    [state],
+  );
+
+  const summary = useMemo(() => {
+    if (state.consignableMarginMemory?.status === 'ready') {
+      return state.consignableMarginMemory;
+    }
+    if (!config) return undefined;
+    return computeConsignableMarginSummary(
+      components,
+      state.margemConsignavelComposicao,
+      state.rubricasExtras,
+      loans,
+      config,
+      state.margemConsignavelPercentual,
+    );
+  }, [state.consignableMarginMemory, config, components, state.margemConsignavelComposicao, state.rubricasExtras, loans, state.margemConsignavelPercentual]);
+
+  const isCustomized = isConsignableMarginCustomized(state.margemConsignavelComposicao, config);
+  const defaultPercent = config ? Number((config.facultative_rate * 100).toFixed(2)) : undefined;
+  const currentPercent =
+    typeof state.margemConsignavelPercentual === 'number' &&
+    Number.isFinite(state.margemConsignavelPercentual) &&
+    state.margemConsignavelPercentual > 0
+      ? state.margemConsignavelPercentual
+      : defaultPercent;
+
+  const isCustomPercent =
+    defaultPercent !== undefined &&
+    currentPercent !== undefined &&
+    Math.abs(currentPercent - defaultPercent) > 1e-6;
+
+  const handlePercentChange = (value: number | undefined) => {
+    if (value === undefined || !Number.isFinite(value) || value <= 0) {
+      update('margemConsignavelPercentual', undefined);
+      return;
+    }
+    const clamped = Math.min(100, value);
+    if (defaultPercent !== undefined && Math.abs(clamped - defaultPercent) <= 1e-6) {
+      update('margemConsignavelPercentual', undefined);
+    } else {
+      update('margemConsignavelPercentual', clamped);
+    }
+  };
+
+  const handleAddLoan = () => {
+    update('emprestimosConsignadosAtivo', true);
+    update('emprestimosConsignadosLista', [...loans, createConsignableLoanEntry('', 0)]);
+  };
+
+  const handleUpdateLoan = (id: string, patch: Partial<ConsignableLoanEntry>) => {
+    update('emprestimosConsignadosAtivo', true);
+    update(
+      'emprestimosConsignadosLista',
+      loans.map(entry => (entry.id === id ? { ...entry, ...patch } : entry)),
+    );
+  };
+
+  const handleRemoveLoan = (id: string) => {
+    update(
+      'emprestimosConsignadosLista',
+      loans.filter(entry => entry.id !== id),
+    );
+  };
+
+  if (customizing && config) {
+    return (
+      <ConsignableMarginCustomizer
+        state={state}
+        components={components}
+        loans={loans}
+        config={config}
+        customFacultativePercent={state.margemConsignavelPercentual}
+        initialComposition={state.margemConsignavelComposicao}
+        calculationReady={calculationReady}
+        styles={styles}
+        onCancel={() => setCustomizing(false)}
+        onApply={composition => {
+          update('margemConsignavelComposicao', composition);
+          setCustomizing(false);
+        }}
+      />
+    );
+  }
+
+  const slices = config?.slices;
+  const hasAlert = Boolean(summary && (summary.exceedsFacultative || summary.exceedsGlobal));
+
+  return (
+    <div className="space-y-5">
+      {!config && (
+        <div
+          role="alert"
+          className="rounded-xl border border-warning-300 bg-warning-50 p-3.5 text-body-xs text-warning-900 dark:border-warning-700/60 dark:bg-warning-900/20 dark:text-warning-200"
+        >
+          Os parâmetros normativos da margem consignável não estão carregados na configuração global. Os empréstimos lançados abaixo continuarão sendo descontados na folha.
+        </div>
+      )}
+
+      {config && (
+        <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-[180px]">
+              <label htmlFor={`${idPrefix}-percent`} className={styles.label}>
+                Margem consignável máxima (%)
+              </label>
+              <div className="flex items-center gap-2">
+                <DecimalField
+                  id={`${idPrefix}-percent`}
+                  className={`${styles.input} w-28`}
+                  value={currentPercent}
+                  onValue={handlePercentChange}
+                />
+                {isCustomPercent && defaultPercent !== undefined && (
+                  <button
+                    type="button"
+                    onClick={() => update('margemConsignavelPercentual', undefined)}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-neutral-300 px-2.5 text-body-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Restaurar {defaultPercent.toLocaleString('pt-BR')}%
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCustomizing(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-brand-blue/30 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-neutral-900 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              Personalizar Cálculo
+              {isCustomized && (
+                <span className="ml-1 rounded-full bg-brand-blue/10 px-2 py-0.5 text-[11px] font-bold text-brand-blue dark:bg-brand-sky/20 dark:text-brand-sky">
+                  Personalizado
+                </span>
+              )}
+            </button>
+          </div>
+
+          {summary && (
+            <>
+              <dl className="grid grid-cols-1 gap-2.5 pt-1 text-body-xs sm:grid-cols-2">
+                <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
+                  <dt className="text-neutral-500 dark:text-neutral-400">Base de cálculo</dt>
+                  <dd className="font-mono text-body font-semibold text-neutral-900 dark:text-neutral-100">
+                    {calculationReady ? formatCurrency(summary.base) : '—'}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
+                  <dt className="text-neutral-500 dark:text-neutral-400">
+                    Margem disponível efetiva
+                    <span className="ml-1 text-[11px]">
+                      (limite: {summary.limitingFactor === 'global' ? formatPercent(summary.globalCapRate) : formatPercent(summary.facultativeRate)})
+                    </span>
+                  </dt>
+                  <dd
+                    className={`font-mono text-body font-bold ${
+                      calculationReady
+                        ? summary.effectiveAvailable < 0
+                          ? 'text-error-700 dark:text-error-400'
+                          : 'text-success-700 dark:text-success-400'
+                        : 'text-neutral-500'
+                    }`}
+                  >
+                    {calculationReady ? formatCurrency(summary.effectiveAvailable) : '—'}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
+                  <dt className="text-neutral-500 dark:text-neutral-400">
+                    Teto facultativo ({formatPercent(summary.facultativeRate)})
+                  </dt>
+                  <dd className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
+                    {calculationReady ? formatCurrency(summary.facultativeLimit) : '—'}
+                  </dd>
+                  <dd className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Utilizado: {calculationReady ? formatCurrency(summary.facultativeUsed) : '—'} · Folga:{' '}
+                    <span className={summary.facultativeAvailable < 0 ? 'font-semibold text-error-700 dark:text-error-400' : ''}>
+                      {calculationReady ? formatCurrency(summary.facultativeAvailable) : '—'}
+                    </span>
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
+                  <dt className="text-neutral-500 dark:text-neutral-400">
+                    Trava global ({formatPercent(summary.globalCapRate)})
+                  </dt>
+                  <dd className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
+                    {calculationReady ? formatCurrency(summary.globalLimit) : '—'}
+                  </dd>
+                  <dd className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Obrigatórios + facultativos: {calculationReady ? formatCurrency(summary.globalUsed) : '—'} · Folga:{' '}
+                    <span className={summary.globalAvailable < 0 ? 'font-semibold text-error-700 dark:text-error-400' : ''}>
+                      {calculationReady ? formatCurrency(summary.globalAvailable) : '—'}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+
+              {hasAlert && calculationReady && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-error-300 bg-error-50 p-3 text-body-xs text-error-800 dark:border-error-800/70 dark:bg-error-950/40 dark:text-error-200"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="space-y-1">
+                    {summary.exceedsFacultative && (
+                      <p>
+                        <strong>Margem facultativa excedida em {formatCurrency(Math.abs(summary.facultativeAvailable))}.</strong>{' '}
+                        Os descontos facultativos ultrapassam {formatPercent(summary.facultativeRate)} da base.
+                      </p>
+                    )}
+                    {summary.exceedsGlobal && (
+                      <p>
+                        <strong>Trava global excedida em {formatCurrency(Math.abs(summary.globalAvailable))}.</strong>{' '}
+                        A soma de obrigatórios e facultativos ultrapassa {formatPercent(summary.globalCapRate)} da base.
+                      </p>
+                    )}
+                    <p className="text-[11px] opacity-90">
+                      O cálculo da folha continua normalmente. A suspensão administrativa em folha não extingue o saldo devedor.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {slices && (
+            <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Pela Lei nº 14.509/2022, a margem máxima de {formatPercent(config.facultative_rate)} divide-se em{' '}
+              {formatPercent(slices.loans)} para empréstimos e demais consignações facultativas,{' '}
+              {formatPercent(slices.credit_card)} para cartão de crédito consignado e{' '}
+              {formatPercent(slices.benefit_card)} para cartão consignado de benefício, observada a trava global de{' '}
+              {formatPercent(config.global_cap_rate)}.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h5 className="text-body font-semibold text-neutral-900 dark:text-neutral-100">
+            Empréstimos consignados lançados
+          </h5>
+          <span className="font-mono text-body-xs font-semibold text-error-700 dark:text-error-400">
+            Total: {formatCurrency(loans.reduce((acc, item) => acc + (Number(item.valor) || 0), 0))}
+          </span>
+        </div>
+
+        {loans.length === 0 && (
+          <p className="rounded-lg border border-dashed border-neutral-300 p-3 text-body-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+            Nenhum empréstimo lançado ainda. Clique em &ldquo;Adicionar empréstimo&rdquo; para simular parcelas e ver o impacto na margem e no líquido.
+          </p>
+        )}
+
+        <div className="space-y-2.5">
+          {loans.map((entry, index) => (
+            <div
+              key={entry.id}
+              className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-3 sm:flex-row sm:items-end dark:border-neutral-800 dark:bg-neutral-950/50"
+            >
+              <div className="min-w-0 flex-1">
+                <label htmlFor={`${idPrefix}-desc-${entry.id}`} className={styles.label}>
+                  Descrição do empréstimo {index + 1}
+                </label>
+                <input
+                  id={`${idPrefix}-desc-${entry.id}`}
+                  type="text"
+                  className={styles.input}
+                  value={entry.descricao}
+                  placeholder="Ex.: Banco do Brasil"
+                  onChange={event => handleUpdateLoan(entry.id, { descricao: event.target.value })}
+                />
+              </div>
+              <div className="sm:w-44">
+                <label htmlFor={`${idPrefix}-val-${entry.id}`} className={styles.label}>
+                  Valor da parcela (R$)
+                </label>
+                <MoneyField
+                  id={`${idPrefix}-val-${entry.id}`}
+                  className={styles.input}
+                  value={entry.valor > 0 ? entry.valor : undefined}
+                  placeholder="0,00"
+                  onValue={value => handleUpdateLoan(entry.id, { valor: value ?? 0 })}
+                />
+              </div>
+              <button
+                type="button"
+                aria-label={`Remover empréstimo ${entry.descricao.trim() || index + 1}`}
+                onClick={() => handleRemoveLoan(entry.id)}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 px-3 text-neutral-600 transition-colors hover:border-error-300 hover:bg-error-50 hover:text-error-700 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-error-800 dark:hover:bg-error-950/40 dark:hover:text-error-300"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAddLoan}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-4 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white sm:w-auto dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Adicionar empréstimo
+        </button>
+      </div>
+    </div>
+  );
+};

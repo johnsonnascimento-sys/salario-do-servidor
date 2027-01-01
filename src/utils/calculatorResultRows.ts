@@ -182,7 +182,28 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
         rows.push({ label, type: 'D', value: effectiveState.abateTetoMemory.amount });
     }
     if (effectiveState.auxTransporteDesc > 0) rows.push({ label: 'COTA-PARTE AUXÍLIO-TRANSPORTE', value: effectiveState.auxTransporteDesc, type: 'D' });
-    if (effectiveState.emprestimos > 0) rows.push({ label: 'CONSIGNAÇÕES / EMPRÉSTIMOS', value: effectiveState.emprestimos, type: 'D' });
+    if (effectiveState.consignableMarginMemory?.status === 'ready') {
+        effectiveState.consignableMarginMemory.loans.forEach((loan, index) => {
+            if (loan.valor <= 0) return;
+            const label = loan.descricao.trim()
+                ? `EMPRÉSTIMO CONSIGNADO — ${loan.descricao.trim().toUpperCase()}`
+                : `EMPRÉSTIMO CONSIGNADO #${index + 1}`;
+            rows.push({ label, value: loan.valor, type: 'D' });
+        });
+    } else if (
+        (effectiveState.emprestimosConsignadosAtivo || (effectiveState.emprestimosConsignadosLista?.length ?? 0) > 0) &&
+        Array.isArray(effectiveState.emprestimosConsignadosLista)
+    ) {
+        effectiveState.emprestimosConsignadosLista.forEach((loan, index) => {
+            if (loan.valor <= 0) return;
+            const label = loan.descricao.trim()
+                ? `EMPRÉSTIMO CONSIGNADO — ${loan.descricao.trim().toUpperCase()}`
+                : `EMPRÉSTIMO CONSIGNADO #${index + 1}`;
+            rows.push({ label, value: loan.valor, type: 'D' });
+        });
+    } else if (effectiveState.emprestimos > 0) {
+        rows.push({ label: 'CONSIGNAÇÕES / EMPRÉSTIMOS', value: effectiveState.emprestimos, type: 'D' });
+    }
     if (effectiveState.planoSaudeValor > 0) {
         rows.push({
             label: (effectiveState.healthPlanMemory?.planName || 'PLANO DE SAÚDE').toUpperCase(),

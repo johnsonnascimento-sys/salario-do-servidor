@@ -301,6 +301,13 @@ export const clearPresetFields = (
             update('diariasVeiculoProprioValor', 0);
             update('diariasExterior', undefined);
             break;
+        case 'emprestimos':
+            update('emprestimosConsignadosAtivo', false);
+            update('emprestimosConsignadosLista', []);
+            update('margemConsignavelPercentual', undefined);
+            update('margemConsignavelComposicao', undefined);
+            update('emprestimos', 0);
+            break;
         case 'pensao':
             update('pensaoAlimenticiaAtiva', false);
             update('pensao', 0);

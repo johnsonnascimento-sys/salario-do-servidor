@@ -106,6 +106,8 @@ export const mapCalculationResult = (
         birthAllowanceMemory: bd.birthAllowanceMemory,
         planoSaudeValor: bd.planoSaudeValor || 0,
         healthPlanMemory: bd.healthPlanMemory,
+        emprestimosConsignadosTotal: bd.emprestimosConsignadosTotal || 0,
+        consignableMarginMemory: bd.consignableMarginMemory,
         auxilioMoradia: bd.auxilioMoradia || 0,
         housingAllowanceMemory: bd.housingAllowanceMemory,
         occupationalPayMemory: bd.occupationalPayMemory,

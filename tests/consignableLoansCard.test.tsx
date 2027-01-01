@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import React, { useState } from 'react';
+import { act, create } from 'react-test-renderer';
+import { ConsignableLoansCard } from '../src/components/Calculator/cards/ConsignableLoansCard';
+import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
+
+const courtConfig: CourtConfig = {
+  orgSlug: 'jmu',
+  powerName: 'PJU',
+  bases: { salario: {}, funcoes: {} },
+  historico_pss: {},
+  historico_ir: {},
+  values: { deducao_dep: 189.59 },
+  consignableMargin: {
+    facultative_rate: 0.45,
+    global_cap_rate: 0.70,
+    slices: { loans: 0.35, credit_card: 0.05, benefit_card: 0.05 },
+    default_health_plan_mode: 'global_only',
+    source: 'Lei nº 14.509/2022, arts. 2º e 5º.',
+  },
+} as CourtConfig;
+
+const styles = {
+  input: 'input',
+  label: 'label',
+  checkbox: 'checkbox',
+  checkboxLabel: 'checkbox-label',
+};
+
+const Harness: React.FC<{ initial?: Partial<CalculatorState> }> = ({ initial }) => {
+  const [state, setState] = useState<CalculatorState>({
+    ...INITIAL_STATE,
+    vencimento: 5000,
+    gaj: 7000,
+    pensaoAlimenticiaAtiva: true,
+    pensao: 1800,
+    planoSaudeAtivo: true,
+    planoSaudeValor: 800,
+    rubricasExtras: [
+      { id: 'c1', descricao: 'Crédito Extra Teste', valor: 1000, tipo: 'C', incideIR: false, incidePSS: false, isEA: false },
+      { id: 'd1', descricao: 'Débito Extra Teste', valor: 300, tipo: 'D', incideIR: false, incidePSS: false, isEA: false },
+    ],
+    emprestimosConsignadosAtivo: true,
+    emprestimosConsignadosLista: [{ id: 'l1', descricao: 'Banco Inicial', valor: 1000 }],
+    ...initial,
+  });
+
+  const update = (field: keyof CalculatorState, value: any) => {
+    setState(prev => ({ ...prev, [field]: value }));
+  };
+
+  return (
+    <ConsignableLoansCard
+      state={state}
+      update={update}
+      courtConfig={courtConfig}
+      calculationReady={true}
+      styles={styles}
+    />
+  );
+};
+
+test('abre com margem padrão 45%, permite adicionar/remover empréstimos e abrir Personalizar Cálculo', () => {
+  let renderer: ReturnType<typeof create>;
+  act(() => {
+    renderer = create(<Harness />);
+  });
+
+  const root = renderer!.root;
+  const text = JSON.stringify(renderer!.toJSON());
+  assert.match(text, /Teto facultativo/);
+  assert.match(text, /45%/);
+  assert.match(text, /70%/);
+  assert.match(text, /35%/);
+  assert.match(text, /5%/);
+
+  // Adicionar empréstimo
+  const addButton = root.findAllByType('button').find(btn =>
+    btn.children.some(child => String(child).includes('Adicionar empréstimo')),
+  );
+  assert.ok(addButton, 'botão Adicionar empréstimo deve existir');
+  act(() => {
+    addButton.props.onClick();
+  });
+  const textInputs = root.findAllByType('input').filter(input => input.props.placeholder === 'Ex.: Banco do Brasil');
+  assert.equal(textInputs.length, 2);
+
+  // Abrir Personalizar Cálculo e confirmar presença de Pensão Alimentícia e cards manuais
+  const customButton = root.findAllByType('button').find(btn =>
+    btn.children.some(child => String(child).includes('Personalizar Cálculo')),
+  );
+  assert.ok(customButton, 'botão Personalizar Cálculo deve existir');
+  act(() => {
+    customButton.props.onClick();
+  });
+
+  const customText = JSON.stringify(renderer!.toJSON());
+  assert.match(customText, /Personalizar cálculo da margem consignável/);
+  assert.match(customText, /Pensão Alimentícia/);
+  assert.match(customText, /Crédito Extra Teste/);
+  assert.match(customText, /Débito Extra Teste/);
+});
+
+test('exibe alerta visual quando empréstimos ultrapassam a margem', () => {
+  let renderer: ReturnType<typeof create>;
+  act(() => {
+    renderer = create(
+      <Harness
+        initial={{
+          emprestimosConsignadosLista: [{ id: 'l1', descricao: 'Empréstimo Alto', valor: 7000 }],
+        }}
+      />,
+    );
+  });
+
+  const alert = renderer!.root.findAllByProps({ role: 'alert' });
+  assert.equal(alert.length > 0, true);
+  assert.match(JSON.stringify(renderer!.toJSON()), /Margem facultativa excedida/);
+});

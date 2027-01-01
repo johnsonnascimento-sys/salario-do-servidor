@@ -6,6 +6,7 @@ import { abateTetoAuditRows } from '../utils/abateTetoPresentation';
 import { occupationalPayAuditRows } from '../utils/occupationalPayPresentation';
 import { commissionAuditRows } from '../utils/commissionPresentation';
 import { healthPlanAuditRows, housingAllowanceAuditRows } from '../utils/healthAndHousingExport';
+import { consignableMarginAuditRows } from '../utils/consignableMarginExport';
 import { statePayrollAudit } from '../utils/statePayrollAuditRows';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
@@ -275,6 +276,13 @@ export const exportToPDF = (
         autoTable(doc, { head: [['Campo', 'Valor']], body: healthPlanRows,
             startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
     }
+    const consignableMarginRows = consignableMarginAuditRows(state);
+    if (consignableMarginRows.length) {
+        doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text('Memória da Margem Consignável', 14, 18);
+        autoTable(doc, { head: [['Campo', 'Valor']], body: consignableMarginRows,
+            startY: 24, theme: 'grid', styles: { fontSize: 8 }, margin: { bottom: 20 } });
+    }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {
         doc.addPage(); doc.setFontSize(12); doc.setTextColor(0);
@@ -414,6 +422,10 @@ export const exportToExcel = (
     const healthPlanRows = healthPlanAuditRows(state);
     if (healthPlanRows.length) {
         sheets.push({ name: 'Memória Plano de Saúde', rows: [['Campo', 'Valor'], ...healthPlanRows], colWidths: [45, 75] });
+    }
+    const consignableMarginRows = consignableMarginAuditRows(state);
+    if (consignableMarginRows.length) {
+        sheets.push({ name: 'Memória Margem Consignável', rows: [['Campo', 'Valor'], ...consignableMarginRows], colWidths: [48, 72] });
     }
     const thirteenthRows = thirteenthAuditRows(state);
     if (thirteenthRows.length > 0) {

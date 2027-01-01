@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CalculatorState } from '../../../types';
 import type { OccupationalPayEntry } from '../../../types/occupationalPay';
 import { DEFAULT_HEALTH_PLAN_INPUT, DEFAULT_HOUSING_ALLOWANCE_INPUT } from '../../../utils/healthAndHousingState';
+import { createConsignableLoanEntry } from '../../../utils/consignableMarginState';
 import {
     MULTI_INSTANCE_PRESETS,
     PREDEFINED_OPTIONS,
@@ -207,6 +208,15 @@ export const useDynamicPresetInstances = ({
         if (preset === 'auxilio_moradia') {
             update('auxilioMoradiaAtivo', true);
             if (!state.auxilioMoradiaInput) update('auxilioMoradiaInput', { ...DEFAULT_HOUSING_ALLOWANCE_INPUT });
+        }
+        if (preset === 'emprestimos') {
+            update('emprestimosConsignadosAtivo', true);
+            if (!state.emprestimosConsignadosLista?.length) {
+                const legacyAmount = Number(state.emprestimos) > 0 ? Number(state.emprestimos) : 0;
+                update('emprestimosConsignadosLista', [
+                    createConsignableLoanEntry(legacyAmount > 0 ? 'Empréstimo consignado' : '', legacyAmount),
+                ]);
+            }
         }
         if (preset === 'pensao') {
             update('pensaoAlimenticiaAtiva', true);

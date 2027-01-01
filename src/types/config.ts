@@ -5,6 +5,7 @@ import type { FederalMaxBasicSalaryReference, GeccConfig } from './gecc';
 import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from './birthAllowance';
 import type { HealthPlanConfig } from './healthPlan';
 import type { HousingAllowanceConfig } from './housingAllowance';
+import type { ConsignableMarginConfig } from './consignableMargin';
 import type { NightShiftConfig } from './nightShift';
 import type { DailiesAbroadConfig } from './dailiesAbroad';
 import type { GaactaRulesConfig } from './gaacta';
@@ -311,6 +312,7 @@ export interface CourtConfig {
   birthAllowance?: BirthAllowanceConfig;
   healthPlan?: HealthPlanConfig;
   housingAllowance?: HousingAllowanceConfig;
+  consignableMargin?: ConsignableMarginConfig;
   federalOccupationalPay?: FederalOccupationalConfig;
   federalDangerPay?: FederalOccupationalConfig<'danger'>;
   dangerPayEnabled?: boolean;

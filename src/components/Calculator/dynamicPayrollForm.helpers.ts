@@ -24,10 +24,11 @@ export type PredefinedRubricId =
     | 'auxilio_natalidade'
     | 'auxilio_moradia'
     | 'plano_saude'
+    | 'emprestimos'
     | 'pensao';
 
 export const isDiscountPreset = (presetId: PredefinedRubricId) =>
-    presetId === 'pensao' || presetId === 'plano_saude';
+    presetId === 'pensao' || presetId === 'plano_saude' || presetId === 'emprestimos';
 
 export interface PresetGrossLine {
     label: string;
@@ -50,6 +51,7 @@ export const PREDEFINED_OPTIONS: Array<{ id: PredefinedRubricId; label: string }
     { id: 'decimo', label: '13o Salario' },
     { id: 'abono', label: 'Abono de Permanencia' },
     { id: 'diarias', label: 'Diarias de Viagem' },
+    { id: 'emprestimos', label: 'Empréstimos' },
     { id: 'ferias', label: 'Ferias' },
     { id: 'insalubridade', label: 'Insalubridade' },
     { id: 'periculosidade', label: 'Periculosidade' },
@@ -176,6 +178,13 @@ export const PRESET_CATALOG: PresetCatalogItem[] = [
         description: 'Mensalidade por faixa etária, reserva/fundo e coparticipação',
         category: 'descontos',
         tags: ['plan-assiste', 'plan assiste', 'plano de saude', 'saude', 'mensalidade', 'fundo garantidor', 'coparticipacao', 'dependentes', 'beneficiarios especiais']
+    },
+    {
+        id: 'emprestimos',
+        label: 'Empréstimos',
+        description: 'Empréstimos consignados e cálculo da margem (45% / 70%)',
+        category: 'descontos',
+        tags: ['emprestimo', 'consignado', 'margem', 'margem consignavel', '45%', '70%', 'parcela', 'banco', 'cartao consignado']
     }
 ];
 
@@ -369,6 +378,12 @@ export const hasPresetValue = (presetId: PredefinedRubricId, state: CalculatorSt
             return Boolean(state.auxilioMoradiaAtivo);
         case 'plano_saude':
             return Boolean(state.planoSaudeAtivo);
+        case 'emprestimos':
+            return Boolean(
+                state.emprestimosConsignadosAtivo ||
+                (Array.isArray(state.emprestimosConsignadosLista) && state.emprestimosConsignadosLista.length > 0) ||
+                (state.emprestimos && state.emprestimos > 0)
+            );
         case 'diarias':
             // No modo por datas, a quantidade é derivada pelo motor e pode
             // permanecer zerada na entrada salva. Mesmo uma data incompleta

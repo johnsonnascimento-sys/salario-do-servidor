@@ -142,6 +142,12 @@ export const INITIAL_STATE: CalculatorState = {
   pssSobreAQTreino: false,
 
   emprestimos: 0,
+  emprestimosConsignadosAtivo: false,
+  emprestimosConsignadosLista: [],
+  margemConsignavelPercentual: undefined,
+  margemConsignavelComposicao: undefined,
+  emprestimosConsignadosTotal: 0,
+  consignableMarginMemory: undefined,
   planoSaude: 0,
   pensao: 0,
 

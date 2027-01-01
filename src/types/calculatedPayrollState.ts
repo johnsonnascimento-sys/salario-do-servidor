@@ -101,6 +101,8 @@ export type CalculatedPayrollState = Pick<
   | 'birthAllowanceMemory'
   | 'planoSaudeValor'
   | 'healthPlanMemory'
+  | 'emprestimosConsignadosTotal'
+  | 'consignableMarginMemory'
   | 'auxilioMoradia'
   | 'housingAllowanceMemory'
   | 'geccValor'

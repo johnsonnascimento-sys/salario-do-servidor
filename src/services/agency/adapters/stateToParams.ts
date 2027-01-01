@@ -62,7 +62,13 @@ export function mapStateToAgencyParams(
             mesPagamento: competencia,
             deduzirDependentes: state.irEaContext?.deduzirDependentes ?? (state.dependentes > 0 ? true : false)
         },
-        discounts: (toCurrencyCents(state.emprestimos) + toCurrencyCents(state.planoSaude) + toCurrencyCents(state.pensao)) / 100,
+        discounts: (
+            (state.emprestimosConsignadosAtivo || (state.emprestimosConsignadosLista?.length ?? 0) > 0
+                ? 0
+                : toCurrencyCents(state.emprestimos)) +
+            toCurrencyCents(state.planoSaude) +
+            toCurrencyCents(state.pensao)
+        ) / 100,
         otherDeductions: 0,
         rubricasExtras: ats.rubricas,
         geccEntries: state.geccEntries,
@@ -232,6 +238,11 @@ export function mapStateToAgencyParams(
         auxilioNatalidadeQtd: state.auxilioNatalidadeQtd ?? 1,
         planoSaudeAtivo: state.planoSaudeAtivo === true,
         planoSaudeInput: state.planoSaudeInput,
+        emprestimosConsignadosAtivo: state.emprestimosConsignadosAtivo === true ||
+            (Array.isArray(state.emprestimosConsignadosLista) && state.emprestimosConsignadosLista.length > 0),
+        emprestimosConsignadosLista: state.emprestimosConsignadosLista,
+        margemConsignavelPercentual: state.margemConsignavelPercentual,
+        margemConsignavelComposicao: state.margemConsignavelComposicao,
         pensaoAlimenticiaValor: state.pensaoAlimenticiaAtiva ? Math.max(0, Number(state.pensao) || 0) : 0,
         pensaoDedutivelIr: resolveAlimonyDeduction(state),
         auxilioMoradiaAtivo: state.auxilioMoradiaAtivo === true,
