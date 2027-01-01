@@ -134,7 +134,9 @@ export const OvertimeCustomizePanel: React.FC<OvertimeCustomizePanelProps> = ({
         ))}
       </div>
       <p className="mt-3 text-body-xs text-neutral-500 dark:text-neutral-400">
-        GAACTA e créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.
+        {baseItems.some(part => part.key === 'gaacta')
+          ? 'GAACTA e créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.'
+          : 'Créditos dinâmicos entram somente quando selecionados. A seleção é uma opção da simulação e deve refletir as parcelas admitidas na sua folha.'}
       </p>
     </div>
 

@@ -143,7 +143,7 @@ export function buildOccupationalComposicaoBase(
         item('aqTreino', 'AQ Treinamento', aqTreinoVal),
         item('grat', 'GAE / GAS', gratVal),
         item('abono', 'Abono de Permanência', abonoVal),
-        ...specificCreditParts(params.specificCreditAmounts).map(part => item(part.key, part.label, part.valor)),
+        ...specificCreditParts(params.specificCreditAmounts, config).map(part => item(part.key, part.label, part.valor)),
         ...(params.rubricasExtras || []).filter(r => r.tipo === 'C').map((r, index) =>
             item(`rubrica:${r.id}`, r.descricao?.trim() || `Crédito Dinâmico #${index + 1}`, Number(r.valor) || 0)),
     ];

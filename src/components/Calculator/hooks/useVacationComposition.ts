@@ -27,9 +27,9 @@ export function useVacationComposition(state: CalculatorState, courtConfig?: Cou
         return (state.rubricasExtras || []).filter(r => r.tipo === 'C');
     }, [state.rubricasExtras]);
 
-    const specificCredits = useMemo(() => specificCreditParts(specificCreditAmountsFromState(state)).map(part => ({
+    const specificCredits = useMemo(() => specificCreditParts(specificCreditAmountsFromState(state), courtConfig).map(part => ({
         id: specificCreditReferenceId(part.key), credit: part.key, descricao: part.label, valor: part.valor,
-    })), [state.gaactaAtivo, state.gaactaValor, state.licencaDias, state.licencaValor, state.licencaBage, state.licencaBageValor]);
+    })), [state.gaactaAtivo, state.gaactaValor, state.licencaDias, state.licencaValor, state.licencaBage, state.licencaBageValor, courtConfig]);
 
     // Incidências das parcelas padrão e dinâmicas
     const incideVenc = state.feriasIncideVencimento !== false;

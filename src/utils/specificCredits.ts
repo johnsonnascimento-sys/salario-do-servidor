@@ -1,4 +1,5 @@
-import type { CalculatorState } from '../types';
+import type { CalculatorState, CourtConfig } from '../types';
+import { resolveOrgCapabilities } from '../services/config/orgCapabilities';
 
 const specificCredits = [
     { key: 'gaacta', label: 'GAACTA' },
@@ -9,10 +10,25 @@ const specificCredits = [
 export type SpecificCreditKey = typeof specificCredits[number]['key'];
 export type SpecificCreditAmounts = Partial<Record<SpecificCreditKey, number>>;
 
-export function specificCreditParts(amounts: SpecificCreditAmounts = {}) {
-    return specificCredits.map(({ key, label }) => ({
-        key, label, valor: amounts[key] ?? 0,
-    }));
+export function isSpecificCreditAvailable(key: SpecificCreditKey, courtConfig?: CourtConfig | null): boolean {
+    if (!courtConfig) return true;
+    const scCaps = resolveOrgCapabilities(courtConfig).specialCompensation;
+    if (key === 'gaacta') {
+        return scCaps.gaactaAvailable || Boolean(courtConfig.gaactaRules?.enabled);
+    }
+    if (key === 'licencaAcervo') {
+        return scCaps.historicalLicenseAvailable;
+    }
+    return scCaps.localCompensatoryLeaveId === 'lotacao_bage' ||
+        Boolean(courtConfig.compensatoryLeaveRules?.versions?.some(rule => rule.id === 'lotacao_bage'));
+}
+
+export function specificCreditParts(amounts: SpecificCreditAmounts = {}, courtConfig?: CourtConfig | null) {
+    return specificCredits
+        .filter(({ key }) => !courtConfig || isSpecificCreditAvailable(key, courtConfig) || (amounts[key] ?? 0) > 0)
+        .map(({ key, label }) => ({
+            key, label, valor: amounts[key] ?? 0,
+        }));
 }
 
 export function specificCreditAmountsFromState(state: CalculatorState): SpecificCreditAmounts {

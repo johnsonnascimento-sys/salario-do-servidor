@@ -332,3 +332,16 @@ test('rótulos da composição seguem o órgão: FC/CC e GAS/Perícia/Projeto no
     assert.doesNotMatch(textOf(mpu.root), /GAE|FC\/CJ/);
     act(() => mpu.unmount());
 });
+
+test('Personalizar cálculo do 13º oculta licenças indisponíveis no órgão', async () => {
+    const noLeaves = renderIncidence(input, {
+        ...incidenceConfig,
+        capabilities: { specialCompensation: { gaactaAvailable: false, historicalLicenseAvailable: false } },
+    });
+    act(() => button(noLeaves, 'Personalizar cálculo').props.onClick()); await flush();
+    const text = textOf(noLeaves.root);
+    assert.doesNotMatch(text, /Bagé/);
+    assert.doesNotMatch(text, /cumulação de acervo/);
+    assert.doesNotMatch(text, /GAACTA/);
+    act(() => noLeaves.unmount());
+});

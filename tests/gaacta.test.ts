@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { PGlite } from '@electric-sql/pglite';
 import { GaactaCompensatoryLeaveCard } from '../src/components/Calculator/cards/GaactaCompensatoryLeaveCard';
 import { resolveOrgCapabilities } from '../src/services/config/orgCapabilities';
+import { isSpecificCreditAvailable, specificCreditParts } from '../src/utils/specificCredits';
+import { buildOccupationalComposicaoBase } from '../src/services/agency/engine/modules/occupationalPayCalculations';
 
 import { buildCalculatorSearchIndex, searchCalculator } from '../src/components/Calculator/calculatorSearchIndex';
 import { CALCULATOR_STEP } from '../src/components/Calculator/calculatorSections';
@@ -564,4 +566,59 @@ test('licença de Bagé aparece como card padrão, sem details/summary recolhív
     assert.match(html, /Incluir licença de Bagé/);
     assert.doesNotMatch(html, /<details\b/);
     assert.doesNotMatch(html, /<summary\b/);
+});
+
+test('specificCreditParts e bases personalizadas filtram GAACTA e licenças pela configuração do órgão', () => {
+    const jmuCfg: CourtConfig = {
+        ...mockJmuConfig,
+        orgSlug: 'jmu',
+        capabilities: { specialCompensation: { normativeProfile: 'stm', gaactaAvailable: true, localCompensatoryLeaveId: 'lotacao_bage' } },
+        compensatoryLeaveRules: { versions: [{ id: 'lotacao_bage', label: 'Bagé', validFrom: '2025-01', acquisitionDays: 4, maxDaysPerMonth: 7, reference: 'Res. STM nº 366/2025' }] },
+    };
+    const cjfCfg: CourtConfig = {
+        ...mockJmuConfig,
+        orgSlug: 'cjf',
+        capabilities: { specialCompensation: { normativeProfile: 'cjf', gaactaAvailable: true } },
+    };
+    const noHistoricalCfg: CourtConfig = {
+        ...mockJmuConfig,
+        orgSlug: 'stj',
+        capabilities: { specialCompensation: { gaactaAvailable: true, historicalLicenseAvailable: false } },
+    };
+    const noneCfg: CourtConfig = {
+        ...mockJmuConfig,
+        orgSlug: 'mpu',
+        gaactaRules: undefined,
+        capabilities: { specialCompensation: { gaactaAvailable: false, historicalLicenseAvailable: false } },
+    };
+
+    assert.deepEqual(specificCreditParts({}, jmuCfg).map(p => p.key), ['gaacta', 'licencaAcervo', 'licencaBage']);
+    assert.deepEqual(specificCreditParts({}, cjfCfg).map(p => p.key), ['gaacta', 'licencaAcervo']);
+    assert.deepEqual(specificCreditParts({}, noHistoricalCfg).map(p => p.key), ['gaacta']);
+    assert.deepEqual(specificCreditParts({}, noneCfg).map(p => p.key), []);
+
+    assert.equal(isSpecificCreditAvailable('licencaBage', jmuCfg), true);
+    assert.equal(isSpecificCreditAvailable('licencaBage', cjfCfg), false);
+    assert.equal(isSpecificCreditAvailable('licencaAcervo', noHistoricalCfg), false);
+    assert.equal(isSpecificCreditAvailable('gaacta', noneCfg), false);
+
+    // Compatibilidade com holerites salvos que já possuem valor apurado > 0
+    assert.deepEqual(specificCreditParts({ licencaBage: 500 }, noneCfg).map(p => p.key), ['licencaBage']);
+    assert.deepEqual(specificCreditParts({ licencaAcervo: 300 }, noHistoricalCfg).map(p => p.key), ['gaacta', 'licencaAcervo']);
+
+    // buildOccupationalComposicaoBase respeita a configuração do órgão
+    const occKeys = (cfg: CourtConfig) => buildOccupationalComposicaoBase(
+        { agencyConfig: cfg, cargo: 'analista', padrao: 'A1', periodo: 0, funcao: '0' },
+        7000,
+    ).map(item => item.key);
+    assert.ok(occKeys(jmuCfg).includes('licencaBage'));
+    assert.ok(occKeys(jmuCfg).includes('licencaAcervo'));
+    assert.ok(!occKeys(cjfCfg).includes('licencaBage'));
+    assert.ok(occKeys(cjfCfg).includes('licencaAcervo'));
+    assert.ok(!occKeys(noHistoricalCfg).includes('licencaBage'));
+    assert.ok(!occKeys(noHistoricalCfg).includes('licencaAcervo'));
+    assert.ok(occKeys(noHistoricalCfg).includes('gaacta'));
+    assert.ok(!occKeys(noneCfg).includes('gaacta'));
+    assert.ok(!occKeys(noneCfg).includes('licencaAcervo'));
+    assert.ok(!occKeys(noneCfg).includes('licencaBage'));
 });

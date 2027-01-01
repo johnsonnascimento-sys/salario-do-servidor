@@ -1,3 +1,9 @@
+## Filtragem de licenças e GAACTA em Personalizar cálculo — 01/01/2027
+
+- Em **Personalizar cálculo** (13º salário, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade), `GAACTA`, `Licença compensatória por cumulação de acervo` e `Licença compensatória por lotação e residência em Bagé` passam a aparecer somente quando a verba estiver disponível na configuração do órgão selecionado (`resolveOrgCapabilities`) ou já tiver valor apurado em uma simulação salva.
+- No painel de personalização de horas extras, a nota de rodapé só menciona GAACTA quando a parcela estiver presente na lista.
+- **Não muda:** fórmulas, alíquotas, tabelas, catálogos, banco e migrations.
+
 ## Resultado único na Simulação Rápida — 31/12/2026
 
 - Saiu o quadro “Seu salário no mês”, que repetia o resultado do quadro lateral. Ficam os atalhos **Abrir direto na avançada**, abaixo do formulário.
