@@ -40,7 +40,7 @@ O card fica recolhido até a pessoa abrir a opção ou encontrá-la na busca da 
 
 ## Uso em bases personalizadas de créditos eventuais
 
-Em **Personalizar cálculo**, 13º salário, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade oferecem GAACTA, licença por cumulação de acervo e licença por lotação e residência em Bagé como parcelas separadas de simulação. Cada opção começa desmarcada e usa o valor apurado pelo motor para a competência da folha. Uma verba sem valor apurado contribui com zero. A seleção é própria do card ou lançamento e fica gravada com os ajustes da base.
+Em **Personalizar cálculo**, 13º salário, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade oferecem GAACTA, licença por cumulação de acervo e licença por lotação e residência em Bagé como parcelas separadas de simulação **apenas quando cada verba estiver disponível na configuração do órgão selecionado** (ou já tiver valor apurado em uma simulação salva). Cada opção começa desmarcada e usa o valor apurado pelo motor para a competência da folha. Uma verba sem valor apurado contribui com zero. A seleção é própria do card ou lançamento e fica gravada com os ajustes da base.
 
 A seleção afeta a base do crédito simulado, que segue as incidências do próprio card. Exceção: no 13º da JMU e do CJF / Justiça Federal, a parte da GAACTA fica sem IR e previdência ([regras 11 e 12 do 13º](DECIMO_TERCEIRO.md)). Ela preserva o pagamento e as incidências da verba de origem e não representa reconhecimento de incidência legal. Diárias, substituição de função, GECC e indenização de transporte usam parâmetros próprios.
 

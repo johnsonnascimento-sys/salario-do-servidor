@@ -170,7 +170,7 @@ export async function calculateOvertime(params: IAgencyCalculationParams, base?:
             item('aqTreino', 'AQ Treinamento', aqTreinoVal),
             item('grat', 'GAE / GAS', gratVal),
             item('abono', 'Abono de Permanência', abonoMensal),
-            ...specificCreditParts(specificCredits)
+            ...specificCreditParts(specificCredits, config)
                 .map(part => item(part.key, part.label, part.valor, false)),
             ...(params.rubricasExtras || []).filter(r => r.tipo === 'C').map((r, index) =>
                 item(`rubrica:${r.id}`, r.descricao?.trim() || `Crédito Dinâmico #${index + 1}`, Number(r.valor) || 0, false))

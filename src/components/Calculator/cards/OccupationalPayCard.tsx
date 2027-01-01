@@ -60,7 +60,7 @@ export function OccupationalPayCard({ state, inputState = state, update, entryId
         : requisitioned ? { ...entry, basicSalary: profile?.originBasicSalary } : entry);
     const confirmationKey = occupationalConfirmationKey(confirmationInputs.length ? confirmationInputs : [effectiveInput], competence, courtConfig, profile);
     const specificCredits = specificCreditAmountsFromState(state);
-    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
+    const specificValues = new Map(specificCreditParts(specificCredits, courtConfig).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
         ? memory.composicaoBase.map(part => ({
             ...part, valor: specificValues.get(part.key) ?? part.valor,

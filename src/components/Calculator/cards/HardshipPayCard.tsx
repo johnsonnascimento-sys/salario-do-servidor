@@ -54,7 +54,7 @@ export function HardshipPayCard({ state, update, entryId, courtConfig, careerBas
     const noPssSelected = entry.hardshipNoPssOption !== false;
     const includedInFunpresp = entry.noFunprespOption === false;
     const specificCredits = specificCreditAmountsFromState(state);
-    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
+    const specificValues = new Map(specificCreditParts(specificCredits, courtConfig).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
         ? memory.composicaoBase.map(part => ({
             ...part, valor: specificValues.get(part.key) ?? part.valor,

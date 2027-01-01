@@ -90,7 +90,7 @@ export const ThirteenthCard: React.FC<ThirteenthCardProps> = ({
     const gaactaNote = gaactaNotes &&
         <div className="space-y-1 text-body-xs text-neutral-500 dark:text-neutral-400">{gaactaNotes.map(note => <p key={note}>{note}</p>)}</div>;
     const hasAnnualGaacta = canRecordGaacta && (state.thirteenthPayroll?.gaactaIndemnity ?? 0) > 0;
-    const specificCredits = specificCreditParts(specificCreditAmountsFromState(state))
+    const specificCredits = specificCreditParts(specificCreditAmountsFromState(state), courtConfig)
         .filter(part => part.key !== 'gaacta' || !hasAnnualGaacta)
         .map(part => ({ id: specificCreditReferenceId(part.key), credit: part.key, descricao: part.label, valor: part.valor }));
     const labels = getRemunerationLabels(state.remunerationModel);

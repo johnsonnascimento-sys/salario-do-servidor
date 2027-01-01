@@ -220,3 +220,16 @@ test('JMU e CJF avisam que a norma deixa a GAACTA fora do terço; regra geral n�
         act(() => tree.unmount());
     }
 });
+
+test('Personalizar cálculo de férias oculta licenças indisponíveis no órgão', async () => {
+    const { tree } = renderIncidence(input, {
+        ...incidenceConfig,
+        capabilities: { specialCompensation: { gaactaAvailable: false, historicalLicenseAvailable: false } },
+    });
+    act(() => button(tree, 'Personalizar cálculo').props.onClick()); await flush();
+    const text = textOf(tree.root);
+    assert.doesNotMatch(text, /Bagé/);
+    assert.doesNotMatch(text, /cumulação de acervo/);
+    assert.doesNotMatch(text, /GAACTA/);
+    act(() => tree.unmount());
+});

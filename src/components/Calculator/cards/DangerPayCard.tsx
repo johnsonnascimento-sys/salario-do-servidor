@@ -36,7 +36,7 @@ export function DangerPayCard({ state, update, entryId, courtConfig, careerBasic
     const irRegime = entry.tax === 'excluir' ? 'excluir' : entry.competenciasEA !== undefined ? 'rra' : entry.tax ?? 'mensal';
     const includedInFunpresp = entry.noFunprespOption === false;
     const specificCredits = specificCreditAmountsFromState(state);
-    const specificValues = new Map(specificCreditParts(specificCredits).map(part => [String(part.key), part.valor]));
+    const specificValues = new Map(specificCreditParts(specificCredits, courtConfig).map(part => [String(part.key), part.valor]));
     const baseItems = (memory?.status === 'ready' && memory.composicaoBase)
         ? memory.composicaoBase.map(part => ({
             ...part, valor: specificValues.get(part.key) ?? part.valor,
