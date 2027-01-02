@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { useState } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { act, create } from 'react-test-renderer';
 import { ConsignableLoansCard } from '../src/components/Calculator/cards/ConsignableLoansCard';
+import { buildPresetHelpContent } from '../src/components/Calculator/presetInstanceHelp';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 
 const courtConfig: CourtConfig = {
@@ -132,4 +134,18 @@ test('trocar o tipo para cartão libera a margem de empréstimo, e desconto avul
   const text = JSON.stringify(renderer!.toJSON());
   assert.doesNotMatch(text, /Margem para empréstimos excedida/);
   assert.match(text, /Reserva do cartão de crédito consignado excedida/);
+});
+
+test('ajuda do card explica a margem com os percentuais da configuração', () => {
+  const helpText = (consignableMargin: CourtConfig['consignableMargin']) => {
+    const config = { ...courtConfig, consignableMargin };
+    const header = { title: 'Empréstimos', normBadge: 'Lei nº 14.509/2022' };
+    const help = buildPresetHelpContent('emprestimos', header, config, INITIAL_STATE);
+    let renderer: ReturnType<typeof create>;
+    act(() => { renderer = create(<MemoryRouter>{help!.content}</MemoryRouter>); });
+    return JSON.stringify(renderer!.toJSON());
+  };
+  const text = helpText({ ...courtConfig.consignableMargin!, facultative_rate: 0.4, slices: { loans: 0.3, credit_card: 0.06, benefit_card: 0.04 } });
+  for (const part of [/até /, /40% da base/, /6% são só/, /4% só para/, /Restam 30%/, /de 70%/, /só na trava global/, /l14509\.htm/]) assert.match(text, part);
+  assert.doesNotMatch(helpText(undefined), /\d%/);
 });
