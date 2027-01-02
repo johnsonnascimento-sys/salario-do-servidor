@@ -1,4 +1,4 @@
-import type { ConsignableLoanEntry, ConsignableMarginComposition } from '../types/consignableMargin';
+import type { ConsignableLoanEntry, ConsignableLoanKind, ConsignableMarginComposition, FacultativeDiscountMode } from '../types/consignableMargin';
 
 let loanSeq = 0;
 
@@ -14,6 +14,9 @@ export const createConsignableLoanEntry = (
   };
 };
 
+const isLoanKind = (value: unknown): value is ConsignableLoanKind =>
+  value === 'loan' || value === 'credit_card' || value === 'benefit_card';
+
 export const normalizeConsignableLoans = (
   raw: unknown,
   legacyAmount?: number,
@@ -27,6 +30,7 @@ export const normalizeConsignableLoans = (
         valor: typeof item.valor === 'number' && Number.isFinite(item.valor) && item.valor >= 0
           ? item.valor
           : 0,
+        ...(isLoanKind(item.tipo) ? { tipo: item.tipo } : {}),
       }));
   }
   if (typeof legacyAmount === 'number' && Number.isFinite(legacyAmount) && legacyAmount > 0) {
@@ -45,7 +49,17 @@ export const hydrateConsignableMarginComposition = (
   raw: unknown,
 ): ConsignableMarginComposition | undefined => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  return raw as ConsignableMarginComposition;
+  // Antes a Funpresp inteira tinha uma só escolha. Ela passa a valer para a parcela
+  // facultativa, e “não considerar” também retira a contribuição normal.
+  const { facultativoFunpresp, ...composition } = raw as ConsignableMarginComposition & {
+    facultativoFunpresp?: FacultativeDiscountMode;
+  };
+  if (!facultativoFunpresp) return composition;
+  return {
+    facultativoFunprespVoluntaria: facultativoFunpresp,
+    ...(facultativoFunpresp === 'none' ? { obrigatorioFunpresp: false } : {}),
+    ...composition,
+  };
 };
 
 export const sumConsignableLoans = (loans?: ConsignableLoanEntry[]): number => {
@@ -56,4 +70,16 @@ export const sumConsignableLoans = (loans?: ConsignableLoanEntry[]): number => {
     return acc + Math.round((val + Number.EPSILON) * 100);
   }, 0);
   return cents / 100;
+};
+
+const ROW_LABELS: Record<ConsignableLoanKind, string> = {
+  loan: 'EMPRÉSTIMO CONSIGNADO',
+  credit_card: 'CARTÃO DE CRÉDITO CONSIGNADO',
+  benefit_card: 'CARTÃO CONSIGNADO DE BENEFÍCIO',
+};
+
+export const consignableLoanRowLabel = (loan: ConsignableLoanEntry, index: number): string => {
+  const prefix = ROW_LABELS[loan.tipo ?? 'loan'];
+  const description = loan.descricao.trim().toUpperCase();
+  return description ? `${prefix} — ${description}` : `${prefix} #${index + 1}`;
 };

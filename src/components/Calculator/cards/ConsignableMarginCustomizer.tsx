@@ -183,11 +183,13 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
     ['obrigatorioPrevidencia', 'Previdência Oficial (PSS / INSS Mensal)', components.previdencia, true],
     ['obrigatorioPensao', 'Pensão Alimentícia', components.pensao, components.pensao > 0 || Boolean(state.pensaoAlimenticiaAtiva)],
     ['obrigatorioAbateTeto', 'Abate-Teto', components.abateTeto, components.abateTeto > 0],
+    ['obrigatorioFunpresp', 'Previdência Complementar — contribuição normal (Funpresp)', components.funpresp, components.funpresp > 0],
+    ['obrigatorioCotaTransporte', 'Cota-parte do Auxílio-Transporte', components.cotaTransporte, components.cotaTransporte > 0],
   ];
 
   const facultativeItems: Array<[ConsignableFacultativeKey, string, number, boolean]> = [
     ['facultativoPlanoSaude', 'Plano de Saúde', components.planoSaude, components.planoSaude > 0 || Boolean(state.planoSaudeAtivo)],
-    ['facultativoFunpresp', 'Previdência Complementar (Funpresp)', components.funpresp, components.funpresp > 0],
+    ['facultativoFunprespVoluntaria', 'Previdência Complementar — parcela facultativa (Funpresp)', components.funprespVoluntaria, components.funprespVoluntaria > 0],
   ];
 
   const manualDebitsNotMandatory = debitRubricas.filter(
@@ -198,7 +200,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
     key: string,
     label: string,
     value: number,
-    mode: FacultativeDiscountMode,
+    mode: FacultativeDiscountMode | undefined,
     onChange: (next: FacultativeDiscountMode) => void,
   ) => (
     <div key={key} className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -211,9 +213,10 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
       <select
         aria-label={`Como considerar ${label}`}
         className={`${styles.input} sm:w-52`}
-        value={mode}
+        value={mode ?? ''}
         onChange={event => onChange(event.target.value as FacultativeDiscountMode)}
       >
+        {mode === undefined && <option value="" disabled>Escolha como considerar</option>}
         <option value="none">Não considerar</option>
         <option value="global_only">Apenas nos {globalLabel}</option>
         <option value="both">Nos {facLabel} e nos {globalLabel}</option>
@@ -320,7 +323,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
       <fieldset className="min-w-0">
         <legend className={sectionHeading}>3. Outros descontos facultativos</legend>
         <p className={hint}>
-          Defina se cada desconto facultativo entra nos {facLabel} e nos {globalLabel}, apenas nos {globalLabel} (padrão do PJU para plano de saúde), ou fica fora da apuração.
+          Defina se cada desconto facultativo entra nos {facLabel} e nos {globalLabel}, apenas nos {globalLabel} (padrão do PJU para plano de saúde), ou fica fora da apuração. Desconto avulso sem escolha não entra na conta.
         </p>
         <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700">
           {facultativeItems
@@ -340,7 +343,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
               `fac-deb-${rubrica.id}`,
               label,
               rubrica.valor || 0,
-              composition.rubricasDebitoFacultativas?.[rubrica.id] ?? 'none',
+              composition.rubricasDebitoFacultativas?.[rubrica.id],
               mode => setManualFacultativeMode(rubrica.id, mode),
             );
           })}
@@ -375,11 +378,15 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
           <dd className="font-mono font-semibold">{formatCurrency(preview.facultativeLimit)}</dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
+          <dt className="text-neutral-600 dark:text-neutral-300">Parte para empréstimos e demais facultativos ({formatPercent(preview.loansSlice.rate)})</dt>
+          <dd className="font-mono font-semibold">{formatCurrency(preview.loansSlice.limit)}</dd>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <dt className="text-neutral-600 dark:text-neutral-300">Teto global ({globalLabel})</dt>
           <dd className="font-mono font-semibold">{formatCurrency(preview.globalLimit)}</dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-1.5 dark:border-neutral-700">
-          <dt className="font-semibold text-neutral-900 dark:text-neutral-100">Margem disponível efetiva</dt>
+          <dt className="font-semibold text-neutral-900 dark:text-neutral-100">Ainda cabe de parcela de empréstimo</dt>
           <dd
             className={`font-mono font-bold ${
               preview.effectiveAvailable < 0

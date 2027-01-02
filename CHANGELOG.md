@@ -1,3 +1,12 @@
+## Margem de empréstimo, cartões e trava de 70% — 01/01/2027
+
+- **Empréstimos:** a margem passa a usar o que resta dos 45% depois das reservas de 5% de cada cartão, ou seja, 35%. Antes, usava os 45% inteiros e mostrava margem maior que a permitida. Lei nº 14.509/2022, art. 2º, parágrafo único, I e II.
+- **Tipo do consignado:** cada lançamento é empréstimo, cartão de crédito ou cartão de benefício, com limite e aviso próprios. Lançamentos já salvos continuam como empréstimo.
+- **Trava de 70%:** passa a somar a cota-parte do auxílio-transporte e avisa também ao alcançar exatamente o limite. Lei nº 14.509/2022, art. 5º; Resolução CSJT nº 199/2017, art. 3º, VI, e art. 9º.
+- **Funpresp:** a contribuição normal passa a desconto obrigatório; a parcela facultativa e os aportes em folha consomem a margem de empréstimos. Resolução CSJT nº 199/2017, art. 3º, VIII, e art. 5º, VII; Portaria CNMP-PRESI nº 131/2015, art. 3º, VII, e art. 4º, V.
+- **Descontos avulsos:** os que ainda não foram classificados geram aviso com quantidade e valor.
+- Competências: todas as que já exibiam a margem. **Não muda:** líquido da folha, percentuais cadastrados, banco e migrations. A redução temporária da MP nº 1.355/2026 (19/05 a 31/08/2026) continua sem tratamento próprio.
+
 ## Card de Empréstimos e Margem Consignável — 01/01/2027
 
 - Adicionado o card **Empréstimos** no catálogo da etapa **Descontos** com cálculo oficial da margem consignável máxima (**45%** facultativo editável e **70%** trava global fixa via `global_config` — `consignable_margin`), fundamentado na **Lei nº 14.509/2022** (arts. 2º e 5º), após caducidade da MP nº 1.355/2026 (Ato Declaratório CN nº 89/2026).

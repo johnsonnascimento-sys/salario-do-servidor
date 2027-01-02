@@ -15,7 +15,16 @@ export const consignableMarginAuditRows = (state: CalculatorState): string[][] =
     ],
     [`Teto facultativo (${formatPercent(memory.facultativeRate)})`, formatCurrency(memory.facultativeLimit)],
     [`Trava global (${formatPercent(memory.globalCapRate)})`, formatCurrency(memory.globalLimit)],
-    ['Total de empréstimos consignados', formatCurrency(memory.loansTotal)],
+    ['Total de consignados lançados', formatCurrency(memory.loansTotal)],
+    // Contracheques salvos antes das fatias não trazem estes campos.
+    ...(memory.loansSlice ? [
+      ['Empréstimos e demais facultativos', memory.loansSlice],
+      ['Cartão de crédito consignado', memory.creditCardSlice],
+      ['Cartão consignado de benefício', memory.benefitCardSlice],
+    ] as const : []).map(([label, slice]) => [
+      `${label} (${formatPercent(slice.rate)}): utilizado / limite`,
+      `${formatCurrency(slice.used)} / ${formatCurrency(slice.limit)}`,
+    ]),
     [`Outros facultativos nos ${formatPercent(memory.facultativeRate)}`, formatCurrency(memory.otherFacultative45)],
     ['Total utilizado no teto facultativo', formatCurrency(memory.facultativeUsed)],
     [`Descontos obrigatórios (apenas trava global)`, formatCurrency(memory.mandatoryTotal)],
@@ -23,7 +32,7 @@ export const consignableMarginAuditRows = (state: CalculatorState): string[][] =
     ['Total comprometido na trava global', formatCurrency(memory.globalUsed)],
     ['Folga facultativa', formatCurrency(memory.facultativeAvailable)],
     ['Folga global', formatCurrency(memory.globalAvailable)],
-    ['Margem disponível efetiva', formatCurrency(memory.effectiveAvailable)],
+    ['Ainda cabe de parcela de empréstimo', formatCurrency(memory.effectiveAvailable)],
   ];
   memory.loans.forEach((loan, index) => {
     const label = loan.descricao.trim() || `Empréstimo #${index + 1}`;

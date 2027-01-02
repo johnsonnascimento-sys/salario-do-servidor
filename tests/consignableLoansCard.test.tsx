@@ -69,7 +69,7 @@ test('abre com margem padrão 45%, permite adicionar/remover empréstimos e abri
 
   const root = renderer!.root;
   const text = JSON.stringify(renderer!.toJSON());
-  assert.match(text, /Teto facultativo/);
+  assert.match(text, /Empréstimos e demais facultativos/);
   assert.match(text, /45%/);
   assert.match(text, /70%/);
   assert.match(text, /35%/);
@@ -116,5 +116,20 @@ test('exibe alerta visual quando empréstimos ultrapassam a margem', () => {
 
   const alert = renderer!.root.findAllByProps({ role: 'alert' });
   assert.equal(alert.length > 0, true);
-  assert.match(JSON.stringify(renderer!.toJSON()), /Margem facultativa excedida/);
+  assert.match(JSON.stringify(renderer!.toJSON()), /Margem para empréstimos excedida/);
+});
+
+test('trocar o tipo para cartão libera a margem de empréstimo, e desconto avulso gera aviso', () => {
+  let renderer: ReturnType<typeof create>;
+  act(() => {
+    renderer = create(<Harness initial={{ pensaoAlimenticiaAtiva: false, emprestimosConsignadosLista: [{ id: 'l1', descricao: 'Banco', valor: 4500 }] }} />);
+  });
+  assert.match(JSON.stringify(renderer!.toJSON()), /Margem para empréstimos excedida/);
+  assert.match(JSON.stringify(renderer!.toJSON()), /1 desconto avulso/);
+  act(() => {
+    renderer!.root.findByType('select').props.onChange({ target: { value: 'credit_card' } });
+  });
+  const text = JSON.stringify(renderer!.toJSON());
+  assert.doesNotMatch(text, /Margem para empréstimos excedida/);
+  assert.match(text, /Reserva do cartão de crédito consignado excedida/);
 });

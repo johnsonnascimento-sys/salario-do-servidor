@@ -46,7 +46,7 @@ import { calculateOccupationalPayEntries } from './modules/occupationalPayCalcul
 import { calculateGecc } from './modules/geccCalculations';
 import { calculateBirthAllowance } from './modules/birthAllowanceCalculations';
 import { calculateHealthPlan } from './modules/healthPlanCalculations';
-import { calculateConsignableMargin } from './modules/consignableMarginCalculations';
+import { calculateConsignableMargin, splitFunprespDiscount } from './modules/consignableMarginCalculations';
 import { assertFederalPayrollParameters } from './modules/requiredParameters';
 import { calculateHousingAllowance } from './modules/housingAllowanceCalculations';
 import { toCurrencyCents } from '../../../utils/calculations';
@@ -280,7 +280,8 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             pensao: params.pensaoAlimenticiaValor ?? 0,
             abateTeto: abateTeto?.amount ?? 0,
             planoSaude: healthPlan.payrollDiscount,
-            funpresp: postedAmount(deductions.funpresp),
+            ...splitFunprespDiscount(deductions.funpresp, deductions.pensionMemory?.normal),
+            cotaTransporte: benefits.auxTransporteDebito,
         });
         const consignableLoansTotal = consignableMargin.status !== 'inactive' ? consignableMargin.loansTotal : 0;
         // 5. Calcular Totais

@@ -50,6 +50,7 @@ export type {
   ConsignableMarginSlicesConfig,
   ConsignableMarginConfig,
   ConsignableLoanEntry,
+  ConsignableLoanKind,
   ConsignableMarginComposition,
   ConsignableMarginComponents,
   ConsignableMarginSummary,
