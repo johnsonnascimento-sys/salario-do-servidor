@@ -1,3 +1,9 @@
+## Card de Empréstimos e Margem Consignável — 01/01/2027
+
+- Adicionado o card **Empréstimos** no catálogo da etapa **Descontos** com cálculo oficial da margem consignável máxima (**45%** facultativo editável e **70%** trava global fixa via `global_config` — `consignable_margin`), fundamentado na **Lei nº 14.509/2022** (arts. 2º e 5º), após caducidade da MP nº 1.355/2026 (Ato Declaratório CN nº 89/2026).
+- Inclui botão **Personalizar Cálculo** em 3 blocos dinâmicos: (1) Créditos na base, (2) Descontos obrigatórios (entram apenas nos 70%, incluindo Pensão Alimentícia) e (3) Outros descontos facultativos (com Plano de Saúde em `global_only` por padrão conforme entendimento CNJ/CSJT/STF para o PJU), além de todos os cards manuais de Crédito e Débito sem dupla contagem.
+- Permite adicionar/remover múltiplos empréstimos dentro do próprio card via **Adicionar empréstimo**; cada empréstimo reduz o líquido e aparece com linha própria no Resultado, PDF e Excel, com memória de auditoria da margem consignável.
+
 ## Filtragem de licenças e GAACTA em Personalizar cálculo — 01/01/2027
 
 - Em **Personalizar cálculo** (13º salário, férias, horas extras, adicional noturno, insalubridade, periculosidade e penosidade), `GAACTA`, `Licença compensatória por cumulação de acervo` e `Licença compensatória por lotação e residência em Bagé` passam a aparecer somente quando a verba estiver disponível na configuração do órgão selecionado (`resolveOrgCapabilities`) ou já tiver valor apurado em uma simulação salva.

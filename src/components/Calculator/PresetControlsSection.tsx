@@ -33,7 +33,7 @@ interface PresetControlsSectionProps {
 }
 
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const PREFERRED_QUICK_IDS: PredefinedRubricId[] = ['hora_extra', 'substituicao', 'ferias', 'decimo', 'diarias', 'pensao', 'plano_saude'];
+const PREFERRED_QUICK_IDS: PredefinedRubricId[] = ['hora_extra', 'substituicao', 'ferias', 'decimo', 'diarias', 'emprestimos', 'pensao', 'plano_saude'];
 const MAX_QUICK_SUGGESTIONS = 5;
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-brand-sky/10 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink';
 const secondaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-body-xs font-semibold text-neutral-700 transition-colors hover:border-brand-blue/40 hover:bg-neutral-50 hover:text-brand-blue dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-brand-sky/40 dark:hover:text-brand-sky';

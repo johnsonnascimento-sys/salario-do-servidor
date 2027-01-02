@@ -152,6 +152,11 @@ export const getPresetHeaderInfo = (
         title: 'Abono de Permanência',
         normBadge: 'EC 41/2003',
       };
+    case 'emprestimos':
+      return {
+        title: 'Empréstimos',
+        normBadge: 'Lei nº 14.509/2022',
+      };
     case 'pensao':
       return {
         title: 'Pensão Alimentícia',

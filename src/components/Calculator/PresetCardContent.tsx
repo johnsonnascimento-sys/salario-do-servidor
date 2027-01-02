@@ -16,6 +16,7 @@ import { HealthPlanCard } from './cards/HealthPlanCard';
 import { HousingAllowanceCard } from './cards/HousingAllowanceCard';
 import { DailiesCard } from './cards/DailiesCard';
 import { PensaoAlimenticiaCard } from './cards/PensaoAlimenticiaCard';
+import { ConsignableLoansCard } from './cards/ConsignableLoansCard';
 import { SimplePresetFields } from './SimplePresetFields';
 import { resolveOvertimeEntry, resolveSubstitutionEntry } from './presetEntryResolvers';
 import { UnlinkedPresetEntryNotice } from './UnlinkedPresetEntryNotice';
@@ -224,6 +225,18 @@ export const PresetCardContent: React.FC<PresetCardContentProps> = ({
                 styles={styles}
                 courtConfig={courtConfig}
                 competenciaReferencia={competenciaReferencia}
+            />
+        );
+    }
+
+    if (presetId === 'emprestimos') {
+        return (
+            <ConsignableLoansCard
+                state={state}
+                update={update}
+                courtConfig={courtConfig}
+                calculationReady={calculationReady}
+                styles={styles}
             />
         );
     }

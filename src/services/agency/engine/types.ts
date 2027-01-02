@@ -7,6 +7,7 @@ import type { GeccEntry } from '../../../types/gecc';
 import type { BenefitValueMode } from '../../config/benefitReference';
 import type { NightShiftEntry } from '../../../types/nightShift';
 import type { HealthPlanInput } from '../../../types/healthPlan';
+import type { ConsignableLoanEntry, ConsignableMarginComposition } from '../../../types/consignableMargin';
 import type { HousingAllowanceInput } from '../../../types/housingAllowance';
 import type { DiariasAutoridadeAssistida } from '../../../types/orgCapabilities';
 import type {
@@ -270,6 +271,10 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     auxilioNatalidadeQtd?: number;
     planoSaudeAtivo?: boolean;
     planoSaudeInput?: HealthPlanInput;
+    emprestimosConsignadosAtivo?: boolean;
+    emprestimosConsignadosLista?: ConsignableLoanEntry[];
+    margemConsignavelPercentual?: number;
+    margemConsignavelComposicao?: ConsignableMarginComposition;
     pensaoAlimenticiaValor?: number;
     /** Pensão alimentícia dedutível em cada apuração do IRRF. */
     pensaoDedutivelIr?: { mensal: number; decimo: number; ferias: number };

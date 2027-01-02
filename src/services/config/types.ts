@@ -3,6 +3,7 @@ import type { FederalMaxBasicSalaryReference, GeccConfig } from '../../types/gec
 import type { BirthAllowanceConfig, FederalMinBasicSalaryReference } from '../../types/birthAllowance';
 import type { HealthPlanConfig } from '../../types/healthPlan';
 import type { HousingAllowanceConfig } from '../../types/housingAllowance';
+import type { ConsignableMarginConfig } from '../../types/consignableMargin';
 import type { DailiesNormativeInfoConfig, DailiesRulesConfig } from './typesDailies';
 export type { DailiesNormativeInfoConfig, DailiesRulesConfig } from './typesDailies';
 import type { IrTableMetadata } from '../../types/irEa';
@@ -38,6 +39,7 @@ export interface GlobalConfig {
     constitutional_ceiling_reference?: ConstitutionalCeilingReference;
     federal_max_basic_salary_reference?: FederalMaxBasicSalaryReference;
     federal_min_basic_salary_reference?: FederalMinBasicSalaryReference;
+    consignable_margin?: ConsignableMarginConfig;
 }
 
 export interface RgpsTablesConfig {

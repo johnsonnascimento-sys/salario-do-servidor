@@ -398,6 +398,33 @@ export const buildPresetGrossLines = ({
                 { label: 'GAACTA (indenizatória)', value: roundCurrency(state.gaactaValor || 0) }
             ];
         }
+        case 'emprestimos': {
+            const memory = state.consignableMarginMemory;
+            const total = roundCurrency(
+                memory && memory.status !== 'inactive'
+                    ? memory.loansTotal
+                    : (state.emprestimosConsignadosTotal || state.emprestimos || 0)
+            );
+            const lines: PresetGrossLine[] = [];
+            if (memory?.status === 'ready') {
+                const facPct = (memory.facultativeRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+                const globalPct = (memory.globalCapRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+                lines.push({ label: 'Base de cálculo da margem', value: memory.base });
+                lines.push({
+                    label: memory.effectiveAvailable < 0
+                        ? `Margem excedida (limite ${memory.limitingFactor === 'global' ? globalPct : facPct}%)`
+                        : `Margem disponível (limite ${memory.limitingFactor === 'global' ? globalPct : facPct}%)`,
+                    value: memory.effectiveAvailable,
+                });
+            }
+            lines.push({
+                label: 'Empréstimos consignados',
+                value: total,
+                isDiscount: true,
+                cardAmount: 'discount',
+            });
+            return lines;
+        }
         case 'pensao': {
             const valorFinal = roundCurrency(state.pensao || 0);
             if (state.pensaoTipo === 'fixo') {

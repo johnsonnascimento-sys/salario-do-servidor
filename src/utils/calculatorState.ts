@@ -6,6 +6,7 @@ import { resolveBenefitValueMode } from '../services/config/benefitReference';
 import { restoreLegacyBenefits } from './calculatorLegacyHydration';
 import { normalizeDailiesAbroad } from './dailiesAbroad';
 import { hydrateHealthPlanInput, hydrateHousingAllowanceInput } from './healthAndHousingState';
+import { hydrateConsignableMarginComposition, normalizeConsignableLoans } from './consignableMarginState';
 import { readRegimeConfirmation } from './pensionRegimeStatus';
 
 /** Freeze legacy historical fallbacks before a deliberate change to the monthly selection. */
@@ -127,6 +128,8 @@ export const CALCULATED_STATE_KEYS: Array<keyof CalculatedPayrollState> = [
     'birthAllowanceMemory',
     'planoSaudeValor',
     'healthPlanMemory',
+    'emprestimosConsignadosTotal',
+    'consignableMarginMemory',
     'auxilioMoradia',
     'housingAllowanceMemory',
     'geccValor', 'geccMemory', 'occupationalPayMemory', 'occupationalPayMemories',
@@ -180,6 +183,7 @@ export const buildCalculatorSnapshot = (state: CalculatorState, calculatedState:
     diariasValorTotal: calculatedState.diariasValorTotal,
     healthPlanMemory: calculatedState.healthPlanMemory,
     housingAllowanceMemory: calculatedState.housingAllowanceMemory,
+    consignableMarginMemory: calculatedState.consignableMarginMemory,
     ...(calculatedState.militaryMemory && { militaryMemory: calculatedState.militaryMemory }),
     ...(calculatedState.stateCivilMemory && { stateCivilMemory: calculatedState.stateCivilMemory }),
     ...(calculatedState.tablesUsed && { tablesUsed: calculatedState.tablesUsed }),
@@ -361,6 +365,19 @@ export const hydrateCalculatorState = (snapshot: unknown, savedRows: PayslipResu
             ? Number(merged.auxilioNatalidadeQtd) : 1,
         planoSaudeAtivo: merged.planoSaudeAtivo === true,
         planoSaudeInput: merged.planoSaudeAtivo ? hydrateHealthPlanInput(merged.planoSaudeInput) : undefined,
+        emprestimosConsignadosAtivo: merged.emprestimosConsignadosAtivo === true ||
+            (Array.isArray(merged.emprestimosConsignadosLista) && merged.emprestimosConsignadosLista.length > 0),
+        emprestimosConsignadosLista: normalizeConsignableLoans(
+            merged.emprestimosConsignadosLista,
+            merged.emprestimosConsignadosAtivo ? merged.emprestimos : undefined,
+        ),
+        margemConsignavelPercentual: typeof merged.margemConsignavelPercentual === 'number' &&
+            Number.isFinite(merged.margemConsignavelPercentual) &&
+            merged.margemConsignavelPercentual > 0 &&
+            merged.margemConsignavelPercentual <= 100
+            ? merged.margemConsignavelPercentual
+            : undefined,
+        margemConsignavelComposicao: hydrateConsignableMarginComposition(merged.margemConsignavelComposicao),
         auxilioMoradiaAtivo: merged.auxilioMoradiaAtivo === true,
         auxilioMoradiaInput: merged.auxilioMoradiaAtivo ? hydrateHousingAllowanceInput(merged.auxilioMoradiaInput) : undefined,
         gaactaAtivo: Boolean(merged.gaactaAtivo),

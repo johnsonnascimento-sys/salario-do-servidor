@@ -45,5 +45,15 @@ export type {
   HousingAllowanceInput,
   HousingAllowanceMemory
 } from './types/housingAllowance';
+export type {
+  FacultativeDiscountMode,
+  ConsignableMarginSlicesConfig,
+  ConsignableMarginConfig,
+  ConsignableLoanEntry,
+  ConsignableMarginComposition,
+  ConsignableMarginComponents,
+  ConsignableMarginSummary,
+  ConsignableMarginMemory
+} from './types/consignableMargin';
 export type { DailiesAbroadConfig, DailiesAbroadInput, DailiesAbroadMemory } from './types/dailiesAbroad';
 export type { TransportIndemnityConfig, TransportIndemnityMemory } from './types/transportIndemnity';
