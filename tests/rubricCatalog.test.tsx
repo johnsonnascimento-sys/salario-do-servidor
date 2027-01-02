@@ -99,8 +99,9 @@ test('catálogo localiza a instância atual e abre a recém-incluída pelo ID', 
         act(() => control('Adicionar desconto')!.props.onClick());
         assert.equal(currentDialog, 'modal');
         assert.equal(focused, 'input');
-        assert.equal(tree.root.findAllByType('li').length, 1);
+        assert.equal(tree.root.findAllByType('li').length, 2);
         assert.ok(control('Adicionar Pensão Alimentícia'));
+        assert.ok(control('Adicionar Empréstimos'));
         act(() => control('Fechar catálogo')!.props.onClick());
         assert.equal(currentDialog, null);
         assert.equal(focused, 'button');
