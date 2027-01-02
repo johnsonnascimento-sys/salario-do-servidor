@@ -59,6 +59,14 @@ export const setNativeInputValue = (element: HTMLInputElement, value: string) =>
     element.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
 };
 
+const BUTTON_SIZE = 36;
+
+/** Fim da área livre: a barra fixa de resultados cobre o rodapé no celular, mas não os painéis abertos sobre ela. */
+const getVisibleBottom = (input: HTMLInputElement) => {
+    const bar = input.closest('[role="dialog"]') ? null : document.querySelector('[data-calculator-results-bar]')?.getBoundingClientRect();
+    return bar && bar.height > 0 ? Math.min(window.innerHeight, bar.top) : window.innerHeight;
+};
+
 export const getAnchorPosition = (input: HTMLInputElement) => {
     const rect = input.getBoundingClientRect();
     const buttonTop = Math.max(12, rect.top - 6);
@@ -78,8 +86,8 @@ export const getAnchorPosition = (input: HTMLInputElement) => {
     if (panelTop < 12) panelTop = 12;
 
     return {
-        /** Campo fora da área visível: o botão flutuante ficaria por cima de outros. */
-        offscreen: rect.bottom <= 0 || rect.top >= window.innerHeight,
+        /** Campo fora da área visível ou atrás da barra de resultados: o botão flutuante ficaria por cima de outros. */
+        offscreen: rect.bottom <= 0 || buttonTop + BUTTON_SIZE > getVisibleBottom(input),
         buttonTop,
         buttonLeft,
         panelTop,

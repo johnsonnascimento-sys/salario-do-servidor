@@ -6,6 +6,8 @@
 - **Funpresp:** a contribuição normal passa a desconto obrigatório; a parcela facultativa e os aportes em folha consomem a margem de empréstimos. Resolução CSJT nº 199/2017, art. 3º, VIII, e art. 5º, VII; Portaria CNMP-PRESI nº 131/2015, art. 3º, VII, e art. 4º, V.
 - **Descontos avulsos:** os que ainda não foram classificados geram aviso com quantidade e valor.
 - **Ajuda do card:** o ícone passa a explicar limites, base, plano de saúde, Funpresp e uso do card, com link da lei e percentuais lidos da configuração.
+- **Calculadora de campo no celular:** o botão flutuante some quando a barra de resultados cobre o campo, em vez de ficar atrás dela.
+- **Testes de navegador:** localizadores atualizados para os nomes e etapas atuais da tela.
 - Competências: todas as que já exibiam a margem. **Não muda:** líquido da folha, percentuais cadastrados, banco e migrations. A redução temporária da MP nº 1.355/2026 (19/05 a 31/08/2026) continua sem tratamento próprio.
 
 ## Card de Empréstimos e Margem Consignável — 01/01/2027
