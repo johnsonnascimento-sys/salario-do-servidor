@@ -39,7 +39,7 @@ Nenhum percentual oficial fica hardcoded na UI. Se `consignable_margin` estiver 
 3. **Outros descontos facultativos ($F$):** cada item pode ser configurado como `'none'` (não considerar), `'global_only'` (apenas nos 70%) ou `'both'` (nos 45% e nos 70%).
    - **Padrão:** Plano de Saúde (`global_only`) e parcela facultativa da Funpresp, com aportes em folha (`both`).
    - Pensão Alimentícia voluntária: `both`. As partes do 13º e das férias ficam fora, como o imposto dessas verbas.
-   - Desconto avulso sem escolha explícita fica fora da conta e gera aviso com a quantidade e o valor. “Não considerar” é uma escolha e encerra o aviso.
+   - Desconto avulso sem escolha explícita fica fora da conta e gera aviso com a quantidade e o valor. “Não considerar” é uma escolha e encerra o aviso. O botão do aviso abre a personalização e leva ao primeiro desconto avulso ainda sem classificação.
    - Um card manual de Débito marcado como obrigatório no Bloco 2 é automaticamente excluído do Bloco 3 para evitar dupla contagem.
 4. **Limites e folgas (calculados em centavos):**
    - `facultativeLimit = B × facultativeRate` (padrão 45%, editável na UI para mais ou para menos; novas simulações/cards abrem sempre em 45%; holerites salvos preservam o percentual editado). Abaixo da soma das reservas dos cartões, a estimativa fica pendente até ajustar o percentual e os consignados lançados continuam na folha.
@@ -51,7 +51,7 @@ Nenhum percentual oficial fica hardcoded na UI. Se `consignable_margin` estiver 
    - `globalUsed = mandatoryTotal + loansTotal + otherFacultative45 + otherFacultativeGlobalOnly`
    - `facultativeAvailable = facultativeLimit - facultativeUsed`
    - `globalAvailable = globalLimit - globalUsed`
-   - `effectiveAvailable` é a menor folga entre a fatia de empréstimos, o teto facultativo e a trava global. Para novas parcelas, a trava admite somente valores em centavos estritamente abaixo do limite exato. O card indica quanto ainda cabe, se a margem zerou ou em quanto foi excedida.
+   - `effectiveAvailable` é a menor folga entre a fatia de empréstimos, o teto facultativo e a trava global. Para novas parcelas, a trava admite somente valores em centavos estritamente abaixo do limite exato. O card indica quanto ainda cabe, se a margem zerou ou em quanto foi excedida. O resumo também explica qual dos três limites determina a margem.
 
 ## 4. Impacto no contracheque e margem negativa
 

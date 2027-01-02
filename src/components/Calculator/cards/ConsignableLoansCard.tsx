@@ -47,7 +47,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   calculationReady = false,
   styles,
 }) => {
-  const [customizing, setCustomizing] = useState(false);
+  const [customizing, setCustomizing] = useState<'general' | 'unclassified' | null>(null);
   const idPrefix = React.useId();
 
   const config = courtConfig.consignableMargin;
@@ -137,10 +137,11 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
         initialComposition={state.margemConsignavelComposicao}
         calculationReady={calculationReady}
         styles={styles}
-        onCancel={() => setCustomizing(false)}
+        focusUnclassifiedDebit={customizing === 'unclassified'}
+        onCancel={() => setCustomizing(null)}
         onApply={composition => {
           update('margemConsignavelComposicao', composition);
-          setCustomizing(false);
+          setCustomizing(null);
         }}
       />
     );
@@ -155,6 +156,19 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
     ? 'Margem disponível para empréstimo'
     : available > 0 ? 'Ainda cabe de parcela de empréstimo'
       : available < 0 ? 'Margem excedida' : 'Sem margem disponível';
+  let limitingExplanation: string | undefined;
+  if (summary && calculationReady && summary.base > 0) {
+    const { limitingFactor, globalUsed, globalLimit, facultativeAvailable, loansSlice } = summary;
+    if (limitingFactor === 'global') {
+      limitingExplanation = `A trava global limita a margem. Os descontos obrigatórios e facultativos somam ${formatCurrency(globalUsed)} em relação ao limite de ${formatCurrency(globalLimit)}.`;
+    } else if (facultativeAvailable < loansSlice.available) {
+      limitingExplanation = 'O teto facultativo total limita a margem. Empréstimos, cartões e demais descontos facultativos contam nesse teto.';
+    } else {
+      limitingExplanation = slices
+        ? 'O limite para empréstimos e demais facultativos determina a margem após as reservas dos cartões.'
+        : 'O limite compartilhado por empréstimos, cartões e demais facultativos determina a margem.';
+    }
+  }
   const errors = alerts.filter(alert => alert.severity === 'error');
   const notices = alerts.filter(alert => alert.severity === 'warning');
 
@@ -201,7 +215,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
             <button
               type="button"
               disabled={Boolean(rateIssue)}
-              onClick={() => setCustomizing(true)}
+              onClick={() => setCustomizing('general')}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-brand-blue/30 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-neutral-900 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -254,6 +268,9 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                   >
                     {calculationReady ? formatCurrency(Math.abs(available)) : '—'}
                   </dd>
+                  {limitingExplanation && (
+                    <dd className="mt-1 text-neutral-600 dark:text-neutral-400">{limitingExplanation}</dd>
+                  )}
                 </div>
                 <SliceTile
                   label="Empréstimos e demais facultativos"
@@ -299,13 +316,21 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                 </div>
               )}
               {calculationReady && notices.map(alert => (
-                <p
+                <div
                   key={alert.key}
-                  role="status"
                   className="rounded-lg border border-warning-300 bg-warning-50 p-3 text-body-xs text-warning-900 dark:border-warning-700/60 dark:bg-warning-900/20 dark:text-warning-200"
                 >
-                  <strong>{alert.title}</strong> {alert.detail}
-                </p>
+                  <p role="status"><strong>{alert.title}</strong> {alert.detail}</p>
+                  {alert.key === 'unclassified' && (
+                    <button
+                      type="button"
+                      onClick={() => setCustomizing('unclassified')}
+                      className="min-h-11 rounded px-1 font-semibold underline underline-offset-2"
+                    >
+                      Classificar descontos avulsos
+                    </button>
+                  )}
+                </div>
               ))}
             </>
           )}

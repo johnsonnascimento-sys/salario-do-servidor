@@ -27,7 +27,7 @@ function sessaoDe(usuario: { id: string }) {
 /** Responde às consultas do site com a configuração congelada. Qualquer outra chamada ao banco falha. */
 export async function mockDatabase(
     page: Page, slug: string, contracheques: Array<Record<string, unknown>> = [],
-    opcoes: { catalogoCompleto?: boolean; regrasDoOrgao?: Record<string, unknown> } = {},
+    opcoes: { catalogoCompleto?: boolean; regrasDoOrgao?: Record<string, unknown>; regrasGlobais?: Record<string, unknown> } = {},
 ) {
     let conectado = contracheques.length ? conta(USUARIO.email) : null;
     const sheet = read(`supabase/catalogs/${slug === 'mpu' ? 'mpu' : 'pju'}/${slug}.json`);
@@ -50,7 +50,7 @@ export async function mockDatabase(
                 const requested = url.searchParams.get('org_slug')?.replace('eq.', '');
                 return reply(url.searchParams.get('status') ? [] : sheets.filter(item => !requested || item.org_slug === requested));
             }
-            case '/rest/v1/global_config': return reply(asRows(frozen.global_config));
+            case '/rest/v1/global_config': return reply(asRows({ ...frozen.global_config, ...opcoes.regrasGlobais }));
             case '/rest/v1/power_config': return reply(asRows(url.searchParams.get('power_name') === 'eq.MPU' ? mpuPower : frozen.power_config));
             case '/rest/v1/user_payslips': {
                 if (!contracheques.length) return route.abort();
@@ -85,8 +85,14 @@ export async function abrirCalculadora(page: Page, slug = 'tst') {
 }
 
 /** Abre uma página com uma pessoa fictícia conectada e estes holerites salvos. Nada chega ao banco real. */
-export async function abrirComHolerites(page: Page, caminho: string, contracheques: Array<Record<string, unknown>>, slug = 'tst') {
-    await mockDatabase(page, slug, contracheques);
+export async function abrirComHolerites(
+    page: Page,
+    caminho: string,
+    contracheques: Array<Record<string, unknown>>,
+    slug = 'tst',
+    opcoes?: Parameters<typeof mockDatabase>[3],
+) {
+    await mockDatabase(page, slug, contracheques, opcoes);
     await page.clock.setFixedTime(new Date('2026-12-29T12:00:00-03:00'));
     await page.addInitScript(([sessao]) => localStorage.setItem('sb-example-auth-token', sessao), [JSON.stringify(sessaoDe(USUARIO))]);
     await page.goto(caminho);

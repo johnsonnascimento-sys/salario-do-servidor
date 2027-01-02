@@ -17,6 +17,7 @@ import {
   getConsignableFacultativeMode,
   isConsignableCreditEnabled,
   isConsignableMandatoryEnabled,
+  isUnclassifiedDebit,
 } from '../../../services/agency/engine/modules/consignableMarginCalculations';
 import { unlessInvalidEntry } from '../invalidEntry';
 import { MoneyField } from '../NumericTextField';
@@ -29,6 +30,7 @@ interface Props {
   customFacultativePercent?: number;
   initialComposition?: ConsignableMarginComposition;
   calculationReady: boolean;
+  focusUnclassifiedDebit?: boolean;
   styles: any;
   onCancel: () => void;
   onApply: (composition: ConsignableMarginComposition | undefined) => void;
@@ -50,19 +52,22 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
   customFacultativePercent,
   initialComposition,
   calculationReady,
+  focusUnclassifiedDebit,
   styles,
   onCancel,
   onApply,
 }) => {
   const fieldId = React.useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const debitSelectRef = useRef<HTMLSelectElement>(null);
   const [composition, setComposition] = useState<ConsignableMarginComposition>(
     () => (initialComposition ? { ...initialComposition } : {}),
   );
 
   useLayoutEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-    headingRef.current?.scrollIntoView({ block: 'nearest' });
+    const target = debitSelectRef.current ?? headingRef.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
   }, []);
 
   const labels = getRemunerationLabels(state.remunerationModel);
@@ -197,12 +202,17 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
     row => !composition.rubricasDebitoObrigatorias?.[row.id],
   );
 
+  const firstUnclassifiedDebitId = focusUnclassifiedDebit
+    ? manualDebitsNotMandatory.find(row => row.valor > 0 && isUnclassifiedDebit(initialComposition, row.id))?.id
+    : undefined;
+
   const modeSelectRow = (
     key: string,
     label: string,
     value: number,
     mode: FacultativeDiscountMode | undefined,
     onChange: (next: FacultativeDiscountMode) => void,
+    focusTarget = false,
   ) => (
     <div key={key} className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1 text-body-xs">
@@ -212,6 +222,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
         </span>
       </div>
       <select
+        ref={focusTarget ? debitSelectRef : undefined}
         aria-label={`Como considerar ${label}`}
         className={`${styles.input} sm:w-52`}
         value={mode ?? ''}
@@ -346,6 +357,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
               rubrica.valor || 0,
               composition.rubricasDebitoFacultativas?.[rubrica.id],
               mode => setManualFacultativeMode(rubrica.id, mode),
+              rubrica.id === firstUnclassifiedDebitId,
             );
           })}
         </div>
