@@ -407,7 +407,8 @@ export const buildPresetGrossLines = ({
             );
             const lines: PresetGrossLine[] = [];
             if (memory?.status === 'ready') {
-                const facPct = (memory.facultativeRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+                // Contracheques salvos antes das fatias não trazem `loansSlice`.
+                const facPct = ((memory.loansSlice?.rate ?? memory.facultativeRate) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
                 const globalPct = (memory.globalCapRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
                 lines.push({ label: 'Base de cálculo da margem', value: memory.base });
                 lines.push({
@@ -418,7 +419,7 @@ export const buildPresetGrossLines = ({
                 });
             }
             lines.push({
-                label: 'Empréstimos consignados',
+                label: 'Consignados lançados',
                 value: total,
                 isDiscount: true,
                 cardAmount: 'discount',

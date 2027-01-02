@@ -14,10 +14,14 @@ export interface ConsignableMarginConfig {
   source: string;
 }
 
+/** Cada tipo consome a sua fatia do teto facultativo. Sem tipo, é empréstimo. */
+export type ConsignableLoanKind = 'loan' | 'credit_card' | 'benefit_card';
+
 export interface ConsignableLoanEntry {
   id: string;
   descricao: string;
   valor: number;
+  tipo?: ConsignableLoanKind;
 }
 
 export interface ConsignableMarginComposition {
@@ -56,15 +60,21 @@ export interface ConsignableMarginComposition {
   obrigatorioPrevidencia?: boolean;
   obrigatorioPensao?: boolean;
   obrigatorioAbateTeto?: boolean;
+  obrigatorioFunpresp?: boolean;
+  obrigatorioCotaTransporte?: boolean;
   rubricasDebitoObrigatorias?: Record<string, boolean>;
   outrosDescontosObrigatorios?: number;
 
   // Bloco 3: Outros descontos facultativos
   facultativoPlanoSaude?: FacultativeDiscountMode;
-  facultativoFunpresp?: FacultativeDiscountMode;
+  facultativoPensaoVoluntaria?: FacultativeDiscountMode;
+  facultativoFunprespVoluntaria?: FacultativeDiscountMode;
   rubricasDebitoFacultativas?: Record<string, FacultativeDiscountMode>;
   outrosDescontosFacultativos?: number;
 }
+
+/** Créditos tributados no mês e fora da base por padrão. */
+export type ConsignableTaxedCredit = 'abono' | 'horaExtra' | 'substituicao' | 'adicionalNoturno' | 'adicionalOcupacional' | 'gecc';
 
 export interface ConsignableMarginComponents {
   vencimento: number;
@@ -95,11 +105,28 @@ export interface ConsignableMarginComponents {
   diarias: number;
   // Descontos
   irrf: number;
+  /** IRRF mensal atribuído a cada crédito que pode ficar fora da base. */
+  irrfPorCredito?: Partial<Record<ConsignableTaxedCredit, number>>;
   previdencia: number;
+  /** Parte mensal da pensão judicial. */
   pensao: number;
+  /** Parte mensal da pensão sem decisão judicial. */
+  pensaoVoluntaria: number;
   abateTeto: number;
   planoSaude: number;
+  /** Contribuição normal à previdência complementar. */
   funpresp: number;
+  /** Contribuição facultativa e aportes descontados em folha. */
+  funprespVoluntaria: number;
+  cotaTransporte: number;
+}
+
+/** Uso de uma fatia do teto facultativo. */
+export interface ConsignableSliceUsage {
+  rate: number;
+  limit: number;
+  used: number;
+  available: number;
 }
 
 export interface ConsignableMarginSummary {
@@ -109,7 +136,12 @@ export interface ConsignableMarginSummary {
   globalCapRate: number;
   facultativeLimit: number;
   globalLimit: number;
+  /** Empréstimos e cartões somados. */
   loansTotal: number;
+  /** Empréstimos e demais facultativos, sem as reservas dos cartões. */
+  loansSlice: ConsignableSliceUsage;
+  creditCardSlice: ConsignableSliceUsage;
+  benefitCardSlice: ConsignableSliceUsage;
   otherFacultative45: number;
   otherFacultativeGlobalOnly: number;
   facultativeUsed: number;
@@ -117,10 +149,19 @@ export interface ConsignableMarginSummary {
   globalUsed: number;
   facultativeAvailable: number;
   globalAvailable: number;
+  /** Parcela de empréstimo que ainda cabe: a menor folga entre a fatia, o teto facultativo e a trava global. */
   effectiveAvailable: number;
   exceedsFacultative: boolean;
   exceedsGlobal: boolean;
+  /** A lei veda novas consignações já ao alcançar a trava. */
+  reachesGlobal: boolean;
+  /** Créditos fora da base cujo imposto conta na trava global. */
+  offBaseTaxedCredits?: string[];
+  /** Descontos avulsos que a pessoa ainda não classificou e que ficaram fora da conta. */
+  unclassifiedDebits: { count: number; total: number };
   limitingFactor: 'facultative' | 'global';
+  /** Percentual do limite que define `effectiveAvailable`. */
+  limitingRate: number;
   isCustomRate: boolean;
 }
 

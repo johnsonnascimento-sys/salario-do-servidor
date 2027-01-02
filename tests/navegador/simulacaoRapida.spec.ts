@@ -804,6 +804,7 @@ test('falha 3b: voltar do avançado mantém a rápida, preserva VPNI e aplica ca
   await irPara(page, 'Dados básicos');
   await page.getByLabel('Cargo', { exact: true }).selectOption('tecnico');
   await page.getByLabel('Classe/Padrão').selectOption('C13');
+  await irPara(page, 'Previdência e abono');
   await answerField(page, 'rpc').check();
   await page.goBack();
   await expect(page).toHaveURL(/\/simulacao-rapida$/);

@@ -8,6 +8,7 @@ import { normalizeAssistedAuthority, resolveOrgCapabilities } from '../../config
 import { mapMilitaryStateToParams } from './militaryStateToParams';
 import { mapStateCivilStateToParams } from './stateCivilStateToParams';
 import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations';
+import { alimonyForConsignableMargin, splitAlimonyByPayroll } from '../../../utils/alimonyParts';
 
 /**
  * Adaptador: Converte estado React para parâmetros do motor de cálculo da agência.
@@ -19,12 +20,7 @@ import { getTablesForPeriod, toCurrencyCents } from '../../../utils/calculations
 /** Separa a pensão com título entre folha mensal, 13º e férias. */
 function resolveAlimonyDeduction(state: CalculatorState) {
     if (!state.pensaoAlimenticiaAtiva || state.pensaoTituloJudicial !== true) return undefined;
-    const cents = (value: number | undefined) => Math.max(0, toCurrencyCents(Number(value) || 0));
-    const total = cents(state.pensao);
-    const percentage = state.pensaoTipo !== 'fixo';
-    const decimo = percentage ? Math.min(total, cents(state.pensaoParcela13)) : 0;
-    const ferias = percentage ? Math.min(total - decimo, cents(state.pensaoParcelaFerias)) : 0;
-    return { mensal: (total - decimo - ferias) / 100, decimo: decimo / 100, ferias: ferias / 100 };
+    return splitAlimonyByPayroll(state);
 }
 
 export function mapStateToAgencyParams(
@@ -244,6 +240,7 @@ export function mapStateToAgencyParams(
         margemConsignavelPercentual: state.margemConsignavelPercentual,
         margemConsignavelComposicao: state.margemConsignavelComposicao,
         pensaoAlimenticiaValor: state.pensaoAlimenticiaAtiva ? Math.max(0, Number(state.pensao) || 0) : 0,
+        pensaoMargemConsignavel: alimonyForConsignableMargin(state),
         pensaoDedutivelIr: resolveAlimonyDeduction(state),
         auxilioMoradiaAtivo: state.auxilioMoradiaAtivo === true,
         auxilioMoradiaInput: state.auxilioMoradiaInput,

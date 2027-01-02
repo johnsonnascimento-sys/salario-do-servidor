@@ -3,8 +3,13 @@ import test from 'node:test';
 import {
   calculateConsignableMargin,
   computeConsignableMarginSummary,
+  splitFunprespDiscount,
 } from '../src/services/agency/engine/modules/consignableMarginCalculations';
+import { consignableMarginAlerts, temporaryMarginAlert } from '../src/services/agency/engine/modules/consignableMarginAlerts';
+import { consignableMarginAuditRows } from '../src/utils/consignableMarginExport';
+import { alimonyForConsignableMargin } from '../src/utils/alimonyParts';
 import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
+import { consignableLoanRowLabel, hydrateConsignableMarginComposition, normalizeConsignableLoans } from '../src/utils/consignableMarginState';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
 import { INITIAL_STATE, type CalculatorState, type CourtConfig } from '../src/types';
 import type { ConsignableMarginComponents, ConsignableMarginConfig } from '../src/types/consignableMargin';
@@ -47,9 +52,12 @@ const baseComponents: ConsignableMarginComponents = {
   irrf: 2000,
   previdencia: 1200,
   pensao: 1800,
+  pensaoVoluntaria: 0,
   abateTeto: 0,
   planoSaude: 800,
   funpresp: 400,
+  funprespVoluntaria: 0,
+  cotaTransporte: 0,
 };
 
 test('calcula margem padrão 45% facultativo e 70% global com plano de saúde apenas nos 70%', () => {
@@ -72,13 +80,13 @@ test('calcula margem padrão 45% facultativo e 70% global com plano de saúde ap
   assert.equal(summary.globalLimit, 8400);
   assert.equal(summary.loansTotal, 1500);
   assert.equal(summary.otherFacultative45, 0);
-  assert.equal(summary.otherFacultativeGlobalOnly, 1200); // planoSaude (800) + funpresp (400)
-  assert.equal(summary.mandatoryTotal, 5000); // irrf (2000) + previdencia (1200) + pensao (1800)
+  assert.equal(summary.otherFacultativeGlobalOnly, 800); // planoSaude
+  assert.equal(summary.mandatoryTotal, 5400); // irrf (2000) + previdencia (1200) + pensao (1800) + funpresp normal (400)
   assert.equal(summary.facultativeUsed, 1500);
-  assert.equal(summary.globalUsed, 7700); // 5000 + 1500 + 1200
+  assert.equal(summary.globalUsed, 7700); // 5400 + 1500 + 800
   assert.equal(summary.facultativeAvailable, 3900);
   assert.equal(summary.globalAvailable, 700);
-  assert.equal(summary.effectiveAvailable, 700);
+  assert.equal(summary.effectiveAvailable, 699.99);
   assert.equal(summary.limitingFactor, 'global');
   assert.equal(summary.exceedsFacultative, false);
   assert.equal(summary.exceedsGlobal, false);
@@ -218,6 +226,11 @@ test('stateToParams evita dupla contagem com state.emprestimos legado e buildCal
         facultativeLimit: 4500,
         globalLimit: 7000,
         loansTotal: 700,
+        loansSlice: { rate: 0.35, limit: 3500, used: 700, available: 2800 },
+        creditCardSlice: { rate: 0.05, limit: 500, used: 0, available: 500 },
+        benefitCardSlice: { rate: 0.05, limit: 500, used: 0, available: 500 },
+        reachesGlobal: false,
+        unclassifiedDebits: { count: 0, total: 0 },
         otherFacultative45: 0,
         otherFacultativeGlobalOnly: 0,
         facultativeUsed: 700,
@@ -242,4 +255,144 @@ test('stateToParams evita dupla contagem com state.emprestimos legado e buildCal
     { label: 'EMPRÉSTIMO CONSIGNADO #2', value: 250, type: 'D' },
   ]);
   assert.equal(resultRows.some(r => r.label === 'CONSIGNAÇÕES / EMPRÉSTIMOS'), false);
+});
+
+const noDeductions = { ...baseComponents, irrf: 0, previdencia: 0, pensao: 0, planoSaude: 0, funpresp: 0 };
+const alertKeys = (summary: ReturnType<typeof computeConsignableMarginSummary>) =>
+  consignableMarginAlerts(summary).map(alert => alert.key);
+
+test('empréstimo usa 35%, e não os 45% que incluem a reserva dos cartões', () => {
+  const summary = computeConsignableMarginSummary(noDeductions, undefined, [],
+    [{ id: 'l1', descricao: 'Banco', valor: 5000 }], marginConfig);
+  assert.deepEqual(summary.loansSlice, { rate: 0.35, limit: 4200, used: 5000, available: -800 });
+  assert.equal(summary.effectiveAvailable, -800);
+  assert.equal(summary.exceedsFacultative, false);
+  assert.deepEqual(alertKeys(summary), ['loans']);
+});
+
+test('cada cartão usa a própria reserva de 5% e não consome a margem de empréstimo', () => {
+  const summary = computeConsignableMarginSummary(noDeductions, undefined, [], [
+    { id: 'l1', descricao: 'Banco', valor: 1000 },
+    { id: 'c1', descricao: 'Cartão', valor: 700, tipo: 'credit_card' },
+    { id: 'b1', descricao: 'Benefício', valor: 600, tipo: 'benefit_card' },
+  ], marginConfig);
+  assert.equal(summary.loansTotal, 2300);
+  assert.equal(summary.loansSlice.used, 1000);
+  assert.equal(summary.loansSlice.available, 3200);
+  // O excesso de 100 do cartão ainda conta no teto total de 45%: 5400 - 2300.
+  assert.equal(summary.effectiveAvailable, 3100);
+  assert.equal(summary.creditCardSlice.available, -100);
+  assert.equal(summary.benefitCardSlice.available, 0);
+  assert.deepEqual(alertKeys(summary), ['credit_card']);
+});
+
+test('sem fatias cadastradas, cartões e empréstimos disputam o teto facultativo', () => {
+  const summary = computeConsignableMarginSummary(noDeductions, undefined, [],
+    [{ id: 'c1', descricao: '', valor: 1000, tipo: 'credit_card' }], { ...marginConfig, slices: undefined });
+  assert.equal(summary.loansSlice.limit, 5400);
+  assert.equal(summary.loansSlice.used, 1000);
+  assert.deepEqual(alertKeys(summary), []);
+});
+
+test('Funpresp normal é obrigatória, a parcela voluntária consome a margem e a cota do transporte entra na trava', () => {
+  assert.deepEqual(splitFunprespDiscount(500, 400), { funpresp: 400, funprespVoluntaria: 100 });
+  assert.deepEqual(splitFunprespDiscount(500, undefined), { funpresp: 500, funprespVoluntaria: 0 });
+  const summary = computeConsignableMarginSummary(
+    { ...noDeductions, funpresp: 400, funprespVoluntaria: 100, cotaTransporte: 300 }, undefined, [], [], marginConfig);
+  assert.equal(summary.mandatoryTotal, 700);
+  assert.equal(summary.loansSlice.used, 100);
+  assert.equal(summary.globalUsed, 800);
+});
+
+test('avisa ao alcançar exatamente a trava global', () => {
+  const at = (irrf: number) => computeConsignableMarginSummary({ ...noDeductions, irrf }, undefined, [], [], marginConfig);
+  assert.deepEqual(alertKeys(at(8399.99)), []);
+  assert.deepEqual(alertKeys(at(8400)), ['global']);
+  assert.equal(at(8400).exceedsGlobal, false);
+  assert.equal(at(8400.01).exceedsGlobal, true);
+});
+
+test('avisa sobre desconto avulso sem classificação até a pessoa escolher', () => {
+  const rows = [{ id: 'd1', descricao: 'Sindicato', valor: 120, tipo: 'D' as const, incideIR: false, incidePSS: false, isEA: false }];
+  const run = (composition?: Parameters<typeof computeConsignableMarginSummary>[1]) =>
+    computeConsignableMarginSummary(noDeductions, composition, rows, [], marginConfig);
+  assert.deepEqual(run().unclassifiedDebits, { count: 1, total: 120 });
+  assert.deepEqual(alertKeys(run()), ['unclassified']);
+  assert.deepEqual(alertKeys(run({ rubricasDebitoFacultativas: { d1: 'none' } })), []);
+  const mandatory = run({ rubricasDebitoObrigatorias: { d1: true } });
+  assert.deepEqual(alertKeys(mandatory), []);
+  assert.equal(mandatory.mandatoryTotal, 120);
+});
+
+test('restaura o tipo do consignado e converte a escolha antiga da Funpresp', () => {
+  assert.deepEqual(normalizeConsignableLoans([
+    { id: 'a', descricao: 'X', valor: 10, tipo: 'credit_card' }, { id: 'b', descricao: '', valor: 20, tipo: 'outro' },
+  ]), [{ id: 'a', descricao: 'X', valor: 10, tipo: 'credit_card' }, { id: 'b', descricao: '', valor: 20 }]);
+  assert.deepEqual(hydrateConsignableMarginComposition({ facultativoFunpresp: 'none', incide13: true }),
+    { facultativoFunprespVoluntaria: 'none', obrigatorioFunpresp: false, incide13: true });
+  assert.equal(consignableLoanRowLabel({ id: 'a', descricao: 'X', valor: 1, tipo: 'credit_card' }, 0), 'CARTÃO DE CRÉDITO CONSIGNADO — X');
+});
+
+test('usar exatamente a parcela que ainda cabe não alcança a trava', () => {
+  const first = computeConsignableMarginSummary(baseComponents, undefined, [], [], marginConfig, 90);
+  assert.equal(first.limitingFactor, 'global');
+  const loan = { id: 'x', descricao: '', valor: first.effectiveAvailable };
+  const second = computeConsignableMarginSummary(baseComponents, undefined, [], [loan], marginConfig, 90);
+  assert.equal(second.reachesGlobal, false);
+  assert.deepEqual(consignableMarginAlerts(second), []);
+});
+
+test('pensão: judicial é obrigatória, voluntária consome a margem e 13º/férias ficam fora', () => {
+  const state = { ...INITIAL_STATE, pensaoAlimenticiaAtiva: true, pensaoTipo: 'percentual' as const, pensao: 9000, pensaoParcela13: 4000, pensaoParcelaFerias: 1000 };
+  assert.deepEqual(alimonyForConsignableMargin({ ...state, pensaoTituloJudicial: true }), { pensao: 4000, pensaoVoluntaria: 0 });
+  assert.deepEqual(alimonyForConsignableMargin(state), { pensao: 4000, pensaoVoluntaria: 0 });
+  assert.deepEqual(alimonyForConsignableMargin({ ...state, pensaoTituloJudicial: false }), { pensao: 0, pensaoVoluntaria: 4000 });
+  assert.deepEqual(mapStateToAgencyParams({ ...state, pensaoTituloJudicial: false }, 'tst').pensaoMargemConsignavel, { pensao: 0, pensaoVoluntaria: 4000 });
+  const summary = computeConsignableMarginSummary({ ...noDeductions, pensaoVoluntaria: 1000 }, undefined, [], [], marginConfig);
+  assert.equal(summary.loansSlice.used, 1000);
+  assert.equal(summary.mandatoryTotal, 0);
+});
+
+test('excesso de cartão é aviso e não esconde excesso maior do teto total', () => {
+  const { base } = computeConsignableMarginSummary(noDeductions, undefined, [], [], marginConfig);
+  const cards = (['credit_card', 'benefit_card'] as const).map(tipo => ({ id: tipo, descricao: '', valor: base * 0.06, tipo }));
+  const keys = (percent?: number) => consignableMarginAlerts(computeConsignableMarginSummary(noDeductions, undefined, [], cards, marginConfig, percent)).map(a => `${a.key}:${a.severity}`);
+  assert.deepEqual(keys(), ['credit_card:warning', 'benefit_card:warning']);
+  assert.deepEqual(keys(5), ['credit_card:warning', 'benefit_card:warning', 'facultative:error']);
+});
+
+test('avisa sobre a MP nº 1.355/2026 só de maio a agosto de 2026', () => {
+  const notice = (mesRef: string, anoRef: number, facultativeRate = 0.45) => temporaryMarginAlert({ mesRef, anoRef }, { facultativeRate });
+  assert.match(notice('MAIO', 2026)!.title, /40%/);
+  assert.ok(notice('AGOSTO', 2026));
+  assert.equal(notice('SETEMBRO', 2026), undefined);
+  assert.equal(notice('JUNHO', 2027), undefined);
+  assert.equal(notice('JUNHO', 2026, 0.4), undefined);
+});
+
+test('memória exportada mantém o rótulo antigo sem fatias e nomeia o cartão', () => {
+  const loans = [{ id: 'c', descricao: '', valor: 100, tipo: 'credit_card' as const }];
+  const memory = { status: 'ready' as const, loans, ruleSource: 'x', warnings: [], ...computeConsignableMarginSummary(noDeductions, undefined, [], loans, marginConfig) };
+  const labels = (item: unknown) => consignableMarginAuditRows({ ...INITIAL_STATE, consignableMarginMemory: item as typeof memory }).map(row => row[0]);
+  assert.ok(labels(memory).includes('Parcela — Cartão de crédito consignado #1'));
+  assert.ok(labels(memory).includes('Ainda cabe de parcela de empréstimo'));
+  assert.ok(labels({ ...memory, loansSlice: undefined }).includes('Margem disponível efetiva'));
+});
+
+test('imposto de crédito fora da base conta na trava e gera aviso', () => {
+  const components = { ...noDeductions, irrf: 900, irrfPorCredito: { horaExtra: 300, abono: 100, gecc: 0 } };
+  const run = (composition = {}, rows: Parameters<typeof computeConsignableMarginSummary>[2] = []) =>
+    computeConsignableMarginSummary(components, composition, rows, [], marginConfig);
+  const summary = run();
+  assert.equal(summary.mandatoryTotal, 900);
+  const alert = consignableMarginAlerts(summary).find(item => item.key === 'off_base_tax');
+  assert.equal(alert?.severity, 'warning');
+  assert.match(alert!.title, /hora extra e abono de permanência conta na trava de 70%/);
+  assert.deepEqual(run({ incideHoraExtra: true }).offBaseTaxedCredits, ['abono de permanência']);
+  assert.deepEqual(run({ obrigatorioIRRF: false }).offBaseTaxedCredits, []);
+  const row = { id: 'c', descricao: '', valor: 500, tipo: 'C' as const, incideIR: true, incidePSS: false, isEA: false };
+  const taxedRows = (patch: Partial<typeof row>) => run({ incideHoraExtra: true, incideAbono: true }, [{ ...row, ...patch }]).offBaseTaxedCredits;
+  assert.deepEqual(taxedRows({}), ['crédito avulso']);
+  assert.deepEqual(taxedRows({ incideIR: false }), []);
+  assert.deepEqual(taxedRows({ isEA: true }), []);
 });

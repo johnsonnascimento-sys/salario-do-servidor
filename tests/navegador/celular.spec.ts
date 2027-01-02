@@ -98,6 +98,22 @@ test('o botão da calculadora de campo some quando o campo sai da tela', async (
     await expect(flutuante).toHaveCount(0);
 });
 
+test('o botão da calculadora de campo some quando a barra de resultados cobre o campo', async ({ page }) => {
+    await abrirCalculadora(page);
+    await irPara(page, 'Vantagens pessoais');
+    const campo = page.getByRole('group', { name: 'Lançamento de VPNI 1' }).getByRole('textbox', { name: 'Valor (R$)' });
+    const flutuante = page.getByRole('button', { name: 'Mostrar calculadora' });
+    await campo.focus();
+    await campo.evaluate(item => item.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(flutuante).toBeVisible();
+    await campo.evaluate(item => {
+        const barra = document.querySelector('[data-calculator-results-bar]')!.getBoundingClientRect();
+        window.scrollBy({ top: item.getBoundingClientRect().top - barra.top - 10, behavior: 'instant' });
+    });
+    await expect(campo).toBeInViewport();
+    await expect(flutuante).toHaveCount(0);
+});
+
 test('etapas pelo teclado: abre, prende o foco, fecha com Escape e devolve o foco', async ({ page }) => {
     await abrirCalculadora(page);
     const etapas = page.getByRole('button', { name: 'Etapas', exact: true });

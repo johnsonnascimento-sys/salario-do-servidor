@@ -5,11 +5,15 @@ import type {
   ConsignableMarginComposition,
   ConsignableMarginConfig,
   ConsignableMarginMemory,
+  ConsignableTaxedCredit,
   ConsignableMarginSummary,
+  ConsignableSliceUsage,
   FacultativeDiscountMode,
 } from '../../../../types/consignableMargin';
 import type { IAgencyCalculationParams } from '../types';
 import { toCurrencyCents } from '../../../../utils/calculations';
+import { consignableMarginAlerts } from './consignableMarginAlerts';
+import { alimonyForConsignableMargin } from '../../../../utils/alimonyParts';
 
 const roundCents = (cents: number) => Math.round(cents) / 100;
 const positiveCents = (value: number | undefined) =>
@@ -49,13 +53,15 @@ export const CONSIGNABLE_MARGIN_MANDATORY_DEFAULTS = {
   obrigatorioPrevidencia: true,
   obrigatorioPensao: true,
   obrigatorioAbateTeto: true,
+  obrigatorioFunpresp: true,
+  obrigatorioCotaTransporte: true,
 } as const;
 
 export type ConsignableCreditFlagKey = keyof typeof CONSIGNABLE_MARGIN_CREDIT_DEFAULTS;
 export type ConsignableMandatoryFlagKey = keyof typeof CONSIGNABLE_MARGIN_MANDATORY_DEFAULTS;
-export type ConsignableFacultativeKey = 'facultativoPlanoSaude' | 'facultativoFunpresp';
+export type ConsignableFacultativeKey = 'facultativoPlanoSaude' | 'facultativoPensaoVoluntaria' | 'facultativoFunprespVoluntaria';
 
-const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, keyof ConsignableMarginComponents]> = [
+const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, Exclude<keyof ConsignableMarginComponents, 'irrfPorCredito'>]> = [
   ['incideVencimento', 'vencimento'],
   ['incideGAJ', 'gaj'],
   ['incideFuncao', 'funcao'],
@@ -84,11 +90,22 @@ const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, keyof ConsignableMa
   ['incideDiarias', 'diarias'],
 ];
 
-const MANDATORY_COMPONENT_MAP: Array<[ConsignableMandatoryFlagKey, keyof ConsignableMarginComponents]> = [
+const MANDATORY_COMPONENT_MAP: Array<[ConsignableMandatoryFlagKey, Exclude<keyof ConsignableMarginComponents, 'irrfPorCredito'>]> = [
   ['obrigatorioIRRF', 'irrf'],
   ['obrigatorioPrevidencia', 'previdencia'],
   ['obrigatorioPensao', 'pensao'],
   ['obrigatorioAbateTeto', 'abateTeto'],
+  ['obrigatorioFunpresp', 'funpresp'],
+  ['obrigatorioCotaTransporte', 'cotaTransporte'],
+];
+
+const TAXED_CREDITS: Array<[ConsignableCreditFlagKey, ConsignableTaxedCredit, string]> = [
+  ['incideHoraExtra', 'horaExtra', 'hora extra'],
+  ['incideSubstituicao', 'substituicao', 'substituição'],
+  ['incideAbono', 'abono', 'abono de permanência'],
+  ['incideNoturno', 'adicionalNoturno', 'adicional noturno'],
+  ['incideOcupacional', 'adicionalOcupacional', 'adicional ocupacional'],
+  ['incideGecc', 'gecc', 'GECC'],
 ];
 
 export const isConsignableCreditEnabled = (
@@ -108,7 +125,7 @@ export const getDefaultFacultativeMode = (
   if (key === 'facultativoPlanoSaude') {
     return config?.default_health_plan_mode ?? 'global_only';
   }
-  return 'global_only';
+  return 'both';
 };
 
 export const getConsignableFacultativeMode = (
@@ -132,7 +149,7 @@ export function isConsignableMarginCustomized(
       return true;
     }
   }
-  for (const key of ['facultativoPlanoSaude', 'facultativoFunpresp'] as const) {
+  for (const key of ['facultativoPlanoSaude', 'facultativoPensaoVoluntaria', 'facultativoFunprespVoluntaria'] as const) {
     if (composition[key] !== undefined && composition[key] !== getDefaultFacultativeMode(key, config)) {
       return true;
     }
@@ -145,6 +162,18 @@ export function isConsignableMarginCustomized(
   if ((composition.outrosDescontosFacultativos ?? 0) > 0) return true;
   return false;
 }
+
+/** Separa a contribuição normal (obrigatória) da parcela voluntária descontada em folha. */
+export const splitFunprespDiscount = (total: number | undefined, normal: number | undefined) => {
+  const totalCents = positiveCents(total);
+  const normalCents = normal === undefined ? totalCents : Math.min(totalCents, positiveCents(normal));
+  return { funpresp: normalCents / 100, funprespVoluntaria: (totalCents - normalCents) / 100 };
+};
+
+/** Desconto avulso sem escolha explícita: não entra na conta e precisa ser avisado. */
+const isUnclassifiedDebit = (composition: ConsignableMarginComposition | undefined, id: string) =>
+  composition?.rubricasDebitoObrigatorias?.[id] !== true &&
+  composition?.rubricasDebitoFacultativas?.[id] === undefined;
 
 export function computeConsignableMarginSummary(
   components: ConsignableMarginComponents,
@@ -206,7 +235,8 @@ export function computeConsignableMarginSummary(
     else if (mode === 'global_only') otherFacultativeGlobalOnlyCents += cents;
   };
   applyMode(getConsignableFacultativeMode(composition, 'facultativoPlanoSaude', config), positiveCents(components.planoSaude));
-  applyMode(getConsignableFacultativeMode(composition, 'facultativoFunpresp', config), positiveCents(components.funpresp));
+  applyMode(getConsignableFacultativeMode(composition, 'facultativoPensaoVoluntaria', config), positiveCents(components.pensaoVoluntaria));
+  applyMode(getConsignableFacultativeMode(composition, 'facultativoFunprespVoluntaria', config), positiveCents(components.funprespVoluntaria));
 
   if (composition?.rubricasDebitoFacultativas && Array.isArray(rubricasExtras)) {
     for (const row of rubricasExtras) {
@@ -218,19 +248,59 @@ export function computeConsignableMarginSummary(
   }
   otherFacultative45Cents += positiveCents(composition?.outrosDescontosFacultativos);
 
-  // Soma dos empréstimos consignados
-  const loansCents = (Array.isArray(loans) ? loans : []).reduce(
-    (acc, entry) => acc + positiveCents(entry?.valor),
-    0,
+  const unclassified = (Array.isArray(rubricasExtras) ? rubricasExtras : []).filter(
+    row => row.tipo === 'D' && positiveCents(row.valor) > 0 && isUnclassifiedDebit(composition, row.id),
   );
+
+  // Consignados lançados, separados pela fatia que consomem
+  const sumKind = (matches: (kind: ConsignableLoanEntry['tipo']) => boolean) =>
+    (Array.isArray(loans) ? loans : []).reduce(
+      (acc, entry) => acc + (matches(entry?.tipo) ? positiveCents(entry?.valor) : 0),
+      0,
+    );
+  const creditCardCents = sumKind(kind => kind === 'credit_card');
+  const benefitCardCents = sumKind(kind => kind === 'benefit_card');
+  const loanOnlyCents = sumKind(kind => kind !== 'credit_card' && kind !== 'benefit_card');
+  const loansCents = loanOnlyCents + creditCardCents + benefitCardCents;
+
+  // O imposto destes créditos conta na trava global mesmo com o crédito fora da base.
+  const irrfCounts = isConsignableMandatoryEnabled(composition, 'obrigatorioIRRF') && positiveCents(components.irrf) > 0;
+  const manualTaxedOffBase = (Array.isArray(rubricasExtras) ? rubricasExtras : []).some(row =>
+    row.tipo === 'C' && row.incideIR && !row.isEA && positiveCents(row.valor) > 0 &&
+    composition?.rubricasCreditoInclusas?.[row.id] !== true);
+  const offBaseTaxedCredits = !irrfCounts ? [] : [
+    ...TAXED_CREDITS
+      .filter(([flag, key]) => !isConsignableCreditEnabled(composition, flag) && positiveCents(components.irrfPorCredito?.[key]) > 0)
+      .map(([, , label]) => label),
+    ...(manualTaxedOffBase ? ['crédito avulso'] : []),
+  ];
 
   const facultativeLimitCents = Math.round(baseCents * facultativeRate);
   const globalLimitCents = Math.round(baseCents * globalCapRate);
   const facultativeUsedCents = loansCents + otherFacultative45Cents;
   const globalUsedCents = mandatoryCents + facultativeUsedCents + otherFacultativeGlobalOnlyCents;
+  // As reservas dos cartões são exclusivas: empréstimos só usam o que sobra do teto facultativo.
+  const creditCardRate = config.slices?.credit_card ?? 0;
+  const benefitCardRate = config.slices?.benefit_card ?? 0;
+  const creditCardLimitCents = Math.round(baseCents * creditCardRate);
+  const benefitCardLimitCents = Math.round(baseCents * benefitCardRate);
+  const loansSliceLimitCents = Math.max(0, facultativeLimitCents - creditCardLimitCents - benefitCardLimitCents);
+  const loansSliceRate = Math.max(0, Number((facultativeRate - creditCardRate - benefitCardRate).toFixed(6)));
+  // Sem fatias cadastradas, não há reserva: cartões disputam o mesmo teto dos empréstimos.
+  const loansSliceUsedCents = (config.slices ? loanOnlyCents : loansCents) + otherFacultative45Cents;
+  const slice = (rate: number, limitCents: number, usedCents: number): ConsignableSliceUsage => ({
+    rate,
+    limit: roundCents(limitCents),
+    used: roundCents(usedCents),
+    available: roundCents(limitCents - usedCents),
+  });
   const facultativeAvailableCents = facultativeLimitCents - facultativeUsedCents;
   const globalAvailableCents = globalLimitCents - globalUsedCents;
-  const effectiveAvailableCents = Math.min(facultativeAvailableCents, globalAvailableCents);
+  const loansSliceAvailableCents = loansSliceLimitCents - loansSliceUsedCents;
+  const facultativeRoomCents = Math.min(loansSliceAvailableCents, facultativeAvailableCents);
+  // A lei veda alcançar a trava: a parcela que ainda cabe fica 1 centavo abaixo dela.
+  const globalRoomCents = globalAvailableCents > 0 ? globalAvailableCents - 1 : globalAvailableCents;
+  const limitedByGlobal = globalRoomCents < facultativeRoomCents;
 
   return {
     base: roundCents(baseCents),
@@ -240,6 +310,9 @@ export function computeConsignableMarginSummary(
     facultativeLimit: roundCents(facultativeLimitCents),
     globalLimit: roundCents(globalLimitCents),
     loansTotal: roundCents(loansCents),
+    loansSlice: slice(loansSliceRate, loansSliceLimitCents, loansSliceUsedCents),
+    creditCardSlice: slice(creditCardRate, creditCardLimitCents, config.slices ? creditCardCents : 0),
+    benefitCardSlice: slice(benefitCardRate, benefitCardLimitCents, config.slices ? benefitCardCents : 0),
     otherFacultative45: roundCents(otherFacultative45Cents),
     otherFacultativeGlobalOnly: roundCents(otherFacultativeGlobalOnlyCents),
     facultativeUsed: roundCents(facultativeUsedCents),
@@ -247,10 +320,18 @@ export function computeConsignableMarginSummary(
     globalUsed: roundCents(globalUsedCents),
     facultativeAvailable: roundCents(facultativeAvailableCents),
     globalAvailable: roundCents(globalAvailableCents),
-    effectiveAvailable: roundCents(effectiveAvailableCents),
+    effectiveAvailable: roundCents(Math.min(facultativeRoomCents, globalRoomCents)),
     exceedsFacultative: facultativeAvailableCents < 0,
     exceedsGlobal: globalAvailableCents < 0,
-    limitingFactor: globalAvailableCents < facultativeAvailableCents ? 'global' : 'facultative',
+    reachesGlobal: baseCents > 0 && globalAvailableCents <= 0,
+    offBaseTaxedCredits,
+    unclassifiedDebits: {
+      count: unclassified.length,
+      total: roundCents(unclassified.reduce((acc, row) => acc + positiveCents(row.valor), 0)),
+    },
+    limitingFactor: limitedByGlobal ? 'global' : 'facultative',
+    limitingRate: limitedByGlobal ? globalCapRate
+      : facultativeAvailableCents < loansSliceAvailableCents ? facultativeRate : loansSliceRate,
     isCustomRate: Math.abs(facultativeRate - defaultFacultativeRate) > 1e-6,
   };
 }
@@ -285,17 +366,7 @@ export function calculateConsignableMargin(
     params.margemConsignavelPercentual,
   );
 
-  const warnings: string[] = [];
-  if (summary.exceedsFacultative) {
-    warnings.push(
-      `Os descontos facultativos excedem o limite de ${(summary.facultativeRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da base. A extrapolação não bloqueia a simulação e não extingue o saldo devedor.`,
-    );
-  }
-  if (summary.exceedsGlobal) {
-    warnings.push(
-      `A soma de descontos obrigatórios e facultativos excede a trava global de ${(summary.globalCapRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da base (Lei nº 14.509/2022, art. 5º).`,
-    );
-  }
+  const warnings = consignableMarginAlerts(summary).map(alert => `${alert.title} ${alert.detail}`);
 
   return {
     status: 'ready',
@@ -306,6 +377,9 @@ export function calculateConsignableMargin(
     ...summary,
   };
 }
+
+export const occupationalMonthlyTax = (pays: CalculatorState['occupationalPayMemories']): number =>
+  (pays ?? []).reduce((sum, item) => sum + (item.status === 'ready' ? item.irMensal ?? 0 : 0), 0);
 
 export function buildConsignableMarginComponentsFromState(state: CalculatorState): ConsignableMarginComponents {
   const thirteenth = Math.max(
@@ -348,10 +422,19 @@ export function buildConsignableMarginComponentsFromState(state: CalculatorState
     indenizacaoTransporte: Math.max(0, Number(state.transporteIndenizacaoValor) || 0),
     diarias: Math.max(0, Number(state.diariasValorTotal) || 0),
     irrf: Math.max(0, Number(state.irMensal) || 0),
+    irrfPorCredito: {
+      abono: state.recebeAbono ? state.abonoIr : 0,
+      horaExtra: state.heIrMensal,
+      substituicao: state.substIrMensal,
+      adicionalNoturno: state.adicionalNoturnoIrMensal,
+      adicionalOcupacional: occupationalMonthlyTax(state.occupationalPayMemories),
+      gecc: state.geccMemory?.irMensal,
+    },
     previdencia: Math.max(0, Number(state.pssMensal || 0) + Number(state.inssMensal || 0)),
-    pensao: state.pensaoAlimenticiaAtiva ? Math.max(0, Number(state.pensao) || 0) : 0,
+    ...alimonyForConsignableMargin(state),
     abateTeto: state.abateTetoMemory?.status === 'ready' ? Math.max(0, Number(state.abateTetoMemory.amount) || 0) : 0,
     planoSaude: Math.max(0, Number(state.planoSaudeValor) || 0),
-    funpresp: Math.max(0, Number(state.valFunpresp) || 0),
+    ...splitFunprespDiscount(Number(state.valFunpresp) || 0, state.pensionMemory?.mensal?.normal),
+    cotaTransporte: Math.max(0, Number(state.auxTransporteDesc) || 0),
   };
 }

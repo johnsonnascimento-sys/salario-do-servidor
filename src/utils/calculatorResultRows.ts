@@ -1,3 +1,4 @@
+import { consignableLoanRowLabel } from './consignableMarginState';
 import type { CalculatorState, CourtConfig } from '../types';
 import type { PayslipResultRow } from '../types/user';
 import type { OccupationalPayMemory } from '../types/occupationalPay';
@@ -185,10 +186,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     if (effectiveState.consignableMarginMemory?.status === 'ready') {
         effectiveState.consignableMarginMemory.loans.forEach((loan, index) => {
             if (loan.valor <= 0) return;
-            const label = loan.descricao.trim()
-                ? `EMPRÉSTIMO CONSIGNADO — ${loan.descricao.trim().toUpperCase()}`
-                : `EMPRÉSTIMO CONSIGNADO #${index + 1}`;
-            rows.push({ label, value: loan.valor, type: 'D' });
+            rows.push({ label: consignableLoanRowLabel(loan, index), value: loan.valor, type: 'D' });
         });
     } else if (
         (effectiveState.emprestimosConsignadosAtivo || (effectiveState.emprestimosConsignadosLista?.length ?? 0) > 0) &&
@@ -196,10 +194,7 @@ export function buildCalculatorResultRows(effectiveState: CalculatorState, court
     ) {
         effectiveState.emprestimosConsignadosLista.forEach((loan, index) => {
             if (loan.valor <= 0) return;
-            const label = loan.descricao.trim()
-                ? `EMPRÉSTIMO CONSIGNADO — ${loan.descricao.trim().toUpperCase()}`
-                : `EMPRÉSTIMO CONSIGNADO #${index + 1}`;
-            rows.push({ label, value: loan.valor, type: 'D' });
+            rows.push({ label: consignableLoanRowLabel(loan, index), value: loan.valor, type: 'D' });
         });
     } else if (effectiveState.emprestimos > 0) {
         rows.push({ label: 'CONSIGNAÇÕES / EMPRÉSTIMOS', value: effectiveState.emprestimos, type: 'D' });

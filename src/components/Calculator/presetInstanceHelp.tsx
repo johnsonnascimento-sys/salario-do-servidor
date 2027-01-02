@@ -167,6 +167,26 @@ export const getPresetHeaderInfo = (
   }
 };
 
+const marginPercent = (rate: number) => `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+/** Os percentuais vêm da configuração; sem ela, a ajuda explica a regra sem números. */
+const ConsignableMarginHelp: React.FC<{ config: CourtConfig['consignableMargin'] }> = ({ config }) => {
+  const slices = config?.slices;
+  const cap = config ? marginPercent(config.global_cap_rate) : undefined;
+  return (
+    <>
+      <span className="mt-2 block"><strong>Quanto cabe:</strong> os descontos facultativos podem somar até {config ? `${marginPercent(config.facultative_rate)} da base` : 'um percentual da base'}.{slices && ` Desse total, ${marginPercent(slices.credit_card)} são só para cartão de crédito consignado e ${marginPercent(slices.benefit_card)} só para cartão consignado de benefício. Restam ${marginPercent(config.facultative_rate - slices.credit_card - slices.benefit_card)} para empréstimos e demais facultativos.`}</span>
+      {slices && <span className="mt-2 block"><strong>Cartão consignado de benefício:</strong> é parecido com o cartão de crédito consignado, mas costuma incluir vantagens como desconto em farmácia e seguro.</span>}
+      <span className="mt-2 block"><strong>Trava global{cap && ` de ${cap}`}:</strong> descontos obrigatórios e facultativos, somados, têm um limite próprio. Ao atingir esse limite, não cabem novas consignações.</span>
+      <span className="mt-2 block"><strong>O que entra na base:</strong> vencimento, gratificação de atividade, função, adicional de qualificação e vantagens pessoais. Ficam fora, por padrão, 13º, férias, hora extra, substituição, auxílios e diárias.</span>
+      <span className="mt-2 block"><strong>Plano de saúde, Funpresp e pensão:</strong> nesta estimativa, {config?.default_health_plan_mode === 'both' ? 'o plano conta na margem facultativa e na trava global' : config?.default_health_plan_mode === 'none' ? 'o plano não entra na conta' : 'o plano conta só na trava global'}. A contribuição normal da Funpresp é desconto obrigatório; a parte facultativa reduz a margem de empréstimo. Pensão judicial é desconto obrigatório; a voluntária também reduz a margem.</span>
+      <span className="mt-2 block"><strong>Como usar:</strong> lance cada parcela com o tipo certo. Em “Personalizar Cálculo”, ajuste a base e classifique os descontos avulsos.</span>
+      <span className="mt-2 block"><strong>Atenção:</strong> é uma estimativa. Cada órgão pode ter regra própria; confirme a margem no setor de pagamento. Passar do limite não apaga a dívida.</span>
+      <span className="mt-2 block">Veja os arts. 2º e 5º da <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm" target="_blank" rel="noreferrer">Lei nº 14.509/2022</a>.</span>
+    </>
+  );
+};
+
 export const buildPresetHelpContent = (
   presetId: PredefinedRubricId,
   headerInfo: { title: string; normBadge?: string },
@@ -215,6 +235,8 @@ export const buildPresetHelpContent = (
           </>
         ) : presetId === 'gecc' ? (
           <p className="mt-2">A GECC remunera atividades eventuais de curso ou concurso conforme o regulamento vigente para o órgão, integrando a base do IR sem incidência previdenciária.</p>
+        ) : presetId === 'emprestimos' ? (
+          <ConsignableMarginHelp config={courtConfig.consignableMargin} />
         ) : presetId === 'plano_saude' ? (
           caps.healthPlan.normativeProfile === 'mpu' ? (
             <>

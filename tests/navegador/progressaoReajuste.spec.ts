@@ -18,7 +18,8 @@ test('Progressão/Promoção do PJU mostra evolução ano a ano até o topo da c
   await expect(panel.getByText('Líquido atual', { exact: true })).toBeVisible();
   await expect(panel.getByText('Líquido no topo', { exact: true })).toBeVisible();
   await expect(panel.getByRole('status')).toContainText(/Ganho mensal acumulado\s*R\$.*a mais/);
-  await expect(panel.getByRole('cell', { name: /Promoção/ })).toBeVisible();
+  await expect(panel.getByRole('cell', { name: 'Promoção', exact: true })).toBeVisible();
+  await expect(panel.getByRole('cell', { name: /^Promoção \+ Reajuste/ })).toBeVisible();
   await expect(panel.getByRole('cell', { name: /Reajuste/ }).first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 

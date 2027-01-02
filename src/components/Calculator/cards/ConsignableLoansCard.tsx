@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import type { CalculatorState, CourtConfig } from '../../../types';
-import type { ConsignableLoanEntry } from '../../../types/consignableMargin';
+import type { ConsignableLoanEntry, ConsignableLoanKind, ConsignableSliceUsage } from '../../../types/consignableMargin';
 import { formatCurrency } from '../../../utils/calculations';
-import { createConsignableLoanEntry } from '../../../utils/consignableMarginState';
+import { CONSIGNABLE_KIND_LABELS, createConsignableLoanEntry } from '../../../utils/consignableMarginState';
 import {
   buildConsignableMarginComponentsFromState,
   computeConsignableMarginSummary,
   isConsignableMarginCustomized,
 } from '../../../services/agency/engine/modules/consignableMarginCalculations';
+import { consignableMarginAlerts, temporaryMarginAlert } from '../../../services/agency/engine/modules/consignableMarginAlerts';
 import { DecimalField, MoneyField } from '../NumericTextField';
 import { ConsignableMarginCustomizer } from './ConsignableMarginCustomizer';
 
@@ -22,6 +23,21 @@ interface ConsignableLoansCardProps {
 
 const formatPercent = (rate: number) =>
   `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+const SliceTile: React.FC<{ label: string; slice: ConsignableSliceUsage; ready: boolean }> = ({ label, slice, ready }) => (
+  <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
+    <dt className="text-neutral-500 dark:text-neutral-400">{label} ({formatPercent(slice.rate)})</dt>
+    <dd className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
+      {ready ? formatCurrency(slice.limit) : '—'}
+    </dd>
+    <dd className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+      Utilizado: {ready ? formatCurrency(slice.used) : '—'} · Folga:{' '}
+      <span className={slice.available < 0 ? 'font-semibold text-error-700 dark:text-error-400' : ''}>
+        {ready ? formatCurrency(slice.available) : '—'}
+      </span>
+    </dd>
+  </div>
+);
 
 export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   state,
@@ -44,7 +60,8 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   );
 
   const summary = useMemo(() => {
-    if (state.consignableMarginMemory?.status === 'ready') {
+    // Contracheque salvo antes das fatias não traz `loansSlice`: recalcula até o motor responder.
+    if (state.consignableMarginMemory?.status === 'ready' && state.consignableMarginMemory.loansSlice) {
       return state.consignableMarginMemory;
     }
     if (!config) return undefined;
@@ -126,7 +143,11 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   }
 
   const slices = config?.slices;
-  const hasAlert = Boolean(summary && (summary.exceedsFacultative || summary.exceedsGlobal));
+  const temporary = summary && temporaryMarginAlert(state, summary);
+  const alerts = summary ? [...consignableMarginAlerts(summary), ...(temporary ? [temporary] : [])] : [];
+  const reservedRate = (slices?.credit_card ?? 0) + (slices?.benefit_card ?? 0);
+  const errors = alerts.filter(alert => alert.severity === 'error');
+  const notices = alerts.filter(alert => alert.severity === 'warning');
 
   return (
     <div className="space-y-5">
@@ -144,7 +165,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-[180px]">
               <label htmlFor={`${idPrefix}-percent`} className={styles.label}>
-                Margem consignável máxima (%)
+                Margem facultativa total (%)
               </label>
               <div className="flex items-center gap-2">
                 <DecimalField
@@ -183,6 +204,13 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
 
           {summary && (
             <>
+              {slices && summary.facultativeRate > reservedRate && (
+                <p className="rounded-lg bg-brand-blue/5 p-2.5 text-body-xs text-neutral-800 dark:bg-brand-sky/10 dark:text-neutral-200">
+                  <strong>{formatPercent(summary.facultativeRate)} no total</strong> = {formatPercent(summary.loansSlice.rate)} para
+                  empréstimos e outros descontos facultativos + {formatPercent(slices.credit_card)} para cartão de crédito +{' '}
+                  {formatPercent(slices.benefit_card)} para cartão de benefício.
+                </p>
+              )}
               <dl className="grid grid-cols-1 gap-2.5 pt-1 text-body-xs sm:grid-cols-2">
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
                   <dt className="text-neutral-500 dark:text-neutral-400">Base de cálculo</dt>
@@ -192,9 +220,9 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                 </div>
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
                   <dt className="text-neutral-500 dark:text-neutral-400">
-                    Margem disponível efetiva
+                    Ainda cabe de parcela de empréstimo
                     <span className="ml-1 text-[11px]">
-                      (limite: {summary.limitingFactor === 'global' ? formatPercent(summary.globalCapRate) : formatPercent(summary.facultativeRate)})
+                      (limite: {formatPercent(summary.limitingRate ?? summary.loansSlice.rate)})
                     </span>
                   </dt>
                   <dd
@@ -209,20 +237,11 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                     {calculationReady ? formatCurrency(summary.effectiveAvailable) : '—'}
                   </dd>
                 </div>
-                <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
-                  <dt className="text-neutral-500 dark:text-neutral-400">
-                    Teto facultativo ({formatPercent(summary.facultativeRate)})
-                  </dt>
-                  <dd className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                    {calculationReady ? formatCurrency(summary.facultativeLimit) : '—'}
-                  </dd>
-                  <dd className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Utilizado: {calculationReady ? formatCurrency(summary.facultativeUsed) : '—'} · Folga:{' '}
-                    <span className={summary.facultativeAvailable < 0 ? 'font-semibold text-error-700 dark:text-error-400' : ''}>
-                      {calculationReady ? formatCurrency(summary.facultativeAvailable) : '—'}
-                    </span>
-                  </dd>
-                </div>
+                <SliceTile
+                  label="Empréstimos e demais facultativos"
+                  slice={summary.loansSlice}
+                  ready={calculationReady}
+                />
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
                   <dt className="text-neutral-500 dark:text-neutral-400">
                     Trava global ({formatPercent(summary.globalCapRate)})
@@ -237,43 +256,45 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                     </span>
                   </dd>
                 </div>
+                {slices && (
+                  <>
+                    <SliceTile label="Cartão de crédito consignado" slice={summary.creditCardSlice} ready={calculationReady} />
+                    <SliceTile label="Cartão consignado de benefício" slice={summary.benefitCardSlice} ready={calculationReady} />
+                  </>
+                )}
               </dl>
 
-              {hasAlert && calculationReady && (
+              {calculationReady && errors.length > 0 && (
                 <div
                   role="alert"
                   className="flex items-start gap-2 rounded-lg border border-error-300 bg-error-50 p-3 text-body-xs text-error-800 dark:border-error-800/70 dark:bg-error-950/40 dark:text-error-200"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <div className="space-y-1">
-                    {summary.exceedsFacultative && (
-                      <p>
-                        <strong>Margem facultativa excedida em {formatCurrency(Math.abs(summary.facultativeAvailable))}.</strong>{' '}
-                        Os descontos facultativos ultrapassam {formatPercent(summary.facultativeRate)} da base.
-                      </p>
-                    )}
-                    {summary.exceedsGlobal && (
-                      <p>
-                        <strong>Trava global excedida em {formatCurrency(Math.abs(summary.globalAvailable))}.</strong>{' '}
-                        A soma de obrigatórios e facultativos ultrapassa {formatPercent(summary.globalCapRate)} da base.
-                      </p>
-                    )}
+                    {errors.map(alert => (
+                      <p key={alert.key}><strong>{alert.title}</strong> {alert.detail}</p>
+                    ))}
                     <p className="text-[11px] opacity-90">
                       O cálculo da folha continua normalmente. A suspensão administrativa em folha não extingue o saldo devedor.
                     </p>
                   </div>
                 </div>
               )}
+              {calculationReady && notices.map(alert => (
+                <p
+                  key={alert.key}
+                  role="status"
+                  className="rounded-lg border border-warning-300 bg-warning-50 p-3 text-body-xs text-warning-900 dark:border-warning-700/60 dark:bg-warning-900/20 dark:text-warning-200"
+                >
+                  <strong>{alert.title}</strong> {alert.detail}
+                </p>
+              ))}
             </>
           )}
 
           {slices && (
             <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Pela Lei nº 14.509/2022, a margem máxima de {formatPercent(config.facultative_rate)} divide-se em{' '}
-              {formatPercent(slices.loans)} para empréstimos e demais consignações facultativas,{' '}
-              {formatPercent(slices.credit_card)} para cartão de crédito consignado e{' '}
-              {formatPercent(slices.benefit_card)} para cartão consignado de benefício, observada a trava global de{' '}
-              {formatPercent(config.global_cap_rate)}.
+              Base legal: Lei nº 14.509/2022, arts. 2º e 5º.
             </p>
           )}
         </div>
@@ -282,7 +303,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h5 className="text-body font-semibold text-neutral-900 dark:text-neutral-100">
-            Empréstimos consignados lançados
+            Consignados lançados
           </h5>
           <span className="font-mono text-body-xs font-semibold text-error-700 dark:text-error-400">
             Total: {formatCurrency(loans.reduce((acc, item) => acc + (Number(item.valor) || 0), 0))}
@@ -299,9 +320,9 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
           {loans.map((entry, index) => (
             <div
               key={entry.id}
-              className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-3 sm:flex-row sm:items-end dark:border-neutral-800 dark:bg-neutral-950/50"
+              className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-end dark:border-neutral-800 dark:bg-neutral-950/50"
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 sm:min-w-48">
                 <label htmlFor={`${idPrefix}-desc-${entry.id}`} className={styles.label}>
                   Descrição do empréstimo {index + 1}
                 </label>
@@ -313,6 +334,21 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                   placeholder="Ex.: Banco do Brasil"
                   onChange={event => handleUpdateLoan(entry.id, { descricao: event.target.value })}
                 />
+              </div>
+              <div className="sm:w-52">
+                <label htmlFor={`${idPrefix}-kind-${entry.id}`} className={styles.label}>
+                  Tipo
+                </label>
+                <select
+                  id={`${idPrefix}-kind-${entry.id}`}
+                  className={styles.input}
+                  value={entry.tipo ?? 'loan'}
+                  onChange={event => handleUpdateLoan(entry.id, { tipo: event.target.value as ConsignableLoanKind })}
+                >
+                  {(Object.keys(CONSIGNABLE_KIND_LABELS) as ConsignableLoanKind[]).map(kind => (
+                    <option key={kind} value={kind}>{CONSIGNABLE_KIND_LABELS[kind]}</option>
+                  ))}
+                </select>
               </div>
               <div className="sm:w-44">
                 <label htmlFor={`${idPrefix}-val-${entry.id}`} className={styles.label}>
