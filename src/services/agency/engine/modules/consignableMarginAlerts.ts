@@ -37,6 +37,12 @@ export function consignableMarginAlerts(summary: ConsignableMarginSummary): Cons
     alerts.push({ key: 'global', severity: 'error', title: 'Trava global atingida.',
       detail: `A soma dos descontos chegou a ${formatRate(summary.globalCapRate)} da base, e novas consignações ficam vedadas.` });
   }
+  const taxed = summary.offBaseTaxedCredits ?? [];
+  if (taxed.length > 0) {
+    alerts.push({ key: 'off_base_tax', severity: 'warning',
+      title: `O imposto sobre ${new Intl.ListFormat('pt-BR').format(taxed)} conta na trava de ${formatRate(summary.globalCapRate)}.`,
+      detail: 'O crédito fica fora da base, mas o imposto é descontado neste mês. Por isso, a margem pode ficar menor que nos outros meses.' });
+  }
   const { count, total } = summary.unclassifiedDebits;
   if (count > 0) {
     alerts.push({ key: 'unclassified', severity: 'warning',

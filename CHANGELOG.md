@@ -7,6 +7,7 @@
 - **Pensão:** só a judicial é obrigatória; a voluntária consome a margem. As partes do 13º e das férias deixam de contar. Portaria PGR/MPU nº 39/2014, art. 3º, III, e art. 4º, VIII; Portaria CNMP-PRESI nº 131/2015, art. 3º, III, e art. 4º, VII; Resolução CSJT nº 199/2017, art. 5º, IV.
 - **Parcela que ainda cabe:** fica 1 centavo abaixo dos 70%, porque a lei veda alcançar o limite.
 - **Excesso de cartão:** aparece como aviso, porque a lei não diz se ele pode usar o restante da margem.
+- **Imposto de verba fora da base:** continua contando nos 70%, agora com aviso que nomeia as verbas.
 - **Conta dos 45% na tela:** o card mostra a divisão entre empréstimos e cartões.
 - **Descontos avulsos:** os que ainda não foram classificados geram aviso com quantidade e valor.
 - **Ajuda do card:** o ícone passa a explicar limites, base, plano de saúde, Funpresp e uso do card, com link da lei e percentuais lidos da configuração.

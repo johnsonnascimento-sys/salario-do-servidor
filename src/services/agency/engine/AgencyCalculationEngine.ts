@@ -46,7 +46,7 @@ import { calculateOccupationalPayEntries } from './modules/occupationalPayCalcul
 import { calculateGecc } from './modules/geccCalculations';
 import { calculateBirthAllowance } from './modules/birthAllowanceCalculations';
 import { calculateHealthPlan } from './modules/healthPlanCalculations';
-import { calculateConsignableMargin, splitFunprespDiscount } from './modules/consignableMarginCalculations';
+import { calculateConsignableMargin, occupationalMonthlyTax, splitFunprespDiscount } from './modules/consignableMarginCalculations';
 import { assertFederalPayrollParameters } from './modules/requiredParameters';
 import { calculateHousingAllowance } from './modules/housingAllowanceCalculations';
 import { toCurrencyCents } from '../../../utils/calculations';
@@ -276,6 +276,14 @@ export class AgencyCalculationEngine implements IAgencyCalculator {
             indenizacaoTransporte: transportIndemnity.amount,
             diarias: dailies.valor,
             irrf: postedAmount(deductions.irrf),
+            irrfPorCredito: {
+                abono: abonoPerm > 0 ? deductions.abonoIr : 0,
+                horaExtra: deductions.overtimeIrMensal,
+                substituicao: deductions.substitutionIrMensal,
+                adicionalNoturno: deductions.nightShiftIrMensal,
+                adicionalOcupacional: occupationalMonthlyTax(deductions.occupationalPayMemories),
+                gecc: deductions.geccMemory?.irMensal,
+            },
             previdencia: postedAmount(deductions.pss) + postedAmount(deductions.inss),
             pensao: params.pensaoMargemConsignavel?.pensao ?? params.pensaoAlimenticiaValor ?? 0,
             pensaoVoluntaria: params.pensaoMargemConsignavel?.pensaoVoluntaria ?? 0,

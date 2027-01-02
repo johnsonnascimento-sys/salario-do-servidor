@@ -5,6 +5,7 @@ import type {
   ConsignableMarginComposition,
   ConsignableMarginConfig,
   ConsignableMarginMemory,
+  ConsignableTaxedCredit,
   ConsignableMarginSummary,
   ConsignableSliceUsage,
   FacultativeDiscountMode,
@@ -60,7 +61,7 @@ export type ConsignableCreditFlagKey = keyof typeof CONSIGNABLE_MARGIN_CREDIT_DE
 export type ConsignableMandatoryFlagKey = keyof typeof CONSIGNABLE_MARGIN_MANDATORY_DEFAULTS;
 export type ConsignableFacultativeKey = 'facultativoPlanoSaude' | 'facultativoPensaoVoluntaria' | 'facultativoFunprespVoluntaria';
 
-const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, keyof ConsignableMarginComponents]> = [
+const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, Exclude<keyof ConsignableMarginComponents, 'irrfPorCredito'>]> = [
   ['incideVencimento', 'vencimento'],
   ['incideGAJ', 'gaj'],
   ['incideFuncao', 'funcao'],
@@ -89,13 +90,22 @@ const CREDIT_COMPONENT_MAP: Array<[ConsignableCreditFlagKey, keyof ConsignableMa
   ['incideDiarias', 'diarias'],
 ];
 
-const MANDATORY_COMPONENT_MAP: Array<[ConsignableMandatoryFlagKey, keyof ConsignableMarginComponents]> = [
+const MANDATORY_COMPONENT_MAP: Array<[ConsignableMandatoryFlagKey, Exclude<keyof ConsignableMarginComponents, 'irrfPorCredito'>]> = [
   ['obrigatorioIRRF', 'irrf'],
   ['obrigatorioPrevidencia', 'previdencia'],
   ['obrigatorioPensao', 'pensao'],
   ['obrigatorioAbateTeto', 'abateTeto'],
   ['obrigatorioFunpresp', 'funpresp'],
   ['obrigatorioCotaTransporte', 'cotaTransporte'],
+];
+
+const TAXED_CREDITS: Array<[ConsignableCreditFlagKey, ConsignableTaxedCredit, string]> = [
+  ['incideHoraExtra', 'horaExtra', 'hora extra'],
+  ['incideSubstituicao', 'substituicao', 'substituição'],
+  ['incideAbono', 'abono', 'abono de permanência'],
+  ['incideNoturno', 'adicionalNoturno', 'adicional noturno'],
+  ['incideOcupacional', 'adicionalOcupacional', 'adicional ocupacional'],
+  ['incideGecc', 'gecc', 'GECC'],
 ];
 
 export const isConsignableCreditEnabled = (
@@ -253,6 +263,18 @@ export function computeConsignableMarginSummary(
   const loanOnlyCents = sumKind(kind => kind !== 'credit_card' && kind !== 'benefit_card');
   const loansCents = loanOnlyCents + creditCardCents + benefitCardCents;
 
+  // O imposto destes créditos conta na trava global mesmo com o crédito fora da base.
+  const irrfCounts = isConsignableMandatoryEnabled(composition, 'obrigatorioIRRF') && positiveCents(components.irrf) > 0;
+  const manualTaxedOffBase = (Array.isArray(rubricasExtras) ? rubricasExtras : []).some(row =>
+    row.tipo === 'C' && row.incideIR && !row.isEA && positiveCents(row.valor) > 0 &&
+    composition?.rubricasCreditoInclusas?.[row.id] !== true);
+  const offBaseTaxedCredits = !irrfCounts ? [] : [
+    ...TAXED_CREDITS
+      .filter(([flag, key]) => !isConsignableCreditEnabled(composition, flag) && positiveCents(components.irrfPorCredito?.[key]) > 0)
+      .map(([, , label]) => label),
+    ...(manualTaxedOffBase ? ['crédito avulso'] : []),
+  ];
+
   const facultativeLimitCents = Math.round(baseCents * facultativeRate);
   const globalLimitCents = Math.round(baseCents * globalCapRate);
   const facultativeUsedCents = loansCents + otherFacultative45Cents;
@@ -302,6 +324,7 @@ export function computeConsignableMarginSummary(
     exceedsFacultative: facultativeAvailableCents < 0,
     exceedsGlobal: globalAvailableCents < 0,
     reachesGlobal: baseCents > 0 && globalAvailableCents <= 0,
+    offBaseTaxedCredits,
     unclassifiedDebits: {
       count: unclassified.length,
       total: roundCents(unclassified.reduce((acc, row) => acc + positiveCents(row.valor), 0)),
@@ -355,6 +378,9 @@ export function calculateConsignableMargin(
   };
 }
 
+export const occupationalMonthlyTax = (pays: CalculatorState['occupationalPayMemories']): number =>
+  (pays ?? []).reduce((sum, item) => sum + (item.status === 'ready' ? item.irMensal ?? 0 : 0), 0);
+
 export function buildConsignableMarginComponentsFromState(state: CalculatorState): ConsignableMarginComponents {
   const thirteenth = Math.max(
     0,
@@ -396,6 +422,14 @@ export function buildConsignableMarginComponentsFromState(state: CalculatorState
     indenizacaoTransporte: Math.max(0, Number(state.transporteIndenizacaoValor) || 0),
     diarias: Math.max(0, Number(state.diariasValorTotal) || 0),
     irrf: Math.max(0, Number(state.irMensal) || 0),
+    irrfPorCredito: {
+      abono: state.recebeAbono ? state.abonoIr : 0,
+      horaExtra: state.heIrMensal,
+      substituicao: state.substIrMensal,
+      adicionalNoturno: state.adicionalNoturnoIrMensal,
+      adicionalOcupacional: occupationalMonthlyTax(state.occupationalPayMemories),
+      gecc: state.geccMemory?.irMensal,
+    },
     previdencia: Math.max(0, Number(state.pssMensal || 0) + Number(state.inssMensal || 0)),
     ...alimonyForConsignableMargin(state),
     abateTeto: state.abateTetoMemory?.status === 'ready' ? Math.max(0, Number(state.abateTetoMemory.amount) || 0) : 0,

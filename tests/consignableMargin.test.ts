@@ -378,3 +378,21 @@ test('memória exportada mantém o rótulo antigo sem fatias e nomeia o cartão'
   assert.ok(labels(memory).includes('Ainda cabe de parcela de empréstimo'));
   assert.ok(labels({ ...memory, loansSlice: undefined }).includes('Margem disponível efetiva'));
 });
+
+test('imposto de crédito fora da base conta na trava e gera aviso', () => {
+  const components = { ...noDeductions, irrf: 900, irrfPorCredito: { horaExtra: 300, abono: 100, gecc: 0 } };
+  const run = (composition = {}, rows: Parameters<typeof computeConsignableMarginSummary>[2] = []) =>
+    computeConsignableMarginSummary(components, composition, rows, [], marginConfig);
+  const summary = run();
+  assert.equal(summary.mandatoryTotal, 900);
+  const alert = consignableMarginAlerts(summary).find(item => item.key === 'off_base_tax');
+  assert.equal(alert?.severity, 'warning');
+  assert.match(alert!.title, /hora extra e abono de permanência conta na trava de 70%/);
+  assert.deepEqual(run({ incideHoraExtra: true }).offBaseTaxedCredits, ['abono de permanência']);
+  assert.deepEqual(run({ obrigatorioIRRF: false }).offBaseTaxedCredits, []);
+  const row = { id: 'c', descricao: '', valor: 500, tipo: 'C' as const, incideIR: true, incidePSS: false, isEA: false };
+  const taxedRows = (patch: Partial<typeof row>) => run({ incideHoraExtra: true, incideAbono: true }, [{ ...row, ...patch }]).offBaseTaxedCredits;
+  assert.deepEqual(taxedRows({}), ['crédito avulso']);
+  assert.deepEqual(taxedRows({ incideIR: false }), []);
+  assert.deepEqual(taxedRows({ isEA: true }), []);
+});

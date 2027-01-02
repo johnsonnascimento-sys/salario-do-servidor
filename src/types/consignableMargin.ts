@@ -73,6 +73,9 @@ export interface ConsignableMarginComposition {
   outrosDescontosFacultativos?: number;
 }
 
+/** Créditos tributados no mês e fora da base por padrão. */
+export type ConsignableTaxedCredit = 'abono' | 'horaExtra' | 'substituicao' | 'adicionalNoturno' | 'adicionalOcupacional' | 'gecc';
+
 export interface ConsignableMarginComponents {
   vencimento: number;
   gaj: number;
@@ -102,6 +105,8 @@ export interface ConsignableMarginComponents {
   diarias: number;
   // Descontos
   irrf: number;
+  /** IRRF mensal atribuído a cada crédito que pode ficar fora da base. */
+  irrfPorCredito?: Partial<Record<ConsignableTaxedCredit, number>>;
   previdencia: number;
   /** Parte mensal da pensão judicial. */
   pensao: number;
@@ -150,6 +155,8 @@ export interface ConsignableMarginSummary {
   exceedsGlobal: boolean;
   /** A lei veda novas consignações já ao alcançar a trava. */
   reachesGlobal: boolean;
+  /** Créditos fora da base cujo imposto conta na trava global. */
+  offBaseTaxedCredits?: string[];
   /** Descontos avulsos que a pessoa ainda não classificou e que ficaram fora da conta. */
   unclassifiedDebits: { count: number; total: number };
   limitingFactor: 'facultative' | 'global';

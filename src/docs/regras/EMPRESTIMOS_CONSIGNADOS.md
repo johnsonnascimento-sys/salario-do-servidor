@@ -35,6 +35,7 @@ Nenhum percentual oficial fica hardcoded na UI. Se `consignable_margin` estiver 
 2. **Descontos obrigatórios ($O$):** entram apenas na trava global de 70%.
    - **Marcados por padrão:** IRRF mensal, Previdência oficial (PSS / INSS mensal), parte mensal da Pensão Alimentícia judicial (ou sem resposta sobre o título), Abate-Teto, contribuição normal à Funpresp e cota-parte do auxílio-transporte (custeio parcial de benefício).
    - **Disponíveis em Personalizar Cálculo:** cards manuais de Débito (`tipo: 'D'`) e valor adicional livre.
+   - O IRRF mensal conta inteiro, inclusive sobre créditos tributados fora da base (hora extra, substituição, abono e outros). Quando isso ocorre, o card e a exportação avisam.
 3. **Outros descontos facultativos ($F$):** cada item pode ser configurado como `'none'` (não considerar), `'global_only'` (apenas nos 70%) ou `'both'` (nos 45% e nos 70%).
    - **Padrão:** Plano de Saúde (`global_only`) e parcela facultativa da Funpresp, com aportes em folha (`both`).
    - Pensão Alimentícia voluntária: `both`. As partes do 13º e das férias ficam fora, como o imposto dessas verbas.
