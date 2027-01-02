@@ -12,6 +12,7 @@ import type {
 } from '../../../../types/consignableMargin';
 import type { IAgencyCalculationParams } from '../types';
 import { toCurrencyCents } from '../../../../utils/calculations';
+import { addDecimal, compareDecimal, decimalToNumber, mulDecimal } from '../decimalPrecision';
 import { consignableMarginAlerts } from './consignableMarginAlerts';
 import { alimonyForConsignableMargin } from '../../../../utils/alimonyParts';
 
@@ -175,6 +176,20 @@ const isUnclassifiedDebit = (composition: ConsignableMarginComposition | undefin
   composition?.rubricasDebitoObrigatorias?.[id] !== true &&
   composition?.rubricasDebitoFacultativas?.[id] === undefined;
 
+export function consignableMarginRateIssue(
+  config: ConsignableMarginConfig,
+  customPercent?: number,
+): string | undefined {
+  const minimum = mulDecimal(addDecimal(config.slices?.credit_card ?? 0, config.slices?.benefit_card ?? 0), 100);
+  const percent = customPercent !== undefined && Number.isFinite(customPercent) && customPercent > 0 && customPercent <= 100
+    ? customPercent
+    : mulDecimal(config.facultative_rate, 100);
+  if (compareDecimal(percent, minimum) >= 0) return undefined;
+
+  const label = decimalToNumber(minimum).toLocaleString('pt-BR', { maximumFractionDigits: 10 });
+  return `Informe uma margem facultativa de pelo menos ${label}% para cobrir as reservas dos cartões.`;
+}
+
 export function computeConsignableMarginSummary(
   components: ConsignableMarginComponents,
   composition: ConsignableMarginComposition | undefined,
@@ -276,14 +291,19 @@ export function computeConsignableMarginSummary(
   ];
 
   const facultativeLimitCents = Math.round(baseCents * facultativeRate);
-  const globalLimitCents = Math.round(baseCents * globalCapRate);
+  const exactGlobalLimit = mulDecimal(baseCents, globalCapRate);
+  const globalLimitCents = Number(exactGlobalLimit.num / exactGlobalLimit.den);
   const facultativeUsedCents = loansCents + otherFacultative45Cents;
   const globalUsedCents = mandatoryCents + facultativeUsedCents + otherFacultativeGlobalOnlyCents;
   // As reservas dos cartões são exclusivas: empréstimos só usam o que sobra do teto facultativo.
   const creditCardRate = config.slices?.credit_card ?? 0;
   const benefitCardRate = config.slices?.benefit_card ?? 0;
   const creditCardLimitCents = Math.round(baseCents * creditCardRate);
-  const benefitCardLimitCents = Math.round(baseCents * benefitCardRate);
+  // Ao arredondar as duas reservas, a soma pode ganhar um centavo acima do teto.
+  const benefitCardLimitCents = Math.min(
+    Math.round(baseCents * benefitCardRate),
+    Math.max(0, facultativeLimitCents - creditCardLimitCents),
+  );
   const loansSliceLimitCents = Math.max(0, facultativeLimitCents - creditCardLimitCents - benefitCardLimitCents);
   const loansSliceRate = Math.max(0, Number((facultativeRate - creditCardRate - benefitCardRate).toFixed(6)));
   // Sem fatias cadastradas, não há reserva: cartões disputam o mesmo teto dos empréstimos.
@@ -299,7 +319,9 @@ export function computeConsignableMarginSummary(
   const loansSliceAvailableCents = loansSliceLimitCents - loansSliceUsedCents;
   const facultativeRoomCents = Math.min(loansSliceAvailableCents, facultativeAvailableCents);
   // A lei veda alcançar a trava: a parcela que ainda cabe fica 1 centavo abaixo dela.
-  const globalRoomCents = globalAvailableCents > 0 ? globalAvailableCents - 1 : globalAvailableCents;
+  const globalRoomCents = globalAvailableCents > 0 && compareDecimal(globalLimitCents, exactGlobalLimit) === 0
+    ? globalAvailableCents - 1
+    : globalAvailableCents;
   const limitedByGlobal = globalRoomCents < facultativeRoomCents;
 
   return {
@@ -323,7 +345,7 @@ export function computeConsignableMarginSummary(
     effectiveAvailable: roundCents(Math.min(facultativeRoomCents, globalRoomCents)),
     exceedsFacultative: facultativeAvailableCents < 0,
     exceedsGlobal: globalAvailableCents < 0,
-    reachesGlobal: baseCents > 0 && globalAvailableCents <= 0,
+    reachesGlobal: baseCents > 0 && compareDecimal(globalUsedCents, exactGlobalLimit) >= 0,
     offBaseTaxedCredits,
     unclassifiedDebits: {
       count: unclassified.length,
@@ -356,6 +378,9 @@ export function calculateConsignableMargin(
       loansTotal,
     };
   }
+
+  const rateIssue = consignableMarginRateIssue(config, params.margemConsignavelPercentual);
+  if (rateIssue) return { status: 'pending', reason: rateIssue, loansTotal };
 
   const summary = computeConsignableMarginSummary(
     components,

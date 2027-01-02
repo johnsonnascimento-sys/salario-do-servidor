@@ -7,6 +7,7 @@ import { CONSIGNABLE_KIND_LABELS, createConsignableLoanEntry } from '../../../ut
 import {
   buildConsignableMarginComponentsFromState,
   computeConsignableMarginSummary,
+  consignableMarginRateIssue,
   isConsignableMarginCustomized,
 } from '../../../services/agency/engine/modules/consignableMarginCalculations';
 import { consignableMarginAlerts, temporaryMarginAlert } from '../../../services/agency/engine/modules/consignableMarginAlerts';
@@ -50,6 +51,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   const idPrefix = React.useId();
 
   const config = courtConfig.consignableMargin;
+  const rateIssue = config && consignableMarginRateIssue(config, state.margemConsignavelPercentual);
   const loans: ConsignableLoanEntry[] = Array.isArray(state.emprestimosConsignadosLista)
     ? state.emprestimosConsignadosLista
     : [];
@@ -59,12 +61,22 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
     [state],
   );
 
+  const defaultPercent = config ? Number((config.facultative_rate * 100).toFixed(2)) : undefined;
+  const currentPercent =
+    typeof state.margemConsignavelPercentual === 'number' &&
+    Number.isFinite(state.margemConsignavelPercentual) &&
+    state.margemConsignavelPercentual > 0 &&
+    state.margemConsignavelPercentual <= 100
+      ? state.margemConsignavelPercentual
+      : defaultPercent;
+
   const summary = useMemo(() => {
+    if (!config || rateIssue) return undefined;
     // Contracheque salvo antes das fatias não traz `loansSlice`: recalcula até o motor responder.
-    if (state.consignableMarginMemory?.status === 'ready' && state.consignableMarginMemory.loansSlice) {
+    if (state.consignableMarginMemory?.status === 'ready' && state.consignableMarginMemory.loansSlice &&
+        currentPercent !== undefined && Math.abs(state.consignableMarginMemory.facultativeRate - currentPercent / 100) <= 1e-10) {
       return state.consignableMarginMemory;
     }
-    if (!config) return undefined;
     return computeConsignableMarginSummary(
       components,
       state.margemConsignavelComposicao,
@@ -73,17 +85,9 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
       config,
       state.margemConsignavelPercentual,
     );
-  }, [state.consignableMarginMemory, config, components, state.margemConsignavelComposicao, state.rubricasExtras, loans, state.margemConsignavelPercentual]);
+  }, [state.consignableMarginMemory, config, rateIssue, currentPercent, components, state.margemConsignavelComposicao, state.rubricasExtras, loans, state.margemConsignavelPercentual]);
 
   const isCustomized = isConsignableMarginCustomized(state.margemConsignavelComposicao, config);
-  const defaultPercent = config ? Number((config.facultative_rate * 100).toFixed(2)) : undefined;
-  const currentPercent =
-    typeof state.margemConsignavelPercentual === 'number' &&
-    Number.isFinite(state.margemConsignavelPercentual) &&
-    state.margemConsignavelPercentual > 0
-      ? state.margemConsignavelPercentual
-      : defaultPercent;
-
   const isCustomPercent =
     defaultPercent !== undefined &&
     currentPercent !== undefined &&
@@ -122,7 +126,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
     );
   };
 
-  if (customizing && config) {
+  if (customizing && config && !rateIssue) {
     return (
       <ConsignableMarginCustomizer
         state={state}
@@ -146,6 +150,11 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   const temporary = summary && temporaryMarginAlert(state, summary);
   const alerts = summary ? [...consignableMarginAlerts(summary), ...(temporary ? [temporary] : [])] : [];
   const reservedRate = (slices?.credit_card ?? 0) + (slices?.benefit_card ?? 0);
+  const available = summary?.effectiveAvailable ?? 0;
+  const availabilityLabel = !calculationReady
+    ? 'Margem disponível para empréstimo'
+    : available > 0 ? 'Ainda cabe de parcela de empréstimo'
+      : available < 0 ? 'Margem excedida' : 'Sem margem disponível';
   const errors = alerts.filter(alert => alert.severity === 'error');
   const notices = alerts.filter(alert => alert.severity === 'warning');
 
@@ -173,6 +182,8 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                   className={`${styles.input} w-28`}
                   value={currentPercent}
                   onValue={handlePercentChange}
+                  aria-invalid={Boolean(rateIssue)}
+                  aria-describedby={rateIssue ? `${idPrefix}-percent-error` : undefined}
                 />
                 {isCustomPercent && defaultPercent !== undefined && (
                   <button
@@ -189,6 +200,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
 
             <button
               type="button"
+              disabled={Boolean(rateIssue)}
               onClick={() => setCustomizing(true)}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-brand-blue/30 bg-white px-3.5 py-2 text-body-xs font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white dark:border-brand-sky/30 dark:bg-neutral-900 dark:text-brand-sky dark:hover:bg-brand-sky dark:hover:text-brand-ink"
             >
@@ -201,6 +213,12 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
               )}
             </button>
           </div>
+
+          {rateIssue && (
+            <p id={`${idPrefix}-percent-error`} role="alert" className="rounded-lg border border-error-300 p-3 text-body-xs text-error-800 dark:border-error-800 dark:text-error-200">
+              {rateIssue}
+            </p>
+          )}
 
           {summary && (
             <>
@@ -220,21 +238,21 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                 </div>
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
                   <dt className="text-neutral-500 dark:text-neutral-400">
-                    Ainda cabe de parcela de empréstimo
+                    {availabilityLabel}
                     <span className="ml-1 text-[11px]">
                       (limite: {formatPercent(summary.limitingRate ?? summary.loansSlice.rate)})
                     </span>
                   </dt>
                   <dd
                     className={`font-mono text-body font-bold ${
-                      calculationReady
-                        ? summary.effectiveAvailable < 0
-                          ? 'text-error-700 dark:text-error-400'
-                          : 'text-success-700 dark:text-success-400'
-                        : 'text-neutral-500'
+                      calculationReady && available < 0
+                        ? 'text-error-700 dark:text-error-400'
+                        : calculationReady && available > 0
+                          ? 'text-success-700 dark:text-success-400'
+                          : 'text-neutral-500'
                     }`}
                   >
-                    {calculationReady ? formatCurrency(summary.effectiveAvailable) : '—'}
+                    {calculationReady ? formatCurrency(Math.abs(available)) : '—'}
                   </dd>
                 </div>
                 <SliceTile

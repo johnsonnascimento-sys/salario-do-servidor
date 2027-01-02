@@ -150,3 +150,27 @@ test('ajuda do card explica a margem com os percentuais da configuração', () =
   for (const part of [/até /, /40% da base/, /6% são só/, /4% só para/, /Restam 30%/, /de 70%/, /só na trava global/, /l14509\.htm/]) assert.match(text, part);
   assert.doesNotMatch(helpText(undefined), /\d%/);
 });
+
+test('preserva percentual salvo abaixo das reservas e oculta a estimativa até restaurar', () => {
+  let renderer: ReturnType<typeof create>;
+  act(() => {
+    renderer = create(<Harness initial={{ margemConsignavelPercentual: 8 }} />);
+  });
+
+  assert.match(JSON.stringify(renderer!.toJSON()), /pelo menos 10%/);
+  assert.doesNotMatch(JSON.stringify(renderer!.toJSON()), /Ainda cabe de parcela/);
+  const restore = renderer!.root.findAllByType('button').find(button => button.children.filter(child => typeof child === 'string').join('').includes('Restaurar 45%'));
+  assert.ok(restore);
+  act(() => restore.props.onClick());
+  assert.match(JSON.stringify(renderer!.toJSON()), /Ainda cabe de parcela/);
+});
+
+test('rotula a margem zerada e a margem excedida', () => {
+  for (const [valor, label] of [[4200, 'Sem margem disponível'], [4300, 'Margem excedida']] as const) {
+    let renderer: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(<Harness initial={{ emprestimosConsignadosLista: [{ id: 'l1', descricao: '', valor }] }} />);
+    });
+    assert.ok(renderer!.root.findAllByType('dt').some(node => node.children.includes(label)));
+  }
+});
