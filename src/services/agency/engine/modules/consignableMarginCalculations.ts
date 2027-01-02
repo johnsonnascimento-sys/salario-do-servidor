@@ -172,7 +172,7 @@ export const splitFunprespDiscount = (total: number | undefined, normal: number 
 };
 
 /** Desconto avulso sem escolha explícita: não entra na conta e precisa ser avisado. */
-const isUnclassifiedDebit = (composition: ConsignableMarginComposition | undefined, id: string) =>
+export const isUnclassifiedDebit = (composition: ConsignableMarginComposition | undefined, id: string) =>
   composition?.rubricasDebitoObrigatorias?.[id] !== true &&
   composition?.rubricasDebitoFacultativas?.[id] === undefined;
 

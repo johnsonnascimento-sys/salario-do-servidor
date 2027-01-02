@@ -174,3 +174,21 @@ test('rotula a margem zerada e a margem excedida', () => {
     assert.ok(renderer!.root.findAllByType('dt').some(node => node.children.includes(label)));
   }
 });
+
+test('explica qual teto limita a margem', () => {
+  const cases: Array<[Partial<CalculatorState>, RegExp]> = [
+    [{}, /O limite para empréstimos e demais facultativos determina a margem/],
+    [{ irMensal: 6000 }, /A trava global limita a margem/],
+    [{ emprestimosConsignadosLista: [
+      { id: 'cc', descricao: '', valor: 1500, tipo: 'credit_card' },
+      { id: 'cb', descricao: '', valor: 1500, tipo: 'benefit_card' },
+    ] }, /O teto facultativo total limita a margem/],
+  ];
+  for (const [initial, explanation] of cases) {
+    let renderer: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(<Harness initial={initial} />);
+    });
+    assert.match(JSON.stringify(renderer!.toJSON()), explanation);
+  }
+});
