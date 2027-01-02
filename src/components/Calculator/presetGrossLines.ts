@@ -1,3 +1,4 @@
+import { consignableMarginRateIssue } from '../../services/agency/engine/modules/consignableMarginCalculations';
 import { formatNightShiftRule } from '../../utils/nightShiftLabels';
 import { formatCurrency } from '../../utils/calculations';
 import { unifiedThirteenthLines } from '../../utils/thirteenthPresentation';
@@ -406,17 +407,18 @@ export const buildPresetGrossLines = ({
                     : (state.emprestimosConsignadosTotal || state.emprestimos || 0)
             );
             const lines: PresetGrossLine[] = [];
-            if (memory?.status === 'ready') {
-                // Contracheques salvos antes das fatias não trazem `loansSlice`.
-                const facPct = ((memory.loansSlice?.rate ?? memory.facultativeRate) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-                const globalPct = (memory.globalCapRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+            const config = courtConfig.consignableMargin;
+            if (memory?.status === 'ready' && (!config || !consignableMarginRateIssue(config, state.margemConsignavelPercentual))) {
+                // Contracheques antigos podem não trazer o percentual limitante nem as fatias.
+                const rate = memory.limitingRate ?? (memory.limitingFactor === 'global'
+                    ? memory.globalCapRate
+                    : memory.loansSlice?.rate ?? memory.facultativeRate);
+                const limit = (rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+                const available = memory.effectiveAvailable;
+                const label = available < 0 ? 'Margem excedida'
+                    : available > 0 ? 'Margem disponível' : 'Sem margem disponível';
                 lines.push({ label: 'Base de cálculo da margem', value: memory.base });
-                lines.push({
-                    label: memory.effectiveAvailable < 0
-                        ? `Margem excedida (limite ${memory.limitingFactor === 'global' ? globalPct : facPct}%)`
-                        : `Margem disponível (limite ${memory.limitingFactor === 'global' ? globalPct : facPct}%)`,
-                    value: memory.effectiveAvailable,
-                });
+                lines.push({ label: `${label} (limite ${limit}%)`, value: Math.abs(available) });
             }
             lines.push({
                 label: 'Consignados lançados',

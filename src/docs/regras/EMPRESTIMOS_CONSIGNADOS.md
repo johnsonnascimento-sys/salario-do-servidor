@@ -42,16 +42,16 @@ Nenhum percentual oficial fica hardcoded na UI. Se `consignable_margin` estiver 
    - Desconto avulso sem escolha explícita fica fora da conta e gera aviso com a quantidade e o valor. “Não considerar” é uma escolha e encerra o aviso.
    - Um card manual de Débito marcado como obrigatório no Bloco 2 é automaticamente excluído do Bloco 3 para evitar dupla contagem.
 4. **Limites e folgas (calculados em centavos):**
-   - `facultativeLimit = B × facultativeRate` (padrão 45%, editável na UI para mais ou para menos; novas simulações/cards abrem sempre em 45%; holerites salvos preservam o percentual editado).
-   - `globalLimit = B × globalCapRate` (70% fixo pela norma).
+   - `facultativeLimit = B × facultativeRate` (padrão 45%, editável na UI para mais ou para menos; novas simulações/cards abrem sempre em 45%; holerites salvos preservam o percentual editado). Abaixo da soma das reservas dos cartões, a estimativa fica pendente até ajustar o percentual e os consignados lançados continuam na folha.
+   - `globalLimit = B × globalCapRate` (70% fixo pela norma). A comparação usa o limite exato e a exibição descarta a fração de centavo.
    - Cada consignado lançado tem um tipo: empréstimo (padrão), cartão de crédito ou cartão de benefício.
-   - `creditCardSlice` e `benefitCardSlice`: `B × 5%` cada, usados só pelo respectivo cartão.
+   - `creditCardSlice` e `benefitCardSlice`: `B × 5%` cada, usados só pelo respectivo cartão. Se arredondar as duas reservas ultrapassar o teto em um centavo, esse centavo é retirado da reserva do cartão de benefício.
    - `loansSlice.limit = facultativeLimit - reservas dos cartões` (35% no padrão); `loansSlice.used = empréstimos + otherFacultative45`. Sem `slices` na configuração, não há reserva e tudo usa o teto facultativo.
    - `facultativeUsed = loansTotal + otherFacultative45`
    - `globalUsed = mandatoryTotal + loansTotal + otherFacultative45 + otherFacultativeGlobalOnly`
    - `facultativeAvailable = facultativeLimit - facultativeUsed`
    - `globalAvailable = globalLimit - globalUsed`
-   - `effectiveAvailable = min(loansSlice.available, facultativeAvailable, globalAvailable - R$ 0,01)`, porque a lei veda alcançar os 70%; exibido como “Ainda cabe de parcela de empréstimo”.
+   - `effectiveAvailable` é a menor folga entre a fatia de empréstimos, o teto facultativo e a trava global. Para novas parcelas, a trava admite somente valores em centavos estritamente abaixo do limite exato. O card indica quanto ainda cabe, se a margem zerou ou em quanto foi excedida.
 
 ## 4. Impacto no contracheque e margem negativa
 

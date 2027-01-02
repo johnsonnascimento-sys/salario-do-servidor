@@ -396,3 +396,34 @@ test('imposto de crédito fora da base conta na trava e gera aviso', () => {
   assert.deepEqual(taxedRows({ incideIR: false }), []);
   assert.deepEqual(taxedRows({ isEA: true }), []);
 });
+
+test('compara a trava global antes de descartar a fração de centavo', () => {
+  const at = (irrf: number) => computeConsignableMarginSummary(
+    { ...noDeductions, vencimento: 1000.02, gaj: 0, irrf }, undefined, [], [], marginConfig,
+  );
+
+  assert.equal(at(700).effectiveAvailable, 0.01);
+  assert.equal(at(700.01).reachesGlobal, false);
+  assert.equal(at(700.02).exceedsGlobal, true);
+});
+
+test('percentual menor que as reservas deixa a margem pendente e mantém o desconto', () => {
+  const params = {
+    agencyConfig: { consignableMargin: marginConfig },
+    emprestimosConsignadosAtivo: true,
+    emprestimosConsignadosLista: [{ id: 'loan', descricao: '', valor: 100 }],
+  } as Parameters<typeof calculateConsignableMargin>[0];
+
+  const under = calculateConsignableMargin({ ...params, margemConsignavelPercentual: 8 }, noDeductions);
+  assert.equal(under.status, 'pending');
+  assert.equal(under.loansTotal, 100);
+  assert.equal(calculateConsignableMargin({ ...params, margemConsignavelPercentual: 10 }, noDeductions).status, 'ready');
+});
+
+test('as reservas arredondadas cabem no teto mesmo em uma base de dez centavos', () => {
+  const result = computeConsignableMarginSummary(
+    { ...noDeductions, vencimento: 0.10, gaj: 0 }, undefined, [], [], marginConfig, 10,
+  );
+  assert.equal(result.facultativeLimit, 0.01);
+  assert.equal(result.creditCardSlice.limit + result.benefitCardSlice.limit, result.facultativeLimit);
+});
