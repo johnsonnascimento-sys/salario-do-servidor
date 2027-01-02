@@ -3,13 +3,13 @@ import { AlertTriangle, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucid
 import type { CalculatorState, CourtConfig } from '../../../types';
 import type { ConsignableLoanEntry, ConsignableLoanKind, ConsignableSliceUsage } from '../../../types/consignableMargin';
 import { formatCurrency } from '../../../utils/calculations';
-import { createConsignableLoanEntry } from '../../../utils/consignableMarginState';
+import { CONSIGNABLE_KIND_LABELS, createConsignableLoanEntry } from '../../../utils/consignableMarginState';
 import {
   buildConsignableMarginComponentsFromState,
   computeConsignableMarginSummary,
-  consignableMarginAlerts,
   isConsignableMarginCustomized,
 } from '../../../services/agency/engine/modules/consignableMarginCalculations';
+import { consignableMarginAlerts, temporaryMarginAlert } from '../../../services/agency/engine/modules/consignableMarginAlerts';
 import { DecimalField, MoneyField } from '../NumericTextField';
 import { ConsignableMarginCustomizer } from './ConsignableMarginCustomizer';
 
@@ -23,12 +23,6 @@ interface ConsignableLoansCardProps {
 
 const formatPercent = (rate: number) =>
   `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
-
-const KIND_LABELS: Record<ConsignableLoanKind, string> = {
-  loan: 'Empréstimo',
-  credit_card: 'Cartão de crédito consignado',
-  benefit_card: 'Cartão consignado de benefício',
-};
 
 const SliceTile: React.FC<{ label: string; slice: ConsignableSliceUsage; ready: boolean }> = ({ label, slice, ready }) => (
   <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
@@ -149,7 +143,9 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
   }
 
   const slices = config?.slices;
-  const alerts = summary ? consignableMarginAlerts(summary) : [];
+  const temporary = summary && temporaryMarginAlert(state, summary);
+  const alerts = summary ? [...consignableMarginAlerts(summary), ...(temporary ? [temporary] : [])] : [];
+  const reservedRate = (slices?.credit_card ?? 0) + (slices?.benefit_card ?? 0);
   const errors = alerts.filter(alert => alert.severity === 'error');
   const notices = alerts.filter(alert => alert.severity === 'warning');
 
@@ -208,6 +204,13 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
 
           {summary && (
             <>
+              {slices && summary.facultativeRate > reservedRate && (
+                <p className="rounded-lg bg-brand-blue/5 p-2.5 text-body-xs text-neutral-800 dark:bg-brand-sky/10 dark:text-neutral-200">
+                  <strong>{formatPercent(summary.facultativeRate)} no total</strong> = {formatPercent(summary.loansSlice.rate)} para
+                  empréstimos e outros descontos facultativos + {formatPercent(slices.credit_card)} para cartão de crédito +{' '}
+                  {formatPercent(slices.benefit_card)} para cartão de benefício.
+                </p>
+              )}
               <dl className="grid grid-cols-1 gap-2.5 pt-1 text-body-xs sm:grid-cols-2">
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80 dark:bg-neutral-950/60 dark:ring-neutral-800">
                   <dt className="text-neutral-500 dark:text-neutral-400">Base de cálculo</dt>
@@ -219,7 +222,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                   <dt className="text-neutral-500 dark:text-neutral-400">
                     Ainda cabe de parcela de empréstimo
                     <span className="ml-1 text-[11px]">
-                      (limite: {summary.limitingFactor === 'global' ? formatPercent(summary.globalCapRate) : formatPercent(summary.loansSlice.rate)})
+                      (limite: {formatPercent(summary.limitingRate ?? summary.loansSlice.rate)})
                     </span>
                   </dt>
                   <dd
@@ -291,11 +294,7 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
 
           {slices && (
             <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Pela Lei nº 14.509/2022, a margem máxima é de {formatPercent(config.facultative_rate)}, com{' '}
-              {formatPercent(slices.credit_card)} reservados ao cartão de crédito consignado e{' '}
-              {formatPercent(slices.benefit_card)} ao cartão consignado de benefício. Restam{' '}
-              {formatPercent(slices.loans)} para empréstimos e demais consignações facultativas, observada a trava global de{' '}
-              {formatPercent(config.global_cap_rate)}.
+              Base legal: Lei nº 14.509/2022, arts. 2º e 5º.
             </p>
           )}
         </div>
@@ -346,8 +345,8 @@ export const ConsignableLoansCard: React.FC<ConsignableLoansCardProps> = ({
                   value={entry.tipo ?? 'loan'}
                   onChange={event => handleUpdateLoan(entry.id, { tipo: event.target.value as ConsignableLoanKind })}
                 >
-                  {(Object.keys(KIND_LABELS) as ConsignableLoanKind[]).map(kind => (
-                    <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>
+                  {(Object.keys(CONSIGNABLE_KIND_LABELS) as ConsignableLoanKind[]).map(kind => (
+                    <option key={kind} value={kind}>{CONSIGNABLE_KIND_LABELS[kind]}</option>
                   ))}
                 </select>
               </div>

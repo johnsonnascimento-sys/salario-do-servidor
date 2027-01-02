@@ -67,6 +67,7 @@ export interface ConsignableMarginComposition {
 
   // Bloco 3: Outros descontos facultativos
   facultativoPlanoSaude?: FacultativeDiscountMode;
+  facultativoPensaoVoluntaria?: FacultativeDiscountMode;
   facultativoFunprespVoluntaria?: FacultativeDiscountMode;
   rubricasDebitoFacultativas?: Record<string, FacultativeDiscountMode>;
   outrosDescontosFacultativos?: number;
@@ -102,7 +103,10 @@ export interface ConsignableMarginComponents {
   // Descontos
   irrf: number;
   previdencia: number;
+  /** Parte mensal da pensão judicial. */
   pensao: number;
+  /** Parte mensal da pensão sem decisão judicial. */
+  pensaoVoluntaria: number;
   abateTeto: number;
   planoSaude: number;
   /** Contribuição normal à previdência complementar. */
@@ -140,7 +144,7 @@ export interface ConsignableMarginSummary {
   globalUsed: number;
   facultativeAvailable: number;
   globalAvailable: number;
-  /** Parcela de empréstimo que ainda cabe: a menor folga entre a fatia e a trava global. */
+  /** Parcela de empréstimo que ainda cabe: a menor folga entre a fatia, o teto facultativo e a trava global. */
   effectiveAvailable: number;
   exceedsFacultative: boolean;
   exceedsGlobal: boolean;
@@ -149,6 +153,8 @@ export interface ConsignableMarginSummary {
   /** Descontos avulsos que a pessoa ainda não classificou e que ficaram fora da conta. */
   unclassifiedDebits: { count: number; total: number };
   limitingFactor: 'facultative' | 'global';
+  /** Percentual do limite que define `effectiveAvailable`. */
+  limitingRate: number;
   isCustomRate: boolean;
 }
 

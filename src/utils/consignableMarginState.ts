@@ -72,6 +72,12 @@ export const sumConsignableLoans = (loans?: ConsignableLoanEntry[]): number => {
   return cents / 100;
 };
 
+export const CONSIGNABLE_KIND_LABELS: Record<ConsignableLoanKind, string> = {
+  loan: 'Empréstimo',
+  credit_card: 'Cartão de crédito consignado',
+  benefit_card: 'Cartão consignado de benefício',
+};
+
 const ROW_LABELS: Record<ConsignableLoanKind, string> = {
   loan: 'EMPRÉSTIMO CONSIGNADO',
   credit_card: 'CARTÃO DE CRÉDITO CONSIGNADO',

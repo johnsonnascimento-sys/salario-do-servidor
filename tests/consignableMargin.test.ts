@@ -3,9 +3,11 @@ import test from 'node:test';
 import {
   calculateConsignableMargin,
   computeConsignableMarginSummary,
-  consignableMarginAlerts,
   splitFunprespDiscount,
 } from '../src/services/agency/engine/modules/consignableMarginCalculations';
+import { consignableMarginAlerts, temporaryMarginAlert } from '../src/services/agency/engine/modules/consignableMarginAlerts';
+import { consignableMarginAuditRows } from '../src/utils/consignableMarginExport';
+import { alimonyForConsignableMargin } from '../src/utils/alimonyParts';
 import { buildCalculatorResultRows } from '../src/utils/calculatorResultRows';
 import { consignableLoanRowLabel, hydrateConsignableMarginComposition, normalizeConsignableLoans } from '../src/utils/consignableMarginState';
 import { mapStateToAgencyParams } from '../src/services/agency/adapters/stateToParams';
@@ -50,6 +52,7 @@ const baseComponents: ConsignableMarginComponents = {
   irrf: 2000,
   previdencia: 1200,
   pensao: 1800,
+  pensaoVoluntaria: 0,
   abateTeto: 0,
   planoSaude: 800,
   funpresp: 400,
@@ -83,7 +86,7 @@ test('calcula margem padrão 45% facultativo e 70% global com plano de saúde ap
   assert.equal(summary.globalUsed, 7700); // 5400 + 1500 + 800
   assert.equal(summary.facultativeAvailable, 3900);
   assert.equal(summary.globalAvailable, 700);
-  assert.equal(summary.effectiveAvailable, 700);
+  assert.equal(summary.effectiveAvailable, 699.99);
   assert.equal(summary.limitingFactor, 'global');
   assert.equal(summary.exceedsFacultative, false);
   assert.equal(summary.exceedsGlobal, false);
@@ -328,4 +331,50 @@ test('restaura o tipo do consignado e converte a escolha antiga da Funpresp', ()
   assert.deepEqual(hydrateConsignableMarginComposition({ facultativoFunpresp: 'none', incide13: true }),
     { facultativoFunprespVoluntaria: 'none', obrigatorioFunpresp: false, incide13: true });
   assert.equal(consignableLoanRowLabel({ id: 'a', descricao: 'X', valor: 1, tipo: 'credit_card' }, 0), 'CARTÃO DE CRÉDITO CONSIGNADO — X');
+});
+
+test('usar exatamente a parcela que ainda cabe não alcança a trava', () => {
+  const first = computeConsignableMarginSummary(baseComponents, undefined, [], [], marginConfig, 90);
+  assert.equal(first.limitingFactor, 'global');
+  const loan = { id: 'x', descricao: '', valor: first.effectiveAvailable };
+  const second = computeConsignableMarginSummary(baseComponents, undefined, [], [loan], marginConfig, 90);
+  assert.equal(second.reachesGlobal, false);
+  assert.deepEqual(consignableMarginAlerts(second), []);
+});
+
+test('pensão: judicial é obrigatória, voluntária consome a margem e 13º/férias ficam fora', () => {
+  const state = { ...INITIAL_STATE, pensaoAlimenticiaAtiva: true, pensaoTipo: 'percentual' as const, pensao: 9000, pensaoParcela13: 4000, pensaoParcelaFerias: 1000 };
+  assert.deepEqual(alimonyForConsignableMargin({ ...state, pensaoTituloJudicial: true }), { pensao: 4000, pensaoVoluntaria: 0 });
+  assert.deepEqual(alimonyForConsignableMargin(state), { pensao: 4000, pensaoVoluntaria: 0 });
+  assert.deepEqual(alimonyForConsignableMargin({ ...state, pensaoTituloJudicial: false }), { pensao: 0, pensaoVoluntaria: 4000 });
+  assert.deepEqual(mapStateToAgencyParams({ ...state, pensaoTituloJudicial: false }, 'tst').pensaoMargemConsignavel, { pensao: 0, pensaoVoluntaria: 4000 });
+  const summary = computeConsignableMarginSummary({ ...noDeductions, pensaoVoluntaria: 1000 }, undefined, [], [], marginConfig);
+  assert.equal(summary.loansSlice.used, 1000);
+  assert.equal(summary.mandatoryTotal, 0);
+});
+
+test('excesso de cartão é aviso e não esconde excesso maior do teto total', () => {
+  const { base } = computeConsignableMarginSummary(noDeductions, undefined, [], [], marginConfig);
+  const cards = (['credit_card', 'benefit_card'] as const).map(tipo => ({ id: tipo, descricao: '', valor: base * 0.06, tipo }));
+  const keys = (percent?: number) => consignableMarginAlerts(computeConsignableMarginSummary(noDeductions, undefined, [], cards, marginConfig, percent)).map(a => `${a.key}:${a.severity}`);
+  assert.deepEqual(keys(), ['credit_card:warning', 'benefit_card:warning']);
+  assert.deepEqual(keys(5), ['credit_card:warning', 'benefit_card:warning', 'facultative:error']);
+});
+
+test('avisa sobre a MP nº 1.355/2026 só de maio a agosto de 2026', () => {
+  const notice = (mesRef: string, anoRef: number, facultativeRate = 0.45) => temporaryMarginAlert({ mesRef, anoRef }, { facultativeRate });
+  assert.match(notice('MAIO', 2026)!.title, /40%/);
+  assert.ok(notice('AGOSTO', 2026));
+  assert.equal(notice('SETEMBRO', 2026), undefined);
+  assert.equal(notice('JUNHO', 2027), undefined);
+  assert.equal(notice('JUNHO', 2026, 0.4), undefined);
+});
+
+test('memória exportada mantém o rótulo antigo sem fatias e nomeia o cartão', () => {
+  const loans = [{ id: 'c', descricao: '', valor: 100, tipo: 'credit_card' as const }];
+  const memory = { status: 'ready' as const, loans, ruleSource: 'x', warnings: [], ...computeConsignableMarginSummary(noDeductions, undefined, [], loans, marginConfig) };
+  const labels = (item: unknown) => consignableMarginAuditRows({ ...INITIAL_STATE, consignableMarginMemory: item as typeof memory }).map(row => row[0]);
+  assert.ok(labels(memory).includes('Parcela — Cartão de crédito consignado #1'));
+  assert.ok(labels(memory).includes('Ainda cabe de parcela de empréstimo'));
+  assert.ok(labels({ ...memory, loansSlice: undefined }).includes('Margem disponível efetiva'));
 });

@@ -11,6 +11,7 @@
   },
   "engine": {
     "files": [
+      "src/services/agency/engine/modules/consignableMarginAlerts.ts",
       "src/services/agency/engine/modules/consignableMarginCalculations.ts"
     ],
     "entry": "src/services/agency/engine/AgencyCalculationEngine.ts"

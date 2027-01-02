@@ -181,7 +181,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
   const mandatoryItems: Array<[ConsignableMandatoryFlagKey, string, number, boolean]> = [
     ['obrigatorioIRRF', 'Imposto de Renda (IRRF Mensal)', components.irrf, true],
     ['obrigatorioPrevidencia', 'Previdência Oficial (PSS / INSS Mensal)', components.previdencia, true],
-    ['obrigatorioPensao', 'Pensão Alimentícia', components.pensao, components.pensao > 0 || Boolean(state.pensaoAlimenticiaAtiva)],
+    ['obrigatorioPensao', state.pensaoTituloJudicial === undefined ? 'Pensão Alimentícia (decisão judicial não informada)' : 'Pensão Alimentícia judicial', components.pensao, state.pensaoTituloJudicial !== false && (components.pensao > 0 || Boolean(state.pensaoAlimenticiaAtiva))],
     ['obrigatorioAbateTeto', 'Abate-Teto', components.abateTeto, components.abateTeto > 0],
     ['obrigatorioFunpresp', 'Previdência Complementar — contribuição normal (Funpresp)', components.funpresp, components.funpresp > 0],
     ['obrigatorioCotaTransporte', 'Cota-parte do Auxílio-Transporte', components.cotaTransporte, components.cotaTransporte > 0],
@@ -189,6 +189,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
 
   const facultativeItems: Array<[ConsignableFacultativeKey, string, number, boolean]> = [
     ['facultativoPlanoSaude', 'Plano de Saúde', components.planoSaude, components.planoSaude > 0 || Boolean(state.planoSaudeAtivo)],
+    ['facultativoPensaoVoluntaria', 'Pensão Alimentícia voluntária (sem decisão judicial)', components.pensaoVoluntaria, components.pensaoVoluntaria > 0],
     ['facultativoFunprespVoluntaria', 'Previdência Complementar — parcela facultativa (Funpresp)', components.funprespVoluntaria, components.funprespVoluntaria > 0],
   ];
 
@@ -323,7 +324,7 @@ export const ConsignableMarginCustomizer: React.FC<Props> = ({
       <fieldset className="min-w-0">
         <legend className={sectionHeading}>3. Outros descontos facultativos</legend>
         <p className={hint}>
-          Defina se cada desconto facultativo entra nos {facLabel} e nos {globalLabel}, apenas nos {globalLabel} (padrão do PJU para plano de saúde), ou fica fora da apuração. Desconto avulso sem escolha não entra na conta.
+          Defina se cada desconto facultativo entra nos {facLabel} e nos {globalLabel}, apenas nos {globalLabel} (padrão desta estimativa para plano de saúde), ou fica fora da apuração. Desconto avulso sem escolha não entra na conta.
         </p>
         <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-700">
           {facultativeItems

@@ -37,6 +37,7 @@ const Harness: React.FC<{ initial?: Partial<CalculatorState> }> = ({ initial }) 
     gaj: 7000,
     pensaoAlimenticiaAtiva: true,
     pensao: 1800,
+    pensaoVoluntaria: 0,
     planoSaudeAtivo: true,
     planoSaudeValor: 800,
     rubricasExtras: [
@@ -133,7 +134,7 @@ test('trocar o tipo para cartão libera a margem de empréstimo, e desconto avul
   });
   const text = JSON.stringify(renderer!.toJSON());
   assert.doesNotMatch(text, /Margem para empréstimos excedida/);
-  assert.match(text, /Reserva do cartão de crédito consignado excedida/);
+  assert.match(text, /O cartão de crédito consignado passou/);
 });
 
 test('ajuda do card explica a margem com os percentuais da configuração', () => {

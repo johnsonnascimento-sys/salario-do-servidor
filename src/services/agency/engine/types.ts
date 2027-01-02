@@ -276,6 +276,8 @@ export interface IAgencyCalculationParams extends ICalculationParams {
     margemConsignavelPercentual?: number;
     margemConsignavelComposicao?: ConsignableMarginComposition;
     pensaoAlimenticiaValor?: number;
+    /** Parte mensal da pensão na margem consignável, separada entre judicial e voluntária. */
+    pensaoMargemConsignavel?: { pensao: number; pensaoVoluntaria: number };
     /** Pensão alimentícia dedutível em cada apuração do IRRF. */
     pensaoDedutivelIr?: { mensal: number; decimo: number; ferias: number };
     auxilioMoradiaAtivo?: boolean;

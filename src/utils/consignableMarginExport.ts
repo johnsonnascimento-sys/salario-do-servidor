@@ -1,5 +1,7 @@
 import type { CalculatorState } from '../types';
+import { temporaryMarginAlert } from '../services/agency/engine/modules/consignableMarginAlerts';
 import { formatCurrency } from './calculations';
+import { CONSIGNABLE_KIND_LABELS } from './consignableMarginState';
 
 const formatPercent = (rate: number) =>
   `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
@@ -32,14 +34,15 @@ export const consignableMarginAuditRows = (state: CalculatorState): string[][] =
     ['Total comprometido na trava global', formatCurrency(memory.globalUsed)],
     ['Folga facultativa', formatCurrency(memory.facultativeAvailable)],
     ['Folga global', formatCurrency(memory.globalAvailable)],
-    ['Ainda cabe de parcela de empréstimo', formatCurrency(memory.effectiveAvailable)],
+    [memory.loansSlice ? 'Ainda cabe de parcela de empréstimo' : 'Margem disponível efetiva', formatCurrency(memory.effectiveAvailable)],
   ];
   memory.loans.forEach((loan, index) => {
-    const label = loan.descricao.trim() || `Empréstimo #${index + 1}`;
+    const label = loan.descricao.trim() || `${CONSIGNABLE_KIND_LABELS[loan.tipo ?? 'loan']} #${index + 1}`;
     rows.push([`Parcela — ${label}`, formatCurrency(loan.valor)]);
   });
   rows.push(['Fonte normativa', memory.ruleSource]);
-  memory.warnings.forEach(warning => {
+  const temporary = temporaryMarginAlert(state, memory);
+  [...memory.warnings, ...(temporary ? [`${temporary.title} ${temporary.detail}`] : [])].forEach(warning => {
     rows.push(['Aviso', warning]);
   });
   return rows;
